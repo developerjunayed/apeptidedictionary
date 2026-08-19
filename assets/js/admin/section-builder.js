@@ -1,0 +1,649 @@
+/**
+ * Peptide Protocol Section Builder
+ *
+ * Handles rendering, add / delete / reorder, and serialisation of protocol sections.
+ * Rich-text fields (type: "rich_textarea") use WordPress's wp.editor.initialize()
+ * (TinyMCE) so admins get bold, links, lists, and inline citation support.
+ *
+ * Relies on PeptideSectionBuilder (wp_localize_script) for type definitions + i18n.
+ */
+( function () {
+	'use strict';
+
+	const cfg         = window.PeptideSectionBuilder || {};
+	const types       = cfg.sectionTypes  || {};
+	const i18n        = cfg.i18n          || {};
+	const hiddenInput = document.getElementById( 'protocol_sections_json' );
+	const listEl      = document.getElementById( 'psb-sections-list' );
+	const modal       = document.getElementById( 'psb-modal' );
+	const addBtn      = document.getElementById( 'psb-add-section' );
+	const typeGrid    = document.getElementById( 'psb-type-grid' );
+	const countEl     = document.querySelector( '.psb-section-count' );
+
+	if ( ! hiddenInput || ! listEl || ! modal ) return;
+
+	// ── State ──────────────────────────────────────────────────────────────────
+	let sections = [];
+	try {
+		sections = JSON.parse( hiddenInput.value ) || [];
+	} catch ( e ) {
+		sections = [];
+	}
+
+	// ── Helpers ────────────────────────────────────────────────────────────────
+
+	function esc( str ) {
+		if ( str === null || str === undefined ) return '';
+		return String( str )
+			.replace( /&/g, '&amp;' )
+			.replace( /</g, '&lt;' )
+			.replace( />/g, '&gt;' )
+			.replace( /"/g, '&quot;' )
+			.replace( /'/g, '&#39;' );
+	}
+
+	function serialize() {
+		hiddenInput.value = JSON.stringify( sections );
+		if ( countEl ) {
+			countEl.textContent = sections.length
+				? '(' + sections.length + ' section' + ( sections.length !== 1 ? 's' : '' ) + ')'
+				: '';
+		}
+	}
+
+	function getSection( id ) {
+		return sections.find( s => s._id === id );
+	}
+
+	// IDs must start with a letter and contain no hyphens for TinyMCE compatibility.
+	function uid() {
+		return 'psb' + Math.random().toString( 36 ).substr( 2, 9 );
+	}
+
+	// ── TinyMCE / wp.editor helpers ────────────────────────────────────────────
+
+	/** Set of all rich-editor element IDs currently initialised in listEl. */
+	const activeEditors = new Set();
+
+	function canUseEditor() {
+		return typeof wp !== 'undefined' && wp.editor;
+	}
+
+	/**
+	 * Initialise TinyMCE for every .psb-rich-editor textarea now in listEl.
+	 * Must be called AFTER the DOM has been written (use requestAnimationFrame).
+	 */
+	function initAllEditors() {
+		if ( ! canUseEditor() ) return;
+
+		listEl.querySelectorAll( 'textarea.psb-rich-editor' ).forEach( function ( ta ) {
+			const id = ta.id;
+			if ( ! id || activeEditors.has( id ) ) return;
+			activeEditors.add( id );
+
+			wp.editor.initialize( id, {
+				tinymce: {
+					wpautop: false,
+					height: 180,
+					menubar: false,
+					toolbar1: 'bold italic | link | bullist numlist | undo redo',
+					plugins: 'lists link wordpress wplink',
+					relative_urls: false,
+					remove_script_host: false,
+					convert_urls: true,
+					setup: function ( editor ) {
+						editor.on( 'change keyup NodeChange', function () {
+							editor.save(); // keep underlying textarea in sync
+							const card = document.getElementById( id )
+								? document.getElementById( id ).closest( '.psb-section-card' )
+								: null;
+							if ( card ) collectSectionData( card );
+							serialize();
+						} );
+					},
+				},
+				quicktags: { buttons: 'strong,em,link,ul,ol,li,close' },
+				mediaButtons: false,
+			} );
+		} );
+	}
+
+	/**
+	 * Remove all tracked TinyMCE instances.
+	 * Must be called BEFORE setting listEl.innerHTML.
+	 */
+	function destroyAllEditors() {
+		if ( ! canUseEditor() ) return;
+		activeEditors.forEach( function ( id ) {
+			try { wp.editor.remove( id ); } catch ( e ) { /* ignore */ }
+		} );
+		activeEditors.clear();
+	}
+
+	/**
+	 * Flush all active editors' content into their underlying textareas.
+	 * Call before any read from the DOM (collect, reorder, move).
+	 */
+	function saveAllEditors() {
+		if ( typeof tinymce === 'undefined' ) return;
+		activeEditors.forEach( function ( id ) {
+			try {
+				const ed = tinymce.get( id );
+				if ( ed ) ed.save();
+			} catch ( e ) { /* ignore */ }
+		} );
+	}
+
+	// ── Field Renderers ────────────────────────────────────────────────────────
+
+	function renderField( field, value, idPrefix ) {
+		const id  = idPrefix + '_' + field.key;
+		const val = ( value !== undefined && value !== null ) ? value : '';
+
+		switch ( field.type ) {
+
+			case 'text':
+				return `<div class="psb-field">
+					<label for="${esc( id )}">${esc( field.label )}</label>
+					<input type="text" id="${esc( id )}" data-key="${esc( field.key )}"
+					       value="${esc( val )}" placeholder="${esc( field.placeholder || '' )}">
+				</div>`;
+
+			// Plain multi-line — for structured data ("Label|URL" etc.).
+			case 'textarea':
+				return `<div class="psb-field">
+					<label for="${esc( id )}">${esc( field.label )}</label>
+					<textarea id="${esc( id )}" data-key="${esc( field.key )}"
+					          rows="4" placeholder="${esc( field.placeholder || '' )}">${esc( val )}</textarea>
+				</div>`;
+
+			// Rich text — TinyMCE is initialised after DOM is written.
+			// The textarea value stores raw HTML; esc() converts < to &lt; so
+			// the browser decodes entities back to HTML when reading .value.
+			case 'rich_textarea':
+				return `<div class="psb-field psb-field--rich">
+					<label for="${esc( id )}">${esc( field.label )}</label>
+					<textarea id="${esc( id )}" data-key="${esc( field.key )}"
+					          class="psb-rich-editor" rows="6"
+					          placeholder="${esc( field.placeholder || '' )}">${esc( val )}</textarea>
+				</div>`;
+
+			case 'repeatable_text': {
+				const items = Array.isArray( val ) ? val : ( val ? [ val ] : [] );
+				const rows  = items.map( ( item, idx ) =>
+					renderRepeatableTextRow( field.key, item, idx ) ).join( '' );
+				return `<div class="psb-field psb-repeatable" data-key="${esc( field.key )}" data-type="repeatable_text">
+					<label>${esc( field.label )}</label>
+					<div class="psb-repeatable-rows">${rows}</div>
+					<button type="button" class="psb-add-row button button-small"
+					        data-placeholder="${esc( field.placeholder || '' )}">${i18n.addRow}</button>
+				</div>`;
+			}
+
+			case 'repeatable_group': {
+				const groups   = Array.isArray( val ) ? val : [];
+				const rendered = groups.map( ( group, idx ) =>
+					renderRepeatableGroup( field, group, idx ) ).join( '' );
+				return `<div class="psb-field psb-repeatable-group-wrap" data-key="${esc( field.key )}" data-type="repeatable_group">
+					<label>${esc( field.label )}</label>
+					<div class="psb-group-rows">${rendered}</div>
+					<button type="button" class="psb-add-group button button-small">${i18n.addGroup}</button>
+				</div>`;
+			}
+
+			case 'table': {
+				const cols  = Array.isArray( field.table_cols ) ? field.table_cols : [];
+				const tRows = Array.isArray( val ) ? val : [];
+				return renderTable( field, cols, tRows );
+			}
+
+			default:
+				return '';
+		}
+	}
+
+	function renderRepeatableTextRow( key, value, idx ) {
+		return `<div class="psb-row" data-idx="${idx}">
+			<input type="text" value="${esc( value )}" placeholder="" class="psb-row-input">
+			<button type="button" class="psb-remove-row" title="${i18n.removeRow}">✕</button>
+		</div>`;
+	}
+
+	function renderRepeatableGroup( field, groupData, idx ) {
+		const subFields = ( field.group_fields || [] ).map( sub => {
+			const v = groupData ? ( groupData[ sub.key ] || '' ) : '';
+			// Structured "Label|URL" textareas stay plain — no TinyMCE here.
+			if ( sub.type === 'textarea' ) {
+				return `<div class="psb-subfield">
+					<label>${esc( sub.label )}</label>
+					<textarea data-subkey="${esc( sub.key )}" rows="3"
+					          placeholder="${esc( sub.placeholder || '' )}">${esc( v )}</textarea>
+				</div>`;
+			}
+			return `<div class="psb-subfield">
+				<label>${esc( sub.label )}</label>
+				<input type="text" data-subkey="${esc( sub.key )}" value="${esc( v )}"
+				       placeholder="${esc( sub.placeholder || '' )}">
+			</div>`;
+		} ).join( '' );
+
+		return `<div class="psb-group-item" data-idx="${idx}">
+			<div class="psb-group-fields">${subFields}</div>
+			<button type="button" class="psb-remove-group button-link">${i18n.removeGroup}</button>
+		</div>`;
+	}
+
+	function renderTable( field, cols, rows ) {
+		const headerCells = cols.map( ( c, i ) =>
+			`<th><input type="text" class="psb-th" data-col="${i}" value="${esc( c )}" placeholder="Column ${ i + 1 }"></th>`
+		).join( '' );
+
+		const dataRows = rows.map( ( row, ri ) => {
+			const cells = cols.map( ( c, ci ) => {
+				const cellVal = Array.isArray( row ) ? ( row[ ci ] || '' ) : '';
+				return `<td><input type="text" class="psb-td" data-row="${ri}" data-col="${ci}"
+				                   value="${esc( cellVal )}" placeholder=""></td>`;
+			} ).join( '' );
+			return `<tr data-row="${ri}">${cells}<td><button type="button" class="psb-remove-row" title="${i18n.removeRow}">✕</button></td></tr>`;
+		} ).join( '' );
+
+		return `<div class="psb-field psb-table-wrap" data-key="${esc( field.key )}" data-type="table">
+			<label>${esc( field.label )}</label>
+			<div class="psb-table-scroll">
+				<table class="psb-table">
+					<thead><tr>${headerCells}<th></th></tr></thead>
+					<tbody>${dataRows}</tbody>
+				</table>
+			</div>
+			<button type="button" class="psb-add-table-row button button-small">${i18n.addRow}</button>
+		</div>`;
+	}
+
+	// ── Section Card Renderer ──────────────────────────────────────────────────
+
+	function renderSectionCard( section ) {
+		const typeDef  = types[ section.type ] || { label: section.type, fields: [] };
+		const fields   = typeDef.fields || [];
+		const idPrefix = section._id;
+
+		const fieldsHTML = fields.map( f => renderField( f, section[ f.key ], idPrefix ) ).join( '' );
+
+		return `<div class="psb-section-card" data-id="${esc( section._id )}" data-type="${esc( section.type )}">
+			<div class="psb-section-header">
+				<span class="psb-section-drag dashicons dashicons-move" title="Drag to reorder"></span>
+				<span class="psb-section-type-label">${esc( typeDef.label )}</span>
+				<span class="psb-section-preview">${esc( section.title || '' )}</span>
+				<div class="psb-section-actions">
+					<button type="button" class="psb-move-up button-link" title="${i18n.moveUp}">▲</button>
+					<button type="button" class="psb-move-down button-link" title="${i18n.moveDown}">▼</button>
+					<button type="button" class="psb-toggle-section button-link">▾</button>
+					<button type="button" class="psb-delete-section button-link psb-danger" title="${i18n.deleteSection}">✕</button>
+				</div>
+			</div>
+			<div class="psb-section-body">${fieldsHTML}</div>
+		</div>`;
+	}
+
+	// ── Full List Render ───────────────────────────────────────────────────────
+
+	function renderAll() {
+		// Destroy TinyMCE instances BEFORE replacing innerHTML.
+		destroyAllEditors();
+
+		if ( sections.length === 0 ) {
+			listEl.innerHTML = `<p class="psb-empty">${i18n.noSections}</p>`;
+		} else {
+			listEl.innerHTML = sections.map( renderSectionCard ).join( '' );
+		}
+
+		initSortable();
+		serialize();
+
+		// TinyMCE must initialise after the browser has laid out the new DOM.
+		requestAnimationFrame( function () {
+			initAllEditors();
+		} );
+	}
+
+	// ── jQuery UI Sortable ─────────────────────────────────────────────────────
+
+	function initSortable() {
+		if ( typeof jQuery === 'undefined' || ! jQuery.fn.sortable ) return;
+
+		jQuery( listEl ).sortable( {
+			handle:    '.psb-section-drag',
+			items:     '.psb-section-card',
+			opacity:   0.7,
+			cursor:    'grabbing',
+			tolerance: 'pointer',
+			start: function () {
+				// Flush TinyMCE content to textareas before the drag repositions DOM nodes.
+				saveAllEditors();
+			},
+			update: function () {
+				reorderFromDOM();
+			},
+		} );
+	}
+
+	function reorderFromDOM() {
+		const cards   = listEl.querySelectorAll( '.psb-section-card' );
+		const ids     = Array.from( cards ).map( c => c.dataset.id );
+		const ordered = ids.map( id => getSection( id ) ).filter( Boolean );
+		sections = ordered;
+		serialize();
+	}
+
+	// ── Collect section state from DOM ─────────────────────────────────────────
+
+	function collectSectionData( card ) {
+		const id      = card.dataset.id;
+		const section = getSection( id );
+		if ( ! section ) return;
+
+		const typeDef  = types[ section.type ] || { fields: [] };
+		const fields   = typeDef.fields || [];
+		const idPrefix = section._id;
+
+		fields.forEach( field => {
+			switch ( field.type ) {
+
+				case 'text': {
+					const el = card.querySelector( `[data-key="${field.key}"]` );
+					if ( el ) section[ field.key ] = el.value;
+					break;
+				}
+
+				case 'textarea': {
+					const el = card.querySelector( `[data-key="${field.key}"]` );
+					if ( el ) section[ field.key ] = el.value;
+					break;
+				}
+
+				case 'rich_textarea': {
+					const edId = idPrefix + '_' + field.key;
+					// Sync TinyMCE → textarea before reading.
+					if ( typeof tinymce !== 'undefined' ) {
+						const ed = tinymce.get( edId );
+						if ( ed ) ed.save();
+					}
+					const el = card.querySelector( `[data-key="${field.key}"]` );
+					if ( el ) section[ field.key ] = el.value;
+					break;
+				}
+
+				case 'repeatable_text': {
+					const wrap = card.querySelector( `.psb-repeatable[data-key="${field.key}"]` );
+					if ( wrap ) {
+						section[ field.key ] = Array.from( wrap.querySelectorAll( '.psb-row-input' ) )
+							.map( i => i.value )
+							.filter( v => v.trim() !== '' );
+					}
+					break;
+				}
+
+				case 'repeatable_group': {
+					const wrap = card.querySelector( `.psb-repeatable-group-wrap[data-key="${field.key}"]` );
+					if ( wrap ) {
+						const subKeys = ( field.group_fields || [] ).map( sf => sf.key );
+						section[ field.key ] = Array.from( wrap.querySelectorAll( '.psb-group-item' ) )
+							.map( gi => {
+								const obj = {};
+								subKeys.forEach( k => {
+									const inp = gi.querySelector( `[data-subkey="${k}"]` );
+									obj[ k ] = inp ? inp.value : '';
+								} );
+								return obj;
+							} );
+					}
+					break;
+				}
+
+				case 'table': {
+					const wrap = card.querySelector( `.psb-table-wrap[data-key="${field.key}"]` );
+					if ( wrap ) {
+						const rows = [];
+						wrap.querySelectorAll( 'tbody tr' ).forEach( tr => {
+							const row = [];
+							tr.querySelectorAll( '.psb-td' ).forEach( td => row.push( td.value ) );
+							rows.push( row );
+						} );
+						section[ field.key ] = rows;
+						const headers = [];
+						wrap.querySelectorAll( 'thead .psb-th' ).forEach( th => headers.push( th.value ) );
+						section[ field.key + '_headers' ] = headers;
+					}
+					break;
+				}
+			}
+		} );
+	}
+
+	function collectAll() {
+		saveAllEditors();
+		listEl.querySelectorAll( '.psb-section-card' ).forEach( collectSectionData );
+		reorderFromDOM();
+	}
+
+	// ── Event Delegation ───────────────────────────────────────────────────────
+
+	// Plain inputs / plain textareas.
+	listEl.addEventListener( 'input', function ( e ) {
+		if ( e.target.classList.contains( 'psb-rich-editor' ) ) return; // handled by TinyMCE
+		const card = e.target.closest( '.psb-section-card' );
+		if ( card ) collectSectionData( card );
+		serialize();
+	} );
+
+	listEl.addEventListener( 'change', function ( e ) {
+		if ( e.target.classList.contains( 'psb-rich-editor' ) ) return;
+		const card = e.target.closest( '.psb-section-card' );
+		if ( card ) collectSectionData( card );
+		serialize();
+	} );
+
+	listEl.addEventListener( 'click', function ( e ) {
+		const card = e.target.closest( '.psb-section-card' );
+
+		// Toggle collapse/expand
+		if ( e.target.matches( '.psb-toggle-section' ) ) {
+			const body = card.querySelector( '.psb-section-body' );
+			const open = body.style.display !== 'none';
+			body.style.display = open ? 'none' : '';
+			e.target.textContent = open ? '▸' : '▾';
+			return;
+		}
+
+		// Delete section
+		if ( e.target.matches( '.psb-delete-section' ) ) {
+			if ( ! window.confirm( i18n.confirmDelete ) ) return;
+			// Destroy only this card's rich editors before removing the card.
+			if ( canUseEditor() ) {
+				card.querySelectorAll( 'textarea.psb-rich-editor' ).forEach( ta => {
+					if ( ta.id ) {
+						try { wp.editor.remove( ta.id ); } catch ( e ) { /* ignore */ }
+						activeEditors.delete( ta.id );
+					}
+				} );
+			}
+			sections = sections.filter( s => s._id !== card.dataset.id );
+			renderAll();
+			return;
+		}
+
+		// Move up
+		if ( e.target.matches( '.psb-move-up' ) ) {
+			collectAll();
+			const id  = card.dataset.id;
+			const idx = sections.findIndex( s => s._id === id );
+			if ( idx > 0 ) {
+				[ sections[ idx - 1 ], sections[ idx ] ] = [ sections[ idx ], sections[ idx - 1 ] ];
+				renderAll();
+			}
+			return;
+		}
+
+		// Move down
+		if ( e.target.matches( '.psb-move-down' ) ) {
+			collectAll();
+			const id  = card.dataset.id;
+			const idx = sections.findIndex( s => s._id === id );
+			if ( idx < sections.length - 1 ) {
+				[ sections[ idx ], sections[ idx + 1 ] ] = [ sections[ idx + 1 ], sections[ idx ] ];
+				renderAll();
+			}
+			return;
+		}
+
+		// Add repeatable text row
+		if ( e.target.matches( '.psb-add-row' ) ) {
+			const wrap        = e.target.previousElementSibling;
+			if ( ! wrap ) return;
+			const placeholder = e.target.dataset.placeholder || '';
+			const idx         = wrap.children.length;
+			const el          = document.createElement( 'div' );
+			el.className      = 'psb-row';
+			el.dataset.idx    = idx;
+			el.innerHTML      = `<input type="text" value="" placeholder="${esc( placeholder )}" class="psb-row-input">
+			                     <button type="button" class="psb-remove-row" title="${i18n.removeRow}">✕</button>`;
+			wrap.appendChild( el );
+			el.querySelector( 'input' ).focus();
+			collectSectionData( card );
+			serialize();
+			return;
+		}
+
+		// Remove repeatable text row (not inside a table)
+		if ( e.target.matches( '.psb-remove-row' ) && ! e.target.closest( '.psb-table-wrap' ) ) {
+			const row = e.target.closest( '.psb-row' );
+			if ( row ) row.remove();
+			collectSectionData( card );
+			serialize();
+			return;
+		}
+
+		// Add repeatable group
+		if ( e.target.matches( '.psb-add-group' ) ) {
+			const groupWrap = e.target.closest( '.psb-repeatable-group-wrap' );
+			if ( ! groupWrap ) return;
+			const key      = groupWrap.dataset.key;
+			const typeDef  = types[ card.dataset.type ] || { fields: [] };
+			const fieldDef = ( typeDef.fields || [] ).find( f => f.key === key );
+			if ( ! fieldDef ) return;
+			const idx    = groupWrap.querySelectorAll( '.psb-group-item' ).length;
+			const el     = document.createElement( 'div' );
+			el.innerHTML = renderRepeatableGroup( fieldDef, {}, idx );
+			groupWrap.querySelector( '.psb-group-rows' ).appendChild( el.firstElementChild );
+			collectSectionData( card );
+			serialize();
+			return;
+		}
+
+		// Remove repeatable group
+		if ( e.target.matches( '.psb-remove-group' ) ) {
+			const item = e.target.closest( '.psb-group-item' );
+			if ( item ) item.remove();
+			collectSectionData( card );
+			serialize();
+			return;
+		}
+
+		// Add table row
+		if ( e.target.matches( '.psb-add-table-row' ) ) {
+			const tWrap    = e.target.closest( '.psb-table-wrap' );
+			if ( ! tWrap ) return;
+			const tbody    = tWrap.querySelector( 'tbody' );
+			const colCount = tWrap.querySelectorAll( 'thead th' ).length - 1; // minus actions col
+			const ri       = tbody.rows.length;
+			const cells    = Array.from( { length: colCount } ).map( ( _, ci ) =>
+				`<td><input type="text" class="psb-td" data-row="${ri}" data-col="${ci}" value=""></td>`
+			).join( '' );
+			const tr       = document.createElement( 'tr' );
+			tr.dataset.row = ri;
+			tr.innerHTML   = cells + `<td><button type="button" class="psb-remove-row" title="${i18n.removeRow}">✕</button></td>`;
+			tbody.appendChild( tr );
+			collectSectionData( card );
+			serialize();
+			return;
+		}
+
+		// Remove table row
+		if ( e.target.matches( '.psb-remove-row' ) && e.target.closest( '.psb-table-wrap' ) ) {
+			const tr = e.target.closest( 'tr' );
+			if ( tr ) tr.remove();
+			collectSectionData( card );
+			serialize();
+			return;
+		}
+	} );
+
+	// ── "Add Section" Modal ────────────────────────────────────────────────────
+
+	addBtn.addEventListener( 'click', function () { openModal(); } );
+
+	function openModal() {
+		typeGrid.innerHTML = Object.entries( types ).map( ( [ key, t ] ) => `
+			<div class="psb-type-card" data-type="${esc( key )}" tabindex="0" role="button" aria-label="${esc( t.label )}">
+				<span class="dashicons ${esc( t.icon || 'dashicons-editor-code' )}"></span>
+				<strong>${esc( t.label )}</strong>
+				<p>${esc( t.description || '' )}</p>
+			</div>
+		` ).join( '' );
+
+		modal.style.display  = 'flex';
+		document.body.style.overflow = 'hidden';
+	}
+
+	function closeModal() {
+		modal.style.display  = 'none';
+		document.body.style.overflow = '';
+	}
+
+	modal.addEventListener( 'click', function ( e ) {
+		if ( e.target.matches( '.psb-modal-backdrop' ) || e.target.matches( '.psb-modal-close' ) ) {
+			closeModal();
+			return;
+		}
+		const typeCard = e.target.closest( '.psb-type-card' );
+		if ( typeCard ) {
+			addSection( typeCard.dataset.type );
+			closeModal();
+		}
+	} );
+
+	document.addEventListener( 'keydown', function ( e ) {
+		if ( e.key === 'Escape' && modal.style.display !== 'none' ) closeModal();
+	} );
+
+	// ── Add a New Section ──────────────────────────────────────────────────────
+
+	function addSection( type ) {
+		collectAll();
+		const section = { _id: uid(), type };
+		sections.push( section );
+		renderAll();
+
+		// Scroll the new card into view after TinyMCE init (next frame).
+		requestAnimationFrame( function () {
+			const lastCard = listEl.lastElementChild;
+			if ( lastCard && lastCard.classList.contains( 'psb-section-card' ) ) {
+				lastCard.scrollIntoView( { behavior: 'smooth', block: 'start' } );
+			}
+		} );
+	}
+
+	// ── WP post form submit ────────────────────────────────────────────────────
+	// Flush TinyMCE → textarea → JSON before WordPress posts the form.
+
+	const form = document.getElementById( 'post' );
+	if ( form ) {
+		form.addEventListener( 'submit', function () {
+			collectAll();
+			serialize();
+		}, true );
+	}
+
+	// ── Boot ──────────────────────────────────────────────────────────────────
+	renderAll();
+
+} )();

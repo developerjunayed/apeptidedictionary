@@ -56,7 +56,7 @@ function peptide_dictionary_customize_partial_blogdescription() {
  * Binds JS handlers to make Theme Customizer preview reload changes asynchronously.
  */
 function peptide_dictionary_customize_preview_js() {
-	wp_enqueue_script( 'peptide-dictionary-customizer', get_template_directory_uri() . '/assets/js/customizer.js', array( 'customize-preview' ), _S_VERSION, true );
+	wp_enqueue_script( 'peptide-dictionary-customizer', get_template_directory_uri() . '/assets/js/customizer.js', array( 'customize-preview' ), peptide_asset_version( 'assets/js/customizer.js' ), true );
 }
 add_action( 'customize_preview_init', 'peptide_dictionary_customize_preview_js' );
 

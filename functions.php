@@ -13,6 +13,28 @@ if ( ! defined( '_S_VERSION' ) ) {
 }
 
 /**
+ * Cache-busting version string for a theme asset.
+ *
+ * Returns the file's modification time so browsers fetch a fresh copy whenever
+ * the file actually changes. Falls back to the theme version if the file is
+ * missing. Using a static version here would make edits invisible until a
+ * manual hard-refresh.
+ *
+ * @param string $relative_path Path relative to the theme root,
+ *                              e.g. 'assets/js/admin/section-builder.js'.
+ * @return string
+ */
+function peptide_asset_version( $relative_path ) {
+	$file = get_template_directory() . '/' . ltrim( $relative_path, '/' );
+
+	if ( file_exists( $file ) ) {
+		return (string) filemtime( $file );
+	}
+
+	return _S_VERSION;
+}
+
+/**
  * Sets up theme defaults and registers support for various WordPress features.
  *
  * Note that this function is hooked into the after_setup_theme hook, which
@@ -138,10 +160,10 @@ add_action( 'widgets_init', 'peptide_dictionary_widgets_init' );
  * Enqueue scripts and styles.
  */
 function peptide_dictionary_scripts() {
-	wp_enqueue_style( 'peptide-dictionary-style', get_stylesheet_uri(), array(), _S_VERSION );
+	wp_enqueue_style( 'peptide-dictionary-style', get_stylesheet_uri(), array(), peptide_asset_version( 'style.css' ) );
 	wp_style_add_data( 'peptide-dictionary-style', 'rtl', 'replace' );
 
-	wp_enqueue_script( 'peptide-dictionary-navigation', get_template_directory_uri() . '/assets/js/navigation.js', array(), _S_VERSION, true );
+	wp_enqueue_script( 'peptide-dictionary-navigation', get_template_directory_uri() . '/assets/js/navigation.js', array(), peptide_asset_version( 'assets/js/navigation.js' ), true );
 
 	if ( is_singular() && comments_open() && get_option( 'thread_comments' ) ) {
 		wp_enqueue_script( 'comment-reply' );

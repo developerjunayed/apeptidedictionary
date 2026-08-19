@@ -115,6 +115,16 @@ body {
     -webkit-font-smoothing: antialiased;
 }
 
+/* Push sticky header below WP admin bar when logged in */
+body.admin-bar #masthead {
+    top: 32px;
+}
+@media screen and (max-width: 782px) {
+    body.admin-bar #masthead {
+        top: 46px;
+    }
+}
+
 /* Strip browser/theme default button chrome inside the nav */
 #masthead button {
     border: none !important;
@@ -171,7 +181,7 @@ body {
                             </svg>
                         </div>
                         <span class="text-xl font-bold tracking-tight">
-                            <span class="text-brand-500"><?php echo esc_html( substr( get_bloginfo( 'name' ), 0, 1 ) ); ?>Peptide</span><span class="text-gray-800">Dictionary</span>
+                            <span class="text-brand-500">aPeptide</span><span class="text-gray-800">Dictionary</span>
                         </span>
                     <?php endif; ?>
                 </a>

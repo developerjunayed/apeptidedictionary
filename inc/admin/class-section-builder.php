@@ -40,16 +40,6 @@ class Peptide_Section_Builder {
 	// ─── Register Meta Boxes ─────────────────────────────────────────────────────
 
 	public static function register_meta_boxes() {
-		// Details box: peptide base gets a simpler flavour.
-		add_meta_box(
-			'peptide-base-details',
-			__( 'Peptide Info', 'peptide-dictionary' ),
-			array( __CLASS__, 'render_peptide_info_meta_box' ),
-			'peptide',
-			'normal',
-			'high'
-		);
-
 		// Details box for protocol / blend / stack.
 		foreach ( array( 'peptide_protocol', 'peptide_blend', 'peptide_stack' ) as $post_type ) {
 			add_meta_box(
@@ -107,14 +97,14 @@ class Peptide_Section_Builder {
 			'peptide-section-builder',
 			get_template_directory_uri() . '/assets/css/admin/section-builder.css',
 			array(),
-			_S_VERSION
+			peptide_asset_version( 'assets/css/admin/section-builder.css' )
 		);
 
 		wp_enqueue_script(
 			'peptide-section-builder',
 			get_template_directory_uri() . '/assets/js/admin/section-builder.js',
 			array( 'jquery', 'jquery-ui-sortable', 'editor', 'quicktags' ),
-			_S_VERSION,
+			peptide_asset_version( 'assets/js/admin/section-builder.js' ),
 			true
 		);
 
@@ -126,6 +116,7 @@ class Peptide_Section_Builder {
 				'sectionTypes' => peptide_get_section_types(),
 				'nonce'        => wp_create_nonce( 'peptide_section_builder' ),
 				'postId'       => $post->ID,
+				'postType'     => $post->post_type,
 				'i18n'         => array(
 					'addSection'    => __( 'Add Section', 'peptide-dictionary' ),
 					'deleteSection' => __( 'Delete', 'peptide-dictionary' ),
@@ -142,55 +133,6 @@ class Peptide_Section_Builder {
 				),
 			)
 		);
-	}
-
-	// ─── Peptide Base Info Meta Box ──────────────────────────────────────────────
-
-	public static function render_peptide_info_meta_box( $post ) {
-		wp_nonce_field( 'peptide_base_info', 'peptide_base_info_nonce' );
-
-		$aliases         = get_post_meta( $post->ID, '_peptide_aliases', true );
-		$badges          = get_post_meta( $post->ID, self::META_BADGES, true );
-		$research_status = get_post_meta( $post->ID, '_research_status', true );
-		?>
-		<style>
-			.pd-info-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
-			.pd-info-grid .pd-field-full { grid-column:1/-1; }
-		</style>
-		<div class="pd-info-grid">
-			<div class="pd-field">
-				<label for="pd_aliases" style="font-weight:600;font-size:12px;text-transform:uppercase;color:#555;">
-					<?php esc_html_e( 'Aliases / Common Names', 'peptide-dictionary' ); ?>
-				</label>
-				<input type="text" id="pd_aliases" name="pd_aliases"
-				       value="<?php echo esc_attr( $aliases ); ?>"
-				       placeholder="e.g. Body Protection Compound, Stable Gastric Pentadecapeptide"
-				       style="width:100%;padding:6px 10px;border:1px solid #ddd;border-radius:4px;font-size:13px;">
-				<span style="font-size:11px;color:#888;"><?php esc_html_e( 'Comma-separated alternate names.', 'peptide-dictionary' ); ?></span>
-			</div>
-
-			<div class="pd-field">
-				<label for="pd_research_status" style="font-weight:600;font-size:12px;text-transform:uppercase;color:#555;">
-					<?php esc_html_e( 'Research Status', 'peptide-dictionary' ); ?>
-				</label>
-				<input type="text" id="pd_research_status" name="pd_research_status"
-				       value="<?php echo esc_attr( $research_status ); ?>"
-				       placeholder="e.g. Preclinical, Phase II, Approved"
-				       style="width:100%;padding:6px 10px;border:1px solid #ddd;border-radius:4px;font-size:13px;">
-			</div>
-
-			<div class="pd-field pd-field-full">
-				<label for="pd_badges_peptide" style="font-weight:600;font-size:12px;text-transform:uppercase;color:#555;">
-					<?php esc_html_e( 'Badge Tags', 'peptide-dictionary' ); ?>
-				</label>
-				<input type="text" id="pd_badges_peptide" name="pd_badges"
-				       value="<?php echo esc_attr( $badges ); ?>"
-				       placeholder="e.g. Tissue Repair, Gut Health, Anti-Inflammatory"
-				       style="width:100%;padding:6px 10px;border:1px solid #ddd;border-radius:4px;font-size:13px;">
-				<span style="font-size:11px;color:#888;"><?php esc_html_e( 'Comma-separated. Shown as category pills in the page header.', 'peptide-dictionary' ); ?></span>
-			</div>
-		</div>
-		<?php
 	}
 
 	// ─── Protocol Details Meta Box ───────────────────────────────────────────────
@@ -272,7 +214,28 @@ class Peptide_Section_Builder {
 		if ( empty( $sections_json ) ) {
 			$sections_json = '[]';
 		}
+
+		/*
+		 * Bootstrap TinyMCE fully by rendering a hidden wp_editor() instance.
+		 * Without this, WordPress never outputs tinyMCEPreInit and the editor
+		 * scripts, so wp.editor.initialize() silently fails on meta box fields.
+		 */
+		ob_start();
+		wp_editor( '', 'psbbootstrap', array(
+			'tinymce'       => array(
+				'toolbar1' => '',
+				'toolbar2' => '',
+			),
+			'quicktags'     => false,
+			'media_buttons' => false,
+			'textarea_rows' => 1,
+		) );
+		$bootstrap_html = ob_get_clean();
 		?>
+		<div style="position:absolute;left:-9999px;height:0;overflow:hidden;pointer-events:none;" aria-hidden="true">
+			<?php echo $bootstrap_html; // phpcs:ignore WordPress.Security.EscapeOutput ?>
+		</div>
+
 		<div id="peptide-section-builder" data-post-id="<?php echo esc_attr( $post->ID ); ?>">
 			<!-- Hidden input that stores the JSON; serialised by JS on form submit -->
 			<input type="hidden" id="protocol_sections_json" name="protocol_sections_json"
@@ -360,27 +323,31 @@ class Peptide_Section_Builder {
 		     wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['peptide_sections_nonce'] ) ), 'peptide_section_builder' )
 		) {
 			if ( isset( $_POST['protocol_sections_json'] ) ) {
+				// wp_unslash because WordPress applies magic quotes to $_POST.
 				$raw  = wp_unslash( $_POST['protocol_sections_json'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
 				$data = json_decode( $raw, true );
-				if ( is_array( $data ) ) {
-					update_post_meta( $post_id, self::META_KEY, wp_slash( wp_json_encode( $data ) ) );
-				}
-			}
-		}
 
-		// ── Peptide base info ────────────────────────────────────────────────────
-		if ( 'peptide' === $post->post_type &&
-		     isset( $_POST['peptide_base_info_nonce'] ) &&
-		     wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['peptide_base_info_nonce'] ) ), 'peptide_base_info' )
-		) {
-			if ( isset( $_POST['pd_aliases'] ) ) {
-				update_post_meta( $post_id, '_peptide_aliases', sanitize_text_field( wp_unslash( $_POST['pd_aliases'] ) ) );
-			}
-			if ( isset( $_POST['pd_research_status'] ) ) {
-				update_post_meta( $post_id, '_research_status', sanitize_text_field( wp_unslash( $_POST['pd_research_status'] ) ) );
-			}
-			if ( isset( $_POST['pd_badges'] ) ) {
-				update_post_meta( $post_id, self::META_BADGES, sanitize_text_field( wp_unslash( $_POST['pd_badges'] ) ) );
+				if ( is_array( $data ) ) {
+					// Safety net: if the submitted JSON decoded to an empty array but
+					// the DB already has sections, don't overwrite — something went wrong
+					// in JS serialisation. Only save [] when it came from an intentional
+					// "delete all" flow (psb_all_deleted flag set by JS) or when DB was
+					// already empty.
+					$existing_raw    = get_post_meta( $post_id, self::META_KEY, true );
+					$existing_empty  = empty( $existing_raw ) || '[]' === $existing_raw;
+					$intentional_clear = isset( $_POST['psb_all_deleted'] ) && '1' === $_POST['psb_all_deleted'];
+
+					if ( ! empty( $data ) || $existing_empty || $intentional_clear ) {
+						/*
+						 * wp_slash() is REQUIRED here.
+						 * update_post_meta() runs wp_unslash() on the value internally
+						 * (WordPress magic-quotes convention). Passing raw JSON would
+						 * have every backslash stripped, turning \u201c into u201c and
+						 * \n into n — which corrupts the JSON beyond json_decode repair.
+						 */
+						update_post_meta( $post_id, self::META_KEY, wp_slash( wp_json_encode( $data ) ) );
+					}
+				}
 			}
 		}
 

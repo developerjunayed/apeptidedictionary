@@ -23,16 +23,28 @@ class Peptide_Section_Renderer {
 	/**
 	 * Render all sections for a given post ID.
 	 *
-	 * @param int $post_id
+	 * @param int    $post_id
+	 * @param string $post_type  Optional: pass the post type so the renderer can
+	 *                           look in the correct template folder. If omitted it
+	 *                           is fetched via get_post_type().
 	 */
-	public static function render( $post_id ) {
+	public static function render( $post_id, $post_type = '' ) {
 		self::$toc_entries = array();
+
+		if ( ! $post_type ) {
+			$post_type = get_post_type( $post_id );
+		}
 
 		$raw      = get_post_meta( $post_id, '_protocol_sections', true );
 		$sections = array();
 
 		if ( $raw ) {
-			$decoded = json_decode( wp_unslash( $raw ), true );
+			// Try plain decode first (new save format — no wp_slash).
+			$decoded = json_decode( $raw, true );
+			// Fallback: old saves used wp_slash, so try unslashing if decode failed.
+			if ( ! is_array( $decoded ) ) {
+				$decoded = json_decode( wp_unslash( $raw ), true );
+			}
 			if ( is_array( $decoded ) ) {
 				$sections = $decoded;
 			}
@@ -46,24 +58,32 @@ class Peptide_Section_Renderer {
 			if ( empty( $section['type'] ) ) {
 				continue;
 			}
-			self::render_section( $section, $index );
+			self::render_section( $section, $index, $post_type );
 		}
 	}
 
 	/**
 	 * Dispatch a single section to its template part.
 	 *
-	 * @param array $section  The section data array.
-	 * @param int   $index    Position in the sections array.
+	 * Template lookup order:
+	 *   1. template-parts/{post-type-slug}/sections/{type-slug}.php  (e.g. peptide/)
+	 *   2. template-parts/protocol/sections/{type-slug}.php          (shared)
+	 *
+	 * @param array  $section    The section data array.
+	 * @param int    $index      Position in the sections array.
+	 * @param string $post_type  Current post type.
 	 */
-	private static function render_section( array $section, $index ) {
+	private static function render_section( array $section, $index, $post_type = '' ) {
 		$type = sanitize_key( $section['type'] );
 		$slug = str_replace( '_', '-', $type );
 
-		// Build a clean anchor ID from the title or fallback to index.
-		$anchor = ! empty( $section['title'] )
-			? sanitize_title( $section['title'] )
-			: 'section-' . $index;
+		// Use the admin-entered TOC label as the anchor source (most specific).
+		// Fall back to the section title, then a positional ID.
+		$toc_label = isset( $section['toc_label'] ) ? trim( $section['toc_label'] ) : '';
+		$title     = isset( $section['title'] )     ? trim( $section['title'] )     : '';
+
+		$anchor_source = $toc_label ?: ( $title ?: 'section-' . $index );
+		$anchor        = sanitize_title( $anchor_source );
 
 		// Deduplicate anchors.
 		$base = $anchor;
@@ -73,26 +93,31 @@ class Peptide_Section_Renderer {
 			$anchor = $base . '-' . $n++;
 		}
 
-		// Register TOC entry for headings.
-		$has_heading = ! empty( $section['title'] );
-		if ( $has_heading ) {
+		// Add a TOC entry only when the admin explicitly filled in the toc_label field.
+		if ( $toc_label ) {
 			self::$toc_entries[] = array(
 				'id'    => $anchor,
-				'label' => $section['title'],
+				'label' => $toc_label,
 			);
 		}
 
-		// Path to template part.
-		$template = get_template_directory() . '/template-parts/protocol/sections/' . $slug . '.php';
+		$base_dir = get_template_directory() . '/template-parts/';
+
+		// 1. Post-type-specific template.
+		$pt_slug  = str_replace( '_', '-', $post_type );
+		$template = $base_dir . $pt_slug . '/sections/' . $slug . '.php';
+
+		// 2. Shared protocol template.
+		if ( ! file_exists( $template ) ) {
+			$template = $base_dir . 'protocol/sections/' . $slug . '.php';
+		}
 
 		if ( file_exists( $template ) ) {
-			// Make $section and $anchor available to the partial.
 			set_query_var( 'peptide_section',        $section );
 			set_query_var( 'peptide_section_anchor', $anchor );
 			set_query_var( 'peptide_section_index',  $index );
 			load_template( $template, false );
 		} else {
-			// Fallback: generic text block so the page doesn't break.
 			self::render_fallback( $section, $anchor );
 		}
 	}

@@ -2,13 +2,14 @@
 /**
  * Section Types Configuration
  *
- * Field types:
- *   text             – single-line input
- *   rich_textarea    – full TinyMCE editor (bold, links, lists, inline citations)
- *   textarea         – plain multi-line (for structured data like "Label|URL" format)
- *   repeatable_text  – list of plain text rows (e.g. bullet items, numbered steps)
- *   repeatable_group – list of grouped sub-fields
- *   table            – grid of text cells with editable column headers
+ * Each type has an optional 'context' key:
+ *   'protocol' – shown only on peptide_protocol / peptide_blend / peptide_stack editors
+ *   'peptide'  – shown only on the peptide CPT editor
+ *   'all'      – shown on every supported post type (default when key is absent)
+ *
+ * Every section type begins with a 'toc_label' text field.
+ * If filled, the section appears in the on-page Table of Contents with that label.
+ * Leave blank to hide the section from the TOC.
  *
  * @package Peptide_Dictionary
  */
@@ -17,72 +18,77 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/** Shared first field: optional TOC entry label. */
+function peptide_toc_field() {
+	return array(
+		'key'         => 'toc_label',
+		'label'       => 'TOC Label (leave blank to hide from the table of contents)',
+		'type'        => 'text',
+		'placeholder' => 'e.g. What Is 5-Amino-1MQ?',
+	);
+}
+
 function peptide_get_section_types() {
 	return array(
 
-		// ── 1. Overview + Bullets ─────────────────────────────────────────────
-		// The "Dosage Chart" opening section. Contains intro text, bullet list,
-		// second paragraph with inline citations, and the Related Research callout
-		// — all in one block, matching the structure seen on peptidedosages.com.
-		'overview_bullets' => array(
-			'label'       => 'Overview + Bullets (Dosage Chart)',
-			'icon'        => 'dashicons-list-view',
-			'description' => 'Main dosage-chart intro: title, opening paragraph, bullet list, a second paragraph with inline citations, and an optional "Related research" callout box — all inside one section.',
+		// ════════════════════════════════════════════════════════════════════════
+		// SHARED — context: 'all'
+		// ════════════════════════════════════════════════════════════════════════
+
+		'article_section' => array(
+			'label'       => 'Title + Description',
+			'icon'        => 'dashicons-text-page',
+			'context'     => 'all',
+			'description' => 'Heading (H2/H3/H4) + rich-text description. Use the editor toolbar to add bullets, bold, links, and inline citations. Stack as many as needed.',
 			'fields'      => array(
+				peptide_toc_field(),
+				array(
+					'key'     => 'heading_level',
+					'label'   => 'Heading Level',
+					'type'    => 'select',
+					'options' => array(
+						'h2' => 'H2 — Main section heading',
+						'h3' => 'H3 — Sub-section heading',
+						'h4' => 'H4 — Minor heading',
+					),
+					'default' => 'h2',
+				),
 				array(
 					'key'         => 'title',
-					'label'       => 'Section Title',
+					'label'       => 'Heading Text (optional — leave blank to show no heading)',
 					'type'        => 'text',
-					'placeholder' => 'e.g. BPC-157 + TB-500 Dosage Chart',
+					'placeholder' => 'e.g. What Is 5-Amino-1MQ?',
 				),
 				array(
-					'key'         => 'intro',
-					'label'       => 'Opening Paragraph',
+					'key'         => 'content',
+					'label'       => 'Description',
 					'type'        => 'rich_textarea',
-					'placeholder' => 'e.g. The BPC-157 + TB-500 peptide blend is dosed at 250 mcg daily…',
+					'placeholder' => 'Write paragraphs, bullet lists, bold text, links, and inline citations…',
 				),
 				array(
-					'key'         => 'bullets',
-					'label'       => 'Bullet Items',
-					'type'        => 'repeatable_text',
-					'placeholder' => 'e.g. Reconstitute: Add 2.0 mL bacteriostatic water → 5 mg/mL.',
-				),
-				array(
-					'key'         => 'body_text',
-					'label'       => 'Body Paragraph (with inline citations)',
-					'type'        => 'rich_textarea',
-					'placeholder' => 'e.g. This synergistic blend combines… BPC-157 promotes angiogenesis<sup><a href="#">[1]</a></sup>…',
-				),
-				// ── Related Research Callout (inline, not a separate section) ──
-				array(
-					'key'         => 'research_label',
-					'label'       => 'Research Box Label',
+					'key'         => 'callout_label',
+					'label'       => 'Callout Label (optional — leave blank to hide the callout box)',
 					'type'        => 'text',
-					'placeholder' => 'Related research:',
+					'placeholder' => 'e.g. Related dosage pages:',
 				),
 				array(
-					'key'         => 'research_body',
-					'label'       => 'Research Box Body (use bold + links)',
+					'key'         => 'callout_content',
+					'label'       => 'Callout Body',
 					'type'        => 'rich_textarea',
-					'placeholder' => 'For compound evidence, read <a href="#">BPC-157 Peptide</a>, and <a href="#">TB-500 Peptide</a>.',
-				),
-				array(
-					'key'         => 'research_disclaimer',
-					'label'       => 'Research Box Disclaimer (optional)',
-					'type'        => 'text',
-					'placeholder' => 'These links are comparisons only; compounds are not interchangeable.',
+					'placeholder' => 'e.g. For vial-specific concentration examples, see <a href="…">5-Amino-1MQ (10 mg Vial) Dosage Protocol</a>…',
 				),
 			),
 		),
 
-		// ── 2. Dosage Table ───────────────────────────────────────────────────
 		'dosage_table' => array(
-			'label'       => 'Dosage Table',
+			'label'       => 'Table',
 			'icon'        => 'dashicons-grid-view',
-			'description' => 'Title, intro text, a data table, and an optional footnote. Use for reference-conversion or reconstitution tables.',
+			'context'     => 'all',
+			'description' => 'Title, intro text, a data table, and an optional footnote.',
 			'fields'      => array(
-				array( 'key' => 'title',       'label' => 'Section Title',             'type' => 'text',         'placeholder' => 'e.g. Subcutaneous Protocol (2 mL = 5 mg/mL)' ),
-				array( 'key' => 'description', 'label' => 'Description / Intro',       'type' => 'rich_textarea','placeholder' => 'Short explanation above the table…' ),
+				peptide_toc_field(),
+				array( 'key' => 'title',       'label' => 'Section Title',       'type' => 'text',          'placeholder' => 'e.g. Evidence-Graded Overview' ),
+				array( 'key' => 'description', 'label' => 'Description / Intro', 'type' => 'rich_textarea', 'placeholder' => 'Short explanation above the table…' ),
 				array(
 					'key'        => 'table',
 					'label'      => 'Table Data',
@@ -93,36 +99,87 @@ function peptide_get_section_types() {
 			),
 		),
 
-		// ── 3. Reconstitution Box ─────────────────────────────────────────────
-		'reconstitution_box' => array(
-			'label'       => 'Reconstitution Box',
-			'icon'        => 'dashicons-admin-tools',
-			'description' => 'Title, dosage table, frequency note, and numbered reconstitution steps. The all-in-one box for a single reconstitution scenario.',
+		'related_links' => array(
+			'label'       => 'Related Links',
+			'icon'        => 'dashicons-admin-links',
+			'context'     => 'all',
+			'description' => 'Title, optional intro, and grouped link cards.',
 			'fields'      => array(
-				array( 'key' => 'title',       'label' => 'Section Title',           'type' => 'text',         'placeholder' => 'e.g. Standard / Gradual Approach (3 mL reconstitution)' ),
-				array( 'key' => 'subtitle',    'label' => 'Concentration Subtitle',  'type' => 'text',         'placeholder' => 'e.g. Concentration after reconstitution: 5 mg/mL' ),
-				array( 'key' => 'description', 'label' => 'Description / Intro',     'type' => 'rich_textarea','placeholder' => 'Short intro before the table…' ),
+				peptide_toc_field(),
+				array( 'key' => 'title', 'label' => 'Section Title',         'type' => 'text',          'placeholder' => 'e.g. Related Protocols and Guides' ),
+				array( 'key' => 'intro', 'label' => 'Intro Text (optional)', 'type' => 'rich_textarea',  'placeholder' => 'Explore available research context and practical guides.' ),
 				array(
-					'key'        => 'table',
-					'label'      => 'Dosage Table',
-					'type'       => 'table',
-					'table_cols' => array( 'Phase / Week', 'Daily Dose', 'Units (mL)' ),
+					'key'          => 'groups',
+					'label'        => 'Link Groups',
+					'type'         => 'repeatable_group',
+					'group_fields' => array(
+						array( 'key' => 'group_label', 'label' => 'Group Heading', 'type' => 'text',     'placeholder' => 'e.g. Matching dosage protocols' ),
+						array( 'key' => 'links',       'label' => 'Links (Label|URL per line)', 'type' => 'textarea', 'placeholder' => "5-Amino-1MQ 10mg Vial Protocol|https://…\n5-Amino-1MQ 50mg Vial Protocol|https://…" ),
+					),
 				),
-				array( 'key' => 'frequency',            'label' => 'Frequency Note',        'type' => 'rich_textarea','placeholder' => 'Inject once daily subcutaneously, preferably in the morning…' ),
-				array( 'key' => 'reconstitution_steps', 'label' => 'Reconstitution Steps',  'type' => 'repeatable_text','placeholder' => 'e.g. Draw 3.0 mL bacteriostatic water with a sterile syringe.' ),
-				array( 'key' => 'syringe_math',         'label' => 'Syringe Math Items',    'type' => 'repeatable_text','placeholder' => 'e.g. 10 units (0.10 mL) = 200 mcg AOD + 100 mcg CJC' ),
-				array( 'key' => 'info_note',            'label' => 'Info Note (optional)',  'type' => 'text',        'placeholder' => 'e.g. Solution should be clear; do not shake.' ),
 			),
 		),
 
-		// ── 4. Titration Phases ───────────────────────────────────────────────
+		'references' => array(
+			'label'       => 'References',
+			'icon'        => 'dashicons-book-alt',
+			'context'     => 'all',
+			'description' => 'Numbered list of academic references.',
+			'fields'      => array(
+				peptide_toc_field(),
+				array( 'key' => 'title', 'label' => 'Section Title', 'type' => 'text',            'placeholder' => 'e.g. References' ),
+				array( 'key' => 'items', 'label' => 'References',    'type' => 'repeatable_text', 'placeholder' => 'e.g. Neelakantan H, et al. Biochemical Pharmacology. 2018;147:141–152.' ),
+			),
+		),
+
+		// ════════════════════════════════════════════════════════════════════════
+		// PROTOCOL-ONLY — context: 'protocol'
+		// ════════════════════════════════════════════════════════════════════════
+
+		'overview_bullets' => array(
+			'label'       => 'Overview + Bullets (Dosage Chart)',
+			'icon'        => 'dashicons-list-view',
+			'context'     => 'protocol',
+			'description' => 'Main dosage-chart intro: title, opening paragraph, bullet list, body paragraph with inline citations, and optional "Related research" callout.',
+			'fields'      => array(
+				peptide_toc_field(),
+				array( 'key' => 'title',               'label' => 'Section Title',                     'type' => 'text',            'placeholder' => 'e.g. BPC-157 + TB-500 Dosage Chart' ),
+				array( 'key' => 'intro',               'label' => 'Opening Paragraph',                 'type' => 'rich_textarea',   'placeholder' => 'e.g. The BPC-157 + TB-500 peptide blend is dosed at 250 mcg daily…' ),
+				array( 'key' => 'bullets',             'label' => 'Bullet Items',                      'type' => 'repeatable_text', 'placeholder' => 'e.g. Reconstitute: Add 2.0 mL bacteriostatic water → 5 mg/mL.' ),
+				array( 'key' => 'body_text',           'label' => 'Body Paragraph (inline citations)', 'type' => 'rich_textarea',   'placeholder' => 'e.g. BPC-157 promotes angiogenesis<sup><a href="#">[1]</a></sup>…' ),
+				array( 'key' => 'research_label',      'label' => 'Research Box Label',                'type' => 'text',            'placeholder' => 'Related research:' ),
+				array( 'key' => 'research_body',       'label' => 'Research Box Body',                 'type' => 'rich_textarea',   'placeholder' => 'For compound evidence, read <a href="#">BPC-157 Peptide</a>…' ),
+				array( 'key' => 'research_disclaimer', 'label' => 'Research Box Disclaimer',           'type' => 'text',            'placeholder' => 'These links are comparisons only; compounds are not interchangeable.' ),
+			),
+		),
+
+		'reconstitution_box' => array(
+			'label'       => 'Reconstitution Box',
+			'icon'        => 'dashicons-admin-tools',
+			'context'     => 'protocol',
+			'description' => 'Title, dosage table, frequency note, and numbered reconstitution steps.',
+			'fields'      => array(
+				peptide_toc_field(),
+				array( 'key' => 'title',                'label' => 'Section Title',          'type' => 'text',            'placeholder' => 'e.g. Standard / Gradual Approach (3 mL reconstitution)' ),
+				array( 'key' => 'subtitle',             'label' => 'Concentration Subtitle', 'type' => 'text',            'placeholder' => 'e.g. Concentration after reconstitution: 5 mg/mL' ),
+				array( 'key' => 'description',          'label' => 'Description / Intro',    'type' => 'rich_textarea',   'placeholder' => 'Short intro before the table…' ),
+				array( 'key' => 'table',                'label' => 'Dosage Table',           'type' => 'table',           'table_cols' => array( 'Phase / Week', 'Daily Dose', 'Units (mL)' ) ),
+				array( 'key' => 'frequency',            'label' => 'Frequency Note',         'type' => 'rich_textarea',   'placeholder' => 'Inject once daily subcutaneously…' ),
+				array( 'key' => 'reconstitution_steps', 'label' => 'Reconstitution Steps',   'type' => 'repeatable_text', 'placeholder' => 'e.g. Draw 3.0 mL bacteriostatic water with a sterile syringe.' ),
+				array( 'key' => 'syringe_math',         'label' => 'Syringe Math Items',     'type' => 'repeatable_text', 'placeholder' => 'e.g. 10 units (0.10 mL) = 200 mcg AOD + 100 mcg CJC' ),
+				array( 'key' => 'info_note',            'label' => 'Info Note (optional)',   'type' => 'text',            'placeholder' => 'e.g. Solution should be clear; do not shake.' ),
+			),
+		),
+
 		'titration_phases' => array(
 			'label'       => 'Titration Phases',
 			'icon'        => 'dashicons-chart-line',
-			'description' => 'Title, description, and phase cards (e.g. Weeks 1–4 / Weeks 5–8). Use for gradual or aggressive escalation protocols.',
+			'context'     => 'protocol',
+			'description' => 'Title, description, and phase cards (e.g. Weeks 1–4 / Weeks 5–8).',
 			'fields'      => array(
-				array( 'key' => 'title',       'label' => 'Section Title', 'type' => 'text',         'placeholder' => 'e.g. Standard / Gradual Approach' ),
-				array( 'key' => 'description', 'label' => 'Description',   'type' => 'rich_textarea','placeholder' => 'Explain this titration approach…' ),
+				peptide_toc_field(),
+				array( 'key' => 'title',       'label' => 'Section Title', 'type' => 'text',          'placeholder' => 'e.g. Standard / Gradual Approach' ),
+				array( 'key' => 'description', 'label' => 'Description',   'type' => 'rich_textarea', 'placeholder' => 'Explain this titration approach…' ),
 				array(
 					'key'          => 'phases',
 					'label'        => 'Phase Cards',
@@ -136,48 +193,52 @@ function peptide_get_section_types() {
 			),
 		),
 
-		// ── 5. Supplies Needed ────────────────────────────────────────────────
 		'supplies_grid' => array(
 			'label'       => 'Supplies Needed',
 			'icon'        => 'dashicons-cart',
-			'description' => 'Title and a list of supply items. Use for listing required vials, syringes, water, and swabs.',
+			'context'     => 'protocol',
+			'description' => 'Title and a list of supply items.',
 			'fields'      => array(
+				peptide_toc_field(),
 				array( 'key' => 'title', 'label' => 'Section Title', 'type' => 'text',            'placeholder' => 'e.g. Supplies Needed' ),
 				array( 'key' => 'intro', 'label' => 'Intro Text',    'type' => 'rich_textarea',   'placeholder' => 'Plan based on an 8–16 week daily protocol…' ),
 				array( 'key' => 'items', 'label' => 'Supply Items',  'type' => 'repeatable_text', 'placeholder' => 'e.g. Peptide Blend Vials (12 mg each): 4 vials for 8 weeks' ),
 			),
 		),
 
-		// ── 6. Text Block ─────────────────────────────────────────────────────
 		'text_block' => array(
 			'label'       => 'Text Block',
-			'icon'        => 'dashicons-text-page',
-			'description' => 'Heading + rich body text. Use for How This Works, Lifestyle Factors, Injection Technique, etc.',
+			'icon'        => 'dashicons-align-left',
+			'context'     => 'protocol',
+			'description' => 'Heading + rich body text. Use for How This Works, Lifestyle Factors, etc.',
 			'fields'      => array(
-				array( 'key' => 'title',   'label' => 'Section Title', 'type' => 'text',         'placeholder' => 'e.g. How This Works' ),
-				array( 'key' => 'content', 'label' => 'Content',       'type' => 'rich_textarea','placeholder' => 'Write the body text with links, bold text, and lists…' ),
+				peptide_toc_field(),
+				array( 'key' => 'title',   'label' => 'Section Title', 'type' => 'text',          'placeholder' => 'e.g. How This Works' ),
+				array( 'key' => 'content', 'label' => 'Content',       'type' => 'rich_textarea', 'placeholder' => 'Write the body text with links, bold text, and lists…' ),
 			),
 		),
 
-		// ── 7. Numbered Steps ─────────────────────────────────────────────────
 		'numbered_steps' => array(
 			'label'       => 'Numbered Steps',
 			'icon'        => 'dashicons-editor-ol',
-			'description' => 'Title, optional intro, then an ordered list of steps. Use for Dosing Protocol or Injection Procedure.',
+			'context'     => 'protocol',
+			'description' => 'Title, optional intro, then an ordered list of steps.',
 			'fields'      => array(
-				array( 'key' => 'title',       'label' => 'Section Title',                 'type' => 'text',            'placeholder' => 'e.g. Dosing Protocol' ),
-				array( 'key' => 'description', 'label' => 'Description (optional)',         'type' => 'rich_textarea',   'placeholder' => 'Optional intro before the steps…' ),
-				array( 'key' => 'steps',       'label' => 'Steps (one per row)',            'type' => 'repeatable_text', 'placeholder' => 'e.g. Sanitize the rubber septum with a fresh alcohol wipe.' ),
+				peptide_toc_field(),
+				array( 'key' => 'title',       'label' => 'Section Title',          'type' => 'text',            'placeholder' => 'e.g. Dosing Protocol' ),
+				array( 'key' => 'description', 'label' => 'Description (optional)', 'type' => 'rich_textarea',   'placeholder' => 'Optional intro before the steps…' ),
+				array( 'key' => 'steps',       'label' => 'Steps (one per row)',     'type' => 'repeatable_text', 'placeholder' => 'e.g. Sanitize the rubber septum with a fresh alcohol wipe.' ),
 			),
 		),
 
-		// ── 8. Key-Value List ─────────────────────────────────────────────────
 		'key_value_list' => array(
 			'label'       => 'Key–Value List',
 			'icon'        => 'dashicons-editor-ul',
-			'description' => 'Title and label: value pairs in a clean summary card. Use for Protocol Overview, Dosing Protocol summary, or Storage summary.',
+			'context'     => 'protocol',
+			'description' => 'Title and label: value pairs. Use for Protocol Overview or Storage summary.',
 			'fields'      => array(
-				array( 'key' => 'title', 'label' => 'Section Title', 'type' => 'text', 'placeholder' => 'e.g. Protocol Overview' ),
+				peptide_toc_field(),
+				array( 'key' => 'title', 'label' => 'Section Title',         'type' => 'text',          'placeholder' => 'e.g. Protocol Overview' ),
 				array( 'key' => 'intro', 'label' => 'Intro Text (optional)', 'type' => 'rich_textarea', 'placeholder' => 'Concise summary of the regimen…' ),
 				array(
 					'key'          => 'pairs',
@@ -191,87 +252,59 @@ function peptide_get_section_types() {
 			),
 		),
 
-		// ── 9. Two-Column Cards ───────────────────────────────────────────────
 		'two_column_cards' => array(
 			'label'       => 'Two-Column Info Cards',
 			'icon'        => 'dashicons-layout',
-			'description' => 'Title and two side-by-side cards, each with a label and rich body text. Use for Storage Instructions.',
+			'context'     => 'protocol',
+			'description' => 'Title and two side-by-side cards. Use for Storage Instructions.',
 			'fields'      => array(
-				array( 'key' => 'title',       'label' => 'Section Title', 'type' => 'text',         'placeholder' => 'e.g. Storage Instructions' ),
-				array( 'key' => 'card1_label', 'label' => 'Card 1 Label',  'type' => 'text',         'placeholder' => 'e.g. Lyophilized Powder' ),
-				array( 'key' => 'card1_body',  'label' => 'Card 1 Body',   'type' => 'rich_textarea','placeholder' => 'e.g. Store in a freezer at −20 °C (−4 °F)…' ),
-				array( 'key' => 'card2_label', 'label' => 'Card 2 Label',  'type' => 'text',         'placeholder' => 'e.g. Reconstituted Solution' ),
-				array( 'key' => 'card2_body',  'label' => 'Card 2 Body',   'type' => 'rich_textarea','placeholder' => 'e.g. Refrigerate between 2 °C–8 °C; use within 28 days…' ),
+				peptide_toc_field(),
+				array( 'key' => 'title',       'label' => 'Section Title', 'type' => 'text',          'placeholder' => 'e.g. Storage Instructions' ),
+				array( 'key' => 'card1_label', 'label' => 'Card 1 Label',  'type' => 'text',          'placeholder' => 'e.g. Lyophilized Powder' ),
+				array( 'key' => 'card1_body',  'label' => 'Card 1 Body',   'type' => 'rich_textarea', 'placeholder' => 'e.g. Store in a freezer at −20 °C…' ),
+				array( 'key' => 'card2_label', 'label' => 'Card 2 Label',  'type' => 'text',          'placeholder' => 'e.g. Reconstituted Solution' ),
+				array( 'key' => 'card2_body',  'label' => 'Card 2 Body',   'type' => 'rich_textarea', 'placeholder' => 'e.g. Refrigerate between 2 °C–8 °C; use within 28 days…' ),
 			),
 		),
 
-		// ── 10. Benefits & Side Effects ───────────────────────────────────────
 		'benefits_side_effects' => array(
 			'label'       => 'Benefits & Side Effects',
 			'icon'        => 'dashicons-heart',
+			'context'     => 'protocol',
 			'description' => 'Title, then two columns: a green benefits list and a red side-effects list.',
 			'fields'      => array(
-				array( 'key' => 'title',           'label' => 'Section Title',           'type' => 'text',            'placeholder' => 'e.g. Potential Benefits & Side Effects' ),
-				array( 'key' => 'intro',           'label' => 'Intro Text (optional)',   'type' => 'rich_textarea',   'placeholder' => 'Observations from preclinical and clinical literature.' ),
-				array( 'key' => 'benefits_header', 'label' => 'Benefits Card Title',     'type' => 'text',            'placeholder' => 'e.g. Potential Benefits' ),
-				array( 'key' => 'benefits',        'label' => 'Benefits (one per row)',  'type' => 'repeatable_text', 'placeholder' => 'e.g. Supports reduction in fat mass and enhancement of lipolysis[1][5].' ),
-				array( 'key' => 'effects_header',  'label' => 'Side Effects Card Title', 'type' => 'text',            'placeholder' => 'e.g. Possible Side Effects' ),
-				array( 'key' => 'side_effects',    'label' => 'Side Effects (one per row)', 'type' => 'repeatable_text', 'placeholder' => 'e.g. Mild injection-site reactions (redness, itching).' ),
+				peptide_toc_field(),
+				array( 'key' => 'title',           'label' => 'Section Title',             'type' => 'text',            'placeholder' => 'e.g. Potential Benefits & Side Effects' ),
+				array( 'key' => 'intro',           'label' => 'Intro Text (optional)',     'type' => 'rich_textarea',   'placeholder' => 'Observations from preclinical and clinical literature.' ),
+				array( 'key' => 'benefits_header', 'label' => 'Benefits Card Title',       'type' => 'text',            'placeholder' => 'e.g. Potential Benefits' ),
+				array( 'key' => 'benefits',        'label' => 'Benefits (one per row)',    'type' => 'repeatable_text', 'placeholder' => 'e.g. Supports reduction in fat mass…' ),
+				array( 'key' => 'effects_header',  'label' => 'Side Effects Card Title',  'type' => 'text',            'placeholder' => 'e.g. Possible Side Effects' ),
+				array( 'key' => 'side_effects',    'label' => 'Side Effects (one per row)','type' => 'repeatable_text', 'placeholder' => 'e.g. Mild injection-site reactions.' ),
 			),
 		),
 
-		// ── 11. Warning Box ───────────────────────────────────────────────────
 		'warning_box' => array(
 			'label'       => 'Warning Box',
 			'icon'        => 'dashicons-warning',
-			'description' => 'Amber warning box with a header and bullet list. Use for Important Notes, critical safety warnings.',
+			'context'     => 'protocol',
+			'description' => 'Amber warning box with a header and bullet list.',
 			'fields'      => array(
-				array( 'key' => 'title',  'label' => 'Section Title',   'type' => 'text',            'placeholder' => 'e.g. Important Notes' ),
-				array( 'key' => 'header', 'label' => 'Warning Header',  'type' => 'text',            'placeholder' => 'e.g. Practical considerations for consistency and safety.' ),
-				array( 'key' => 'items',  'label' => 'Warning Items',   'type' => 'repeatable_text', 'placeholder' => 'e.g. Use new sterile insulin syringes for each injection.' ),
+				peptide_toc_field(),
+				array( 'key' => 'title',  'label' => 'Section Title',  'type' => 'text',            'placeholder' => 'e.g. Important Notes' ),
+				array( 'key' => 'header', 'label' => 'Warning Header', 'type' => 'text',            'placeholder' => 'e.g. Practical considerations for consistency and safety.' ),
+				array( 'key' => 'items',  'label' => 'Warning Items',  'type' => 'repeatable_text', 'placeholder' => 'e.g. Use new sterile insulin syringes for each injection.' ),
 			),
 		),
 
-		// ── 12. Disclaimer Note ───────────────────────────────────────────────
 		'disclaimer_note' => array(
 			'label'       => 'Disclaimer Note',
 			'icon'        => 'dashicons-info',
+			'context'     => 'protocol',
 			'description' => 'A single gray information box for legal/academic disclaimers.',
 			'fields'      => array(
-				array( 'key' => 'title',   'label' => 'Section Title',   'type' => 'text',         'placeholder' => 'e.g. Important Note' ),
-				array( 'key' => 'content', 'label' => 'Disclaimer Text', 'type' => 'rich_textarea','placeholder' => 'This content is intended for educational purposes only and does not constitute medical advice…' ),
-			),
-		),
-
-		// ── 13. References ────────────────────────────────────────────────────
-		'references' => array(
-			'label'       => 'References',
-			'icon'        => 'dashicons-book-alt',
-			'description' => 'Numbered list of academic references. Each item is plain text.',
-			'fields'      => array(
-				array( 'key' => 'title', 'label' => 'Section Title', 'type' => 'text',            'placeholder' => 'e.g. References' ),
-				array( 'key' => 'items', 'label' => 'References',    'type' => 'repeatable_text', 'placeholder' => 'e.g. Jastreboff AM, et al. N Engl J Med. 2023;389(6):514–526.' ),
-			),
-		),
-
-		// ── 14. Related Links ─────────────────────────────────────────────────
-		'related_links' => array(
-			'label'       => 'Related Links',
-			'icon'        => 'dashicons-admin-links',
-			'description' => 'Title, optional intro, and grouped link cards. Use at the bottom of a page for cross-linking.',
-			'fields'      => array(
-				array( 'key' => 'title', 'label' => 'Section Title',         'type' => 'text',         'placeholder' => 'e.g. Related Research, Protocols, and Guides' ),
-				array( 'key' => 'intro', 'label' => 'Intro Text (optional)', 'type' => 'rich_textarea','placeholder' => 'Explore available research context, protocol variants, and practical guides.' ),
-				array(
-					'key'          => 'groups',
-					'label'        => 'Link Groups',
-					'type'         => 'repeatable_group',
-					'group_fields' => array(
-						array( 'key' => 'group_label', 'label' => 'Group Heading',  'type' => 'text',    'placeholder' => 'e.g. Research overview' ),
-						// Plain textarea — structured "Label|URL" data, not rich text.
-						array( 'key' => 'links', 'label' => 'Links (one per line: Label|URL)', 'type' => 'textarea', 'placeholder' => "BPC-157 Research Overview|https://…\nTB-500 50mg Vial Protocol|https://…" ),
-					),
-				),
+				peptide_toc_field(),
+				array( 'key' => 'title',   'label' => 'Section Title',   'type' => 'text',          'placeholder' => 'e.g. Important Note' ),
+				array( 'key' => 'content', 'label' => 'Disclaimer Text', 'type' => 'rich_textarea', 'placeholder' => 'This content is intended for educational purposes only…' ),
 			),
 		),
 

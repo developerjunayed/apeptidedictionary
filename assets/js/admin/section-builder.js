@@ -11,7 +11,22 @@
 	'use strict';
 
 	const cfg         = window.PeptideSectionBuilder || {};
-	const types       = cfg.sectionTypes  || {};
+	const allTypes    = cfg.sectionTypes  || {};
+	const postType    = cfg.postType      || '';
+
+	// Filter section types by context for this post type.
+	// context 'all' or missing → always shown.
+	// context 'peptide'  → only on peptide CPT.
+	// context 'protocol' → only on protocol / blend / stack CPTs.
+	const types = Object.fromEntries(
+		Object.entries( allTypes ).filter( ( [ , t ] ) => {
+			const ctx = t.context || 'all';
+			if ( ctx === 'all' ) return true;
+			if ( ctx === 'peptide'  && postType === 'peptide' ) return true;
+			if ( ctx === 'protocol' && postType !== 'peptide' ) return true;
+			return false;
+		} )
+	);
 	const i18n        = cfg.i18n          || {};
 	const hiddenInput = document.getElementById( 'protocol_sections_json' );
 	const listEl      = document.getElementById( 'psb-sections-list' );
@@ -30,6 +45,12 @@
 		sections = [];
 	}
 
+	// Backwards-compat: assign _id to any section that was saved without one.
+	sections = sections.map( function ( s ) {
+		if ( ! s._id ) s._id = uid();
+		return s;
+	} );
+
 	// ── Helpers ────────────────────────────────────────────────────────────────
 
 	function esc( str ) {
@@ -42,8 +63,24 @@
 			.replace( /'/g, '&#39;' );
 	}
 
+	/** Hidden input that tells PHP the user intentionally cleared all sections. */
+	const clearedInput = ( function () {
+		let el = document.getElementById( 'psb_all_deleted' );
+		if ( ! el ) {
+			el = document.createElement( 'input' );
+			el.type = 'hidden';
+			el.name = 'psb_all_deleted';
+			el.id   = 'psb_all_deleted';
+			el.value = '0';
+			if ( hiddenInput.parentNode ) hiddenInput.parentNode.appendChild( el );
+		}
+		return el;
+	} )();
+
 	function serialize() {
 		hiddenInput.value = JSON.stringify( sections );
+		// Tell PHP whether this is an intentional clear-all.
+		if ( clearedInput ) clearedInput.value = sections.length === 0 ? '1' : '0';
 		if ( countEl ) {
 			countEl.textContent = sections.length
 				? '(' + sections.length + ' section' + ( sections.length !== 1 ? 's' : '' ) + ')'
@@ -60,78 +97,116 @@
 		return 'psb' + Math.random().toString( 36 ).substr( 2, 9 );
 	}
 
-	// ── TinyMCE / wp.editor helpers ────────────────────────────────────────────
+	// ── wp.editor / TinyMCE helpers ────────────────────────────────────────────
 
-	/** Set of all rich-editor element IDs currently initialised in listEl. */
+	/** IDs of rich-editor textareas that have been passed to wp.editor.initialize(). */
 	const activeEditors = new Set();
 
-	function canUseEditor() {
-		return typeof wp !== 'undefined' && wp.editor;
+	/**
+	 * IDs of editors that have fully initialised AND had their content restored.
+	 * Event handlers (change/blur) must not fire until the editor is in this set —
+	 * NodeChange fires during init and would collect empty content prematurely.
+	 */
+	const initializedEditors = new Set();
+
+	function wpEditorReady() {
+		return typeof wp !== 'undefined' && wp.editor && typeof tinymce !== 'undefined';
 	}
 
 	/**
-	 * Initialise TinyMCE for every .psb-rich-editor textarea now in listEl.
-	 * Must be called AFTER the DOM has been written (use requestAnimationFrame).
+	 * Initialise wp.editor for every .psb-rich-editor textarea in listEl.
+	 * Retries up to 3 s if wp.editor is not yet ready (script loading race).
 	 */
-	function initAllEditors() {
-		if ( ! canUseEditor() ) return;
+	function initAllEditors( attempt ) {
+		attempt = attempt || 0;
+
+		if ( ! wpEditorReady() ) {
+			if ( attempt < 30 ) {
+				setTimeout( function () { initAllEditors( attempt + 1 ); }, 100 );
+			}
+			return;
+		}
 
 		listEl.querySelectorAll( 'textarea.psb-rich-editor' ).forEach( function ( ta ) {
 			const id = ta.id;
 			if ( ! id || activeEditors.has( id ) ) return;
+
+			// Capture textarea value NOW before TinyMCE touches it.
+			const existingContent = ta.value || '';
 			activeEditors.add( id );
 
 			wp.editor.initialize( id, {
 				tinymce: {
-					wpautop: false,
-					height: 180,
-					menubar: false,
-					toolbar1: 'bold italic | link | bullist numlist | undo redo',
-					plugins: 'lists link wordpress wplink',
-					relative_urls: false,
+					wpautop:            false,
+					height:             220,
+					menubar:            false,
+					statusbar:          false,
+					branding:           false,
+					relative_urls:      false,
 					remove_script_host: false,
-					convert_urls: true,
+					convert_urls:       true,
+					toolbar1: 'bold italic superscript | link | bullist numlist | undo redo',
+					plugins:  'lists link',
 					setup: function ( editor ) {
-						editor.on( 'change keyup NodeChange', function () {
-							editor.save(); // keep underlying textarea in sync
-							const card = document.getElementById( id )
-								? document.getElementById( id ).closest( '.psb-section-card' )
-								: null;
+						editor.on( 'init', function () {
+							// Restore content — wp.editor.initialize may blank the field.
+							if ( existingContent ) {
+								editor.setContent( existingContent );
+							}
+							editor.save(); // sync to textarea
+							// Mark as ready AFTER content is in place.
+							// Any NodeChange/input that fired before this point is ignored.
+							initializedEditors.add( id );
+						} );
+
+						// 'change' fires on meaningful edits; 'blur' catches paste+click-away.
+						// 'NodeChange' is intentionally omitted — it fires during init and
+						// would overwrite existing content with an empty string.
+						editor.on( 'change blur', function () {
+							if ( ! initializedEditors.has( id ) ) return;
+							editor.save();
+							const card = ta.closest( '.psb-section-card' );
 							if ( card ) collectSectionData( card );
 							serialize();
 						} );
 					},
 				},
-				quicktags: { buttons: 'strong,em,link,ul,ol,li,close' },
+				quicktags:    false,
 				mediaButtons: false,
 			} );
 		} );
 	}
 
 	/**
-	 * Remove all tracked TinyMCE instances.
+	 * Remove all tracked wp.editor / TinyMCE instances.
 	 * Must be called BEFORE setting listEl.innerHTML.
 	 */
 	function destroyAllEditors() {
-		if ( ! canUseEditor() ) return;
 		activeEditors.forEach( function ( id ) {
-			try { wp.editor.remove( id ); } catch ( e ) { /* ignore */ }
+			initializedEditors.delete( id );
+			if ( wpEditorReady() ) {
+				try { wp.editor.remove( id ); } catch ( e ) { /* ignore */ }
+			} else if ( typeof tinymce !== 'undefined' ) {
+				const ed = tinymce.get( id );
+				if ( ed ) { try { ed.remove(); } catch ( e ) { /* ignore */ } }
+			}
 		} );
 		activeEditors.clear();
+		initializedEditors.clear();
 	}
 
 	/**
-	 * Flush all active editors' content into their underlying textareas.
-	 * Call before any read from the DOM (collect, reorder, move).
+	 * Flush all active TinyMCE instances into their textareas.
+	 * Uses tinymce.editors directly for maximum reliability.
 	 */
 	function saveAllEditors() {
 		if ( typeof tinymce === 'undefined' ) return;
-		activeEditors.forEach( function ( id ) {
-			try {
-				const ed = tinymce.get( id );
-				if ( ed ) ed.save();
-			} catch ( e ) { /* ignore */ }
-		} );
+		try {
+			// tinymce.get() returns all instances; more reliable than activeEditors.
+			( tinymce.get() || [] ).forEach( function ( ed ) {
+				try { if ( ed && ! ed.isHidden() ) ed.save(); } catch ( e ) { /* ignore */ }
+			} );
+		} catch ( e ) { /* ignore */ }
 	}
 
 	// ── Field Renderers ────────────────────────────────────────────────────────
@@ -141,6 +216,20 @@
 		const val = ( value !== undefined && value !== null ) ? value : '';
 
 		switch ( field.type ) {
+
+			case 'select': {
+				const opts = field.options || {};
+				const def  = field.default || '';
+				const cur  = val || def;
+				const optHTML = Object.entries( opts ).map(
+					( [ optVal, optLabel ] ) =>
+						`<option value="${esc( optVal )}"${cur === optVal ? ' selected' : ''}>${esc( optLabel )}</option>`
+				).join( '' );
+				return `<div class="psb-field">
+					<label for="${esc( id )}">${esc( field.label )}</label>
+					<select id="${esc( id )}" data-key="${esc( field.key )}">${optHTML}</select>
+				</div>`;
+			}
 
 			case 'text':
 				return `<div class="psb-field">
@@ -326,11 +415,19 @@
 		} );
 	}
 
+	/**
+	 * Rebuild sections[] in the order the cards appear in the DOM.
+	 * ONLY called after a drag-and-drop reorder (jQuery sortable update).
+	 * NOT used during form submit — see flushAndSerialize.
+	 */
 	function reorderFromDOM() {
 		const cards   = listEl.querySelectorAll( '.psb-section-card' );
 		const ids     = Array.from( cards ).map( c => c.dataset.id );
 		const ordered = ids.map( id => getSection( id ) ).filter( Boolean );
-		sections = ordered;
+		// Safety: only replace if we got the same count (no section dropped).
+		if ( ordered.length === sections.length ) {
+			sections = ordered;
+		}
 		serialize();
 	}
 
@@ -348,6 +445,7 @@
 		fields.forEach( field => {
 			switch ( field.type ) {
 
+				case 'select':
 				case 'text': {
 					const el = card.querySelector( `[data-key="${field.key}"]` );
 					if ( el ) section[ field.key ] = el.value;
@@ -422,7 +520,13 @@
 	function collectAll() {
 		saveAllEditors();
 		listEl.querySelectorAll( '.psb-section-card' ).forEach( collectSectionData );
-		reorderFromDOM();
+		// reorderFromDOM only when sections count matches cards count (safe).
+		const cards = listEl.querySelectorAll( '.psb-section-card' );
+		if ( cards.length === sections.length ) {
+			reorderFromDOM();
+		} else {
+			serialize();
+		}
 	}
 
 	// ── Event Delegation ───────────────────────────────────────────────────────
@@ -458,14 +562,17 @@
 		if ( e.target.matches( '.psb-delete-section' ) ) {
 			if ( ! window.confirm( i18n.confirmDelete ) ) return;
 			// Destroy only this card's rich editors before removing the card.
-			if ( canUseEditor() ) {
-				card.querySelectorAll( 'textarea.psb-rich-editor' ).forEach( ta => {
-					if ( ta.id ) {
+			card.querySelectorAll( 'textarea.psb-rich-editor' ).forEach( ta => {
+				if ( ta.id ) {
+					if ( wpEditorReady() ) {
 						try { wp.editor.remove( ta.id ); } catch ( e ) { /* ignore */ }
-						activeEditors.delete( ta.id );
+					} else if ( typeof tinymce !== 'undefined' ) {
+						const ed = tinymce.get( ta.id );
+						if ( ed ) { try { ed.remove(); } catch ( e ) { /* ignore */ } }
 					}
-				} );
-			}
+					activeEditors.delete( ta.id );
+				}
+			} );
 			sections = sections.filter( s => s._id !== card.dataset.id );
 			renderAll();
 			return;
@@ -632,15 +739,43 @@
 		} );
 	}
 
-	// ── WP post form submit ────────────────────────────────────────────────────
-	// Flush TinyMCE → textarea → JSON before WordPress posts the form.
+	// ── Flush before WP form submit ───────────────────────────────────────────
+	// IMPORTANT: Do NOT call reorderFromDOM here.
+	// reorderFromDOM rebuilds sections[] from DOM IDs — if any ID lookup fails
+	// (e.g. old saved data without _id) it silently drops sections.
+	// Instead: sync TinyMCE → textareas, update existing section objects in-place,
+	// then write the current sections[] directly to the hidden input.
 
-	const form = document.getElementById( 'post' );
-	if ( form ) {
-		form.addEventListener( 'submit', function () {
-			collectAll();
-			serialize();
-		}, true );
+	function flushAndSerialize() {
+		// 1. Sync all active TinyMCE editors to their hidden textareas.
+		if ( typeof tinymce !== 'undefined' ) {
+			try {
+				( tinymce.get() || [] ).forEach( function ( ed ) {
+					try { if ( ed && ! ed.isHidden() ) ed.save(); } catch ( e ) { /* ignore */ }
+				} );
+			} catch ( e ) { /* ignore */ }
+		}
+
+		// 2. Walk each card and pull current field values into the section object.
+		//    We mutate the existing objects in sections[] — no array rebuild.
+		listEl.querySelectorAll( '.psb-section-card' ).forEach( function ( card ) {
+			collectSectionData( card );
+		} );
+
+		// 3. Write to hidden input directly — never call reorderFromDOM here.
+		hiddenInput.value = JSON.stringify( sections );
+	}
+
+	// Capture-phase click on the two WP save buttons (fires before form submit).
+	[ 'publish', 'save-post' ].forEach( function ( btnId ) {
+		const btn = document.getElementById( btnId );
+		if ( btn ) btn.addEventListener( 'click', flushAndSerialize, true );
+	} );
+
+	// Form submit — covers any other save trigger.
+	const wpForm = document.getElementById( 'post' );
+	if ( wpForm ) {
+		wpForm.addEventListener( 'submit', flushAndSerialize, true );
 	}
 
 	// ── Boot ──────────────────────────────────────────────────────────────────

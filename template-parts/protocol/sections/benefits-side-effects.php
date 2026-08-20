@@ -7,7 +7,7 @@ $anchor      = get_query_var( 'peptide_section_anchor', 'benefits' );
 $benefits    = ! empty( $section['benefits'] ) && is_array( $section['benefits'] ) ? $section['benefits'] : array();
 $side_effects = ! empty( $section['side_effects'] ) && is_array( $section['side_effects'] ) ? $section['side_effects'] : array();
 ?>
-<section id="<?php echo esc_attr( $anchor ); ?>" class="pd-section space-y-4 scroll-mt-24">
+<section id="<?php echo esc_attr( $anchor ); ?>" class="<?php echo esc_attr( Peptide_Section_Renderer::section_wrap_class( $section, 'pd-section space-y-4' ) ); ?>">
 
 	<?php Peptide_Section_Renderer::section_heading( $section, $anchor, 'activity' ); ?>
 

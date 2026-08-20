@@ -532,18 +532,63 @@ table {
 
 /* Links
 --------------------------------------------- */
-a {
-	color: #4169e1;
+/* Default body links — do not override CTAs / white text utilities. */
+a:not(.text-white):not([class*="bg-brand"]):not([class*="bg-sky"]):not([class*="bg-secondary"]),
+a:link:not(.text-white):not([class*="bg-brand"]):not([class*="bg-sky"]):not([class*="bg-secondary"]),
+a:visited:not(.text-white):not([class*="bg-brand"]):not([class*="bg-sky"]):not([class*="bg-secondary"]) {
+	color: #4a5568;
 }
 
-a:visited {
-	color: #800080;
+a:hover:not(.text-white):not([class*="bg-brand"]):not([class*="bg-sky"]),
+a:focus:not(.text-white):not([class*="bg-brand"]):not([class*="bg-sky"]),
+a:active:not(.text-white):not([class*="bg-brand"]):not([class*="bg-sky"]) {
+	color: #3498db;
 }
 
-a:hover,
-a:focus,
-a:active {
-	color: #191970;
+/* Primary / solid CTA buttons keep white label in every state */
+a.text-white,
+a.text-white:link,
+a.text-white:visited,
+a.text-white:hover,
+a.text-white:focus,
+a.text-white:active,
+a[class*="bg-brand"],
+a[class*="bg-brand"]:link,
+a[class*="bg-brand"]:visited,
+a[class*="bg-brand"]:hover,
+a[class*="bg-brand"]:focus,
+a[class*="bg-brand"]:active,
+a[class*="bg-sky"],
+a[class*="bg-sky"]:link,
+a[class*="bg-sky"]:visited,
+a[class*="bg-sky"]:hover,
+.pd-supply-card-btn,
+.pd-supply-card-btn:link,
+.pd-supply-card-btn:visited,
+.pd-supply-card-btn:hover,
+.pd-ref-btn,
+.pd-ref-btn:link,
+.pd-ref-btn:visited,
+.pd-ref-btn:hover {
+	color: #fff !important;
+}
+
+/* Dark hero breadcrumbs — past routes must stay readable on slate-900 */
+.bg-slate-900 nav[aria-label="Breadcrumb"] a,
+.bg-slate-900 nav[aria-label="Breadcrumb"] a:link,
+.bg-slate-900 nav[aria-label="Breadcrumb"] a:visited {
+	color: #94a3b8 !important; /* slate-400 */
+}
+.bg-slate-900 nav[aria-label="Breadcrumb"] a:hover,
+.bg-slate-900 nav[aria-label="Breadcrumb"] a:focus {
+	color: #e2e8f0 !important; /* slate-200 */
+}
+.bg-slate-900 nav[aria-label="Breadcrumb"] {
+	color: #94a3b8;
+}
+.bg-slate-900 nav[aria-label="Breadcrumb"] .text-slate-700,
+.bg-slate-900 nav[aria-label="Breadcrumb"] > span:not(.text-white):not(.text-slate-300):not(.text-slate-400) {
+	color: #64748b; /* slate-500 separators */
 }
 
 a:focus {
@@ -934,24 +979,15 @@ textarea {
 
 /* Alignments
 --------------------------------------------- */
-.alignleft {
-
-	/*rtl:ignore*/
-	float: left;
-
-	/*rtl:ignore*/
-	margin-right: 1.5em;
-	margin-bottom: 1.5em;
-}
-
+/* Mobile-first: no side floats (prevents squeezed text columns). */
+.alignleft,
 .alignright {
-
-	/*rtl:ignore*/
-	float: right;
-
-	/*rtl:ignore*/
-	margin-left: 1.5em;
+	display: block;
+	float: none;
+	margin-left: auto;
+	margin-right: auto;
 	margin-bottom: 1.5em;
+	max-width: 100%;
 }
 
 .aligncenter {
@@ -962,6 +998,30 @@ textarea {
 	margin-bottom: 1.5em;
 }
 
+@media screen and (min-width: 1280px) {
+	.alignleft {
+
+		/*rtl:ignore*/
+		float: left;
+
+		/*rtl:ignore*/
+		margin-right: 1.5em;
+		margin-left: 0;
+		margin-bottom: 1.5em;
+	}
+
+	.alignright {
+
+		/*rtl:ignore*/
+		float: right;
+
+		/*rtl:ignore*/
+		margin-left: 1.5em;
+		margin-right: 0;
+		margin-bottom: 1.5em;
+	}
+}
+
 .safe-area{
 	max-width: 1280px;
 	margin: 0 auto;
@@ -970,6 +1030,176 @@ textarea {
 /* ════════════════════════════════════════════════════════════════════════════
    Single Peptide — Article typography
    ════════════════════════════════════════════════════════════════════════════ */
+
+/* ── Reconstitution Guide banner + table title ──────────────────────────── */
+
+.pd-guide-banner {
+	/* Brand primary green (matches site / screenshot). */
+	background:
+		radial-gradient( circle at 92% 18%, rgba(255,255,255,.14) 0%, transparent 42% ),
+		linear-gradient( 180deg, #3d8a6a 0%, #307055 55%, #265A44 100% );
+	box-shadow: 0 4px 14px rgba(48, 112, 85, 0.22);
+}
+
+/* Two short brand-green bars — banner accent */
+.pd-guide-banner-icon {
+	display: inline-flex;
+	flex-direction: column;
+	gap: 3px;
+	margin-top: 4px;
+}
+.pd-guide-banner-icon span {
+	display: block;
+	width: 8px;
+	height: 14px;
+	border-radius: 2px;
+	background: #a7f3d0; /* brand tint on green banner */
+}
+.pd-guide-banner-icon span:last-child {
+	background: #6ee7b7;
+	height: 10px;
+	width: 8px;
+}
+
+.pd-table-title-bar {
+	display: inline-block;
+	width: 4px;
+	height: 1.15em;
+	border-radius: 2px;
+	background: #307055; /* brand primary */
+	flex-shrink: 0;
+}
+
+/*
+ * Spacing matching the reference:
+ *  – ~100px after the blue banner (before table title)
+ *  – ~100px after the table (before Frequency / body text)
+ */
+.pd-reconstitution-guide.space-y-5 > :not([hidden]) ~ :not([hidden]) {
+	/* neutralize Tailwind space-y so our explicit gaps win */
+	margin-top: 0;
+}
+.pd-reconstitution-guide .pd-guide-banner {
+	margin-bottom: 50px;
+}
+.pd-reconstitution-guide .pd-table-title {
+    margin-bottom: 18px !important;
+}
+.pd-reconstitution-guide .pd-guide-table-wrap {
+	margin-bottom: 32px !important;
+}
+.pd-reconstitution-guide .pd-article-text + .pd-info-note {
+	margin-top: 2.25rem !important;
+}
+
+.pd-guide-table-wrap {
+	overflow: hidden;
+	border: 1px solid #c3e0d0;
+	border-radius: 12px;
+	box-shadow: 0 1px 3px rgba(48, 112, 85, 0.10);
+}
+.pd-guide-table-wrap > .overflow-x-auto {
+	border: none !important;
+	border-radius: 0 !important;
+	overflow-x: auto;
+}
+.pd-reconstitution-guide table {
+	margin: 0;
+	border-collapse: collapse;
+	width: 100%;
+}
+.pd-reconstitution-guide table thead tr {
+	background: #307055 !important; /* brand primary */
+}
+.pd-reconstitution-guide table thead th {
+	color: #fff !important;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	font-size: 0.7rem;
+	border: none !important;
+	padding: 0.85rem 1rem !important;
+}
+.pd-reconstitution-guide table tbody tr {
+	background: #fff !important;
+}
+.pd-reconstitution-guide table tbody tr + tr {
+	border-top: 1px solid #eef2f7;
+}
+.pd-reconstitution-guide table tbody td {
+	padding: 0.75rem 1rem !important;
+	vertical-align: middle;
+	border: none !important;
+	line-height: 1.4;
+}
+/* Kill empty TinyMCE leftovers that inflate the last row */
+.pd-reconstitution-guide table tbody td p {
+	margin: 0;
+}
+.pd-reconstitution-guide table tbody td p:empty,
+.pd-reconstitution-guide table tbody td br:only-child {
+	display: none;
+}
+.pd-reconstitution-guide table tbody tr:last-child td {
+	padding-bottom: 0.75rem !important;
+}
+
+/* Important note — pale yellow info callout */
+.pd-info-note {
+	margin-top: 0.25rem;
+	padding: 0.85rem 1.15rem;
+	background: #fff9e6;
+	border: 1px solid #f5e6b8;
+	border-radius: 0.5rem;
+	font-size: 0.875rem;
+	line-height: 1.6;
+	color: #57534e;
+	font-style: italic;
+	text-align: center;
+}
+.pd-info-note p {
+	margin: 0;
+}
+.pd-info-note strong,
+.pd-info-note b {
+	font-style: normal;
+	color: #44403c;
+}
+
+/* ── Sticky TOC ──────────────────────────────────────────────────────────── */
+
+.pd-toc-nav {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	padding-top: 0.5rem;
+	padding-bottom: 0.5rem;
+}
+.pd-toc-link {
+	/* font-semibold always — active state uses color/bg only, so text doesn't jump */
+	font-weight: 600;
+}
+
+/* ── Card grid (supplies / supplier cards) ──────────────────────────────── */
+
+.pd-supply-card-btn {
+	background: #307055; /* brand primary */
+	color: #fff !important;
+}
+.pd-supply-card-btn:visited,
+.pd-supply-card-btn:hover,
+.pd-supply-card-btn:focus,
+.pd-supply-card-btn:active {
+	color: #fff !important;
+}
+.pd-supply-card-btn:hover {
+	background: #265A44;
+}
+.pd-supply-card-media img {
+	max-height: 140px;
+	width: auto;
+	margin: 0 auto;
+}
 
 /* Featured image → card blend.
    Sits over the bottom of the image and fades it into the white card so the
@@ -995,8 +1225,8 @@ textarea {
 .pd-callout {
 	margin-top: 1.5rem;
 	padding: 1rem 1.25rem;
-	background: #eff6ff;                 /* blue-50 */
-	border-left: 4px solid #3b82f6;      /* blue-500 */
+	background: #ebf5fb;                 /* secondary tint */
+	border-left: 4px solid #3498db;      /* secondary */
 	border-radius: 0 0.5rem 0.5rem 0;
 	font-size: 0.9375rem;
 	line-height: 1.75;
@@ -1015,13 +1245,15 @@ textarea {
 	display: block;
 	margin-top: 0.75rem;
 }
-.pd-callout a {
-	color: #2563eb;                      /* blue-600 */
+.pd-callout a,
+.pd-callout a:link,
+.pd-callout a:visited {
+	color: #4a5568;
 	font-weight: 600;
 	text-decoration: none;
 }
 .pd-callout a:hover {
-	color: #1d4ed8;
+	color: #3498db;
 	text-decoration: underline;
 }
 .pd-callout ul,
@@ -1034,8 +1266,8 @@ textarea {
 	padding-bottom: 2rem;
 }
 .pd-article-section + .pd-article-section {
-	border-top: 1px solid #e2e8f0; /* slate-200 */
-	padding-top: 2rem;
+    margin-top: 0 !important;
+    padding-top: 20px;
 }
 /* No trailing gap on the final section inside the article card. */
 .pd-article-section:last-child {
@@ -1069,6 +1301,258 @@ textarea {
 	margin-bottom: 0.5rem;
 }
 
+/* Section title with Lucide icon (reference card layout) */
+.pd-section-head {
+	margin-bottom: 1.125rem;
+}
+.pd-section-title {
+	display: flex;
+	align-items: center;
+	gap: 0.625rem;
+	font-size: 1.375rem;
+	font-weight: 800;
+	color: #0f172a;
+	line-height: 1.3;
+	margin: 0;
+}
+.pd-section-title.pd-h3,
+h3.pd-section-title {
+	font-size: 1.125rem;
+}
+.pd-section-title.pd-h4,
+h4.pd-section-title {
+	font-size: 1rem;
+}
+.pd-section-icon {
+	width: 1.5rem;
+	height: 1.5rem;
+	color: #307055; /* brand primary */
+	flex-shrink: 0;
+	stroke-width: 2;
+}
+.pd-section-accent {
+	display: block;
+	width: 2rem;
+	height: 3px;
+	background: #307055;
+	border-radius: 2px;
+	margin-top: 0.55rem;
+}
+.pd-section-rule {
+	display: block;
+	width: 100%;
+	height: 1px;
+	background: #e2e8f0;
+	margin-top: 0.75rem;
+}
+.pd-section-title--no-icon {
+	gap: 0;
+}
+
+/* No title/heading: drop scroll offset and top margin */
+.pd-section--no-heading,
+.pd-article-section.pd-section--no-heading {
+	scroll-margin-top: 0 !important;
+	margin-top: 0 !important;
+}
+.pd-article-section.pd-section--no-heading {
+	padding-top: 0;
+}
+.pd-article-section + .pd-article-section.pd-section--no-heading {
+	border-top: none;
+	padding-top: 0;
+}
+
+/* Evidence footer on peptide singles */
+.pd-evidence-footer {
+	margin-top: 2rem;
+	padding: 0.9rem 1.15rem;
+	background: #f8fafc;
+	border: 1px solid #e2e8f0;
+	border-radius: 0.625rem;
+	text-align: center;
+}
+.pd-evidence-footer-text {
+	margin: 0;
+	font-size: 0.8125rem;
+	line-height: 1.55;
+	color: #475569;
+}
+.pd-evidence-footer-text strong {
+	color: #0f172a;
+	font-weight: 700;
+}
+.pd-evidence-footer-sep {
+	margin: 0 0.35rem;
+	color: #94a3b8;
+}
+.pd-evidence-footer-link,
+.pd-evidence-footer-link:link,
+.pd-evidence-footer-link:visited {
+	color: #4a5568;
+	text-decoration: none;
+	font-weight: 500;
+}
+.pd-evidence-footer-link:hover {
+	color: #3498db;
+	text-decoration: underline;
+}
+.pd-evidence-footer-muted {
+	color: #64748b;
+}
+
+/* Important Notes callout */
+.pd-important-note {
+	margin-top: 0.5rem !important;
+}
+.pd-important-note-card {
+	background: #fbf6e9;
+	border: 1px solid #f0e4c4;
+	border-radius: 0.75rem;
+	padding: 1.15rem 1.25rem 1.25rem;
+}
+.pd-important-note-head {
+	display: flex;
+	align-items: center;
+	gap: 0.65rem;
+	margin-bottom: 0.65rem;
+}
+.pd-important-note-badge {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 1.5rem;
+	height: 1.5rem;
+	border-radius: 999px;
+	background: #e74c3c; /* danger */
+	color: #fff;
+	flex-shrink: 0;
+}
+.pd-important-note-icon {
+	width: 0.85rem;
+	height: 0.85rem;
+	stroke-width: 2.5;
+	color: #fff;
+}
+.pd-important-note-title {
+	margin: 0;
+	font-size: 1.05rem;
+	font-weight: 800;
+	color: #c0392b; /* danger */
+	line-height: 1.3;
+}
+.pd-important-note-body {
+	font-size: 0.9375rem;
+	line-height: 1.7;
+	color: #57534e;
+}
+.pd-important-note-body p {
+	margin: 0 0 0.75rem;
+}
+.pd-important-note-body p:last-child {
+	margin-bottom: 0;
+}
+.pd-important-note-body strong,
+.pd-important-note-body b {
+	color: #1e293b;
+	font-weight: 700;
+}
+
+/* References cards */
+.pd-references .pd-section-head {
+	margin-bottom: 1.25rem;
+}
+.pd-ref-list {
+	display: flex;
+	flex-direction: column;
+	gap: 0.875rem;
+}
+.pd-ref-card {
+	background: #fff;
+	border: 1px solid #e8eef5;
+	border-left: 3px solid #3498db;
+	border-radius: 0.75rem;
+	box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+	padding: 1rem 1.15rem 1.1rem;
+}
+.pd-ref-card-top {
+	display: flex;
+	align-items: flex-start;
+	gap: 0.5rem;
+	margin-bottom: 0.4rem;
+}
+.pd-ref-quote {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+	margin-top: 0.1rem;
+	color: #3498db;
+}
+.pd-ref-quote-icon {
+	width: 1rem;
+	height: 1rem;
+	stroke-width: 2.5;
+}
+.pd-ref-name {
+	margin: 0;
+	font-size: 0.95rem;
+	font-weight: 700;
+	color: #334155;
+	line-height: 1.35;
+}
+.pd-ref-info {
+	margin: 0 0 0.85rem;
+	padding-left: 1.5rem;
+	font-size: 0.875rem;
+	line-height: 1.55;
+	color: #64748b;
+}
+.pd-ref-dash {
+	margin-right: 0.2rem;
+	color: #94a3b8;
+}
+.pd-ref-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	margin-left: 1.5rem;
+	padding: 0.4rem 1rem;
+	border-radius: 999px;
+	background: #307055;
+	color: #fff !important;
+	font-size: 0.75rem;
+	font-weight: 700;
+	line-height: 1.2;
+	text-decoration: none !important;
+	transition: background 0.15s ease;
+}
+.pd-ref-btn:visited,
+.pd-ref-btn:hover,
+.pd-ref-btn:focus,
+.pd-ref-btn:active {
+	color: #fff !important;
+}
+.pd-ref-btn:hover {
+	background: #265A44;
+}
+.pd-ref-btn--disabled {
+	opacity: 0.55;
+	cursor: default;
+	pointer-events: none;
+}
+
+@media screen and (max-width: 640px) {
+	.pd-ref-info,
+	.pd-ref-btn {
+		margin-left: 0;
+		padding-left: 0;
+	}
+	.pd-ref-info {
+		padding-left: 0;
+	}
+}
+
 /* Rich-text body */
 .pd-article-text {
 	font-size: 0.9375rem;  /* 15px — comfortable reading size */
@@ -1081,12 +1565,17 @@ textarea {
 }
 .pd-article-text p:last-child { margin-bottom: 0; }
 
-.pd-article-text a {
-	color: #16a34a;
+.pd-article-text a,
+.pd-article-text a:link,
+.pd-article-text a:visited {
+	color: #4a5568;
 	text-decoration: underline;
 	text-underline-offset: 2px;
 }
-.pd-article-text a:hover { color: #15803d; }
+.pd-article-text a:hover,
+.pd-article-text a:focus {
+	color: #3498db;
+}
 
 .pd-article-text strong,
 .pd-article-text b   { color: #0f172a; font-weight: 700; }
@@ -1105,30 +1594,107 @@ textarea {
 	margin-bottom: 0.35rem;
 	padding-left: 0.25rem;
 }
-.pd-article-text li::marker { color: #16a34a; }
+.pd-article-text li::marker { color: #3498db; }
 
 .pd-article-text blockquote {
-	border-left: 3px solid #16a34a;
+	border-left: 3px solid #3498db;
 	margin: 1.25rem 0;
 	padding: 0.625rem 1rem;
-	background: #f0fdf4;
+	background: #ebf5fb;
 	border-radius: 0 0.5rem 0.5rem 0;
 	font-style: italic;
 	color: #374151;
 }
 
-/* Inline citations */
+/* Inline citations / superscript */
 .pd-article-text sup {
 	font-size: 0.65em;
 	vertical-align: super;
 	line-height: 1;
+	color: #3498db;
+	font-weight: 700;
+}
+.pd-article-text sub {
+	font-size: 0.65em;
+	vertical-align: sub;
+	line-height: 1;
+	color: #3498db;
 }
 .pd-article-text sup a {
-	color: #16a34a;
+	color: #4a5568;
 	text-decoration: none;
 	font-weight: 700;
 }
-.pd-article-text sup a:hover { text-decoration: underline; }
+.pd-article-text sup a:hover { color: #3498db; text-decoration: underline; }
+
+/* Rich editor images — mobile full-width stack; desktop honors alignment */
+.pd-article-text .pd-rich-media {
+	display: block;
+	float: none;
+	clear: both;
+	width: 100%;
+	max-width: 100%;
+	margin: 1rem 0 1.25rem;
+	box-sizing: border-box;
+}
+.pd-article-text .pd-rich-media img,
+.pd-article-text .pd-rich-media-img {
+	display: block;
+	float: none !important;
+	width: 100%;
+	max-width: 100% !important;
+	height: auto !important;
+	margin: 0;
+}
+.pd-article-text img {
+	display: block;
+	max-width: 100%;
+	height: auto;
+}
+.pd-article-text .alignleft,
+.pd-article-text .alignright,
+.pd-article-text .aligncenter,
+.pd-article-text .wp-caption {
+	float: none !important;
+	display: block;
+	width: 100% !important;
+	max-width: 100%;
+	margin: 1rem 0;
+}
+
+@media screen and (min-width: 1024px) {
+	.pd-article-text .pd-rich-media--right {
+		float: right;
+		clear: right;
+		width: 38%;
+		max-width: 280px;
+		margin: 0.15rem 0 1.25rem 1.25rem;
+	}
+	.pd-article-text .pd-rich-media--left {
+		float: left;
+		clear: left;
+		width: 38%;
+		max-width: 280px;
+		margin: 0.15rem 1.25rem 1.25rem 0;
+	}
+	.pd-article-text .pd-rich-media--center {
+		float: none;
+		width: auto;
+		max-width: 420px;
+		margin-left: auto;
+		margin-right: auto;
+	}
+	.pd-article-text .pd-rich-media--none {
+		float: none;
+		width: 100%;
+		max-width: 100%;
+	}
+	.pd-article-text::after {
+		content: "";
+		display: table;
+		clear: both;
+	}
+}
 
 /* Tables inside rich content */
 .pd-article-text table {
@@ -1149,4 +1715,15 @@ textarea {
 	padding: 0.45rem 0.75rem;
 	border: 1px solid #e2e8f0;
 	color: #334155;
+}
+/* Visited links: no purple — match default link color, except solid CTAs. */
+a:visited:not(.text-white):not([class*="bg-brand"]):not([class*="bg-sky"]):not([class*="bg-secondary"]) {
+	color: #4a5568;
+}
+.pd-supply-card-btn:visited,
+.pd-ref-btn:visited,
+a.text-white:visited,
+a[class*="bg-brand"]:visited,
+a[class*="bg-sky"]:visited {
+	color: #fff !important;
 }

@@ -51,6 +51,18 @@ tailwind.config = {
                     700: '#1D4534',
                     800: '#143024',
                     900: '#0B1B14',
+                },
+                secondary: {
+                    50:  '#EBF5FB',
+                    100: '#D6EAF8',
+                    200: '#AED6F1',
+                    300: '#85C1E9',
+                    400: '#5DADE2',
+                    500: '#3498db',
+                    600: '#2980b9',
+                    700: '#1F6AA5',
+                    800: '#1A5276',
+                    900: '#154360',
                 }
             },
             boxShadow: {
@@ -86,6 +98,9 @@ tailwind.config = {
     padding: 2px 0;
     transition: color 0.15s;
 }
+.footer-links a:visited {
+    color: inherit;
+}
 .footer-links a::before {
     content: "▸";
     color: #307055;
@@ -113,6 +128,73 @@ tailwind.config = {
 body {
     font-family: 'Inter', sans-serif;
     -webkit-font-smoothing: antialiased;
+}
+
+/* Rich editor images:
+ *  - Mobile / tablet (<1024): always full-width, stacked (no text beside image)
+ *  - Desktop: honor Align left / center / right from the editor
+ */
+.pd-rich-media {
+    display: block !important;
+    float: none !important;
+    clear: both !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 1rem 0 1.25rem !important;
+    box-sizing: border-box !important;
+}
+.pd-rich-media img,
+.pd-rich-media-img {
+    display: block !important;
+    float: none !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    margin: 0 !important;
+}
+.pd-article-text .alignleft,
+.pd-article-text .alignright,
+.pd-article-text .aligncenter,
+.pd-article-text .wp-caption {
+    float: none !important;
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 1rem 0 !important;
+}
+
+@media screen and (min-width: 1024px) {
+    .pd-rich-media--right {
+        float: right !important;
+        clear: right !important;
+        width: 38% !important;
+        max-width: 280px !important;
+        margin: 0.15rem 0 1.25rem 1.25rem !important;
+    }
+    .pd-rich-media--left {
+        float: left !important;
+        clear: left !important;
+        width: 38% !important;
+        max-width: 280px !important;
+        margin: 0.15rem 1.25rem 1.25rem 0 !important;
+    }
+    .pd-rich-media--center {
+        float: none !important;
+        width: auto !important;
+        max-width: 420px !important;
+        margin-left: auto !important;
+        margin-right: auto !important;
+    }
+    .pd-rich-media--none {
+        float: none !important;
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+    .pd-article-text::after {
+        content: "";
+        display: table;
+        clear: both;
+    }
 }
 
 /* Push sticky header below WP admin bar when logged in */
@@ -149,18 +231,18 @@ body.admin-bar #masthead {
 
     <!-- ── Top Announcement Bar ─────────────────────────────────────────── -->
     <div class="bg-slate-900 text-slate-200 text-xs py-2 px-4 border-b border-slate-800">
-        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2">
-            <div class="flex items-center space-x-2">
-                <span class="bg-brand-500 text-white font-extrabold px-2 py-0.5 rounded text-[10px] tracking-wider uppercase">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row sm:justify-between items-start sm:items-center gap-2 text-left">
+            <div class="flex items-start sm:items-center gap-2 text-left w-full sm:w-auto">
+                <span class="bg-brand-500 text-white font-extrabold px-2 py-0.5 rounded text-[10px] tracking-wider uppercase shrink-0">
                     PubMed Verified
                 </span>
-                <span class="text-slate-300 font-medium">
+                <span class="text-slate-300 font-medium text-left">
                     <?php esc_html_e( 'All reconstitution &amp; dosage charts sourced directly from published medical literature.', 'peptide-dictionary' ); ?>
                 </span>
             </div>
-            <a href="#disclaimer" class="text-brand-300 hover:text-white underline font-semibold transition-colors flex items-center gap-1">
+            <a href="#disclaimer" class="text-brand-300 hover:text-white underline font-semibold transition-colors inline-flex items-center gap-1 text-left">
                 <?php esc_html_e( 'Academic Policy &amp; Disclaimer', 'peptide-dictionary' ); ?>
-                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-7-7 7 7-7 7"/></svg>
+                <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-7-7 7 7-7 7"/></svg>
             </a>
         </div>
     </div>

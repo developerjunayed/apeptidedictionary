@@ -58,12 +58,12 @@ while ( have_posts() ) :
 	<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-10 text-center">
 
 		<!-- Breadcrumb -->
-		<nav class="flex justify-center items-center gap-x-2 text-xs font-medium text-slate-500 mb-6" aria-label="Breadcrumb">
-			<a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="hover:text-slate-300 transition-colors">Home</a>
-			<span class="text-slate-700">›</span>
-			<a href="<?php echo esc_url( get_post_type_archive_link( 'peptide' ) ); ?>" class="hover:text-slate-300 transition-colors">Peptide Library</a>
-			<span class="text-slate-700">›</span>
-			<span class="text-slate-400 line-clamp-1"><?php the_title(); ?></span>
+		<nav class="flex justify-center items-center gap-x-2 text-xs font-medium text-slate-400 mb-6" aria-label="Breadcrumb">
+			<a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="text-slate-400 hover:text-slate-200 transition-colors">Home</a>
+			<span class="text-slate-600">›</span>
+			<a href="<?php echo esc_url( get_post_type_archive_link( 'peptide' ) ); ?>" class="text-slate-400 hover:text-slate-200 transition-colors">Peptide Library</a>
+			<span class="text-slate-600">›</span>
+			<span class="text-slate-200 line-clamp-1"><?php the_title(); ?></span>
 		</nav>
 
 		<!-- Title -->
@@ -122,22 +122,20 @@ while ( have_posts() ) :
 					<i data-lucide="list" class="w-4 h-4 text-brand-500 shrink-0" aria-hidden="true"></i>
 					<span class="text-xs font-extrabold uppercase tracking-wider text-slate-600">Contents</span>
 				</div>
-				<nav class="py-2 overflow-y-auto">
+				<nav class="pd-toc-nav py-2 overflow-y-auto">
 					<?php foreach ( $toc_items as $toc ) :
 						$tid = esc_attr( $toc['id'] );
 					?>
 					<a href="#<?php echo $tid; ?>"
 					   :class="activeId === '<?php echo esc_js( $toc['id'] ); ?>'
-					       ? 'text-brand-700 font-bold bg-brand-50 border-l-2 border-brand-600'
+					       ? 'text-secondary-700 bg-secondary-50 border-l-2 border-secondary-500'
 					       : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50 border-l-2 border-transparent'"
-					   class="flex items-center justify-between px-4 py-2 text-xs transition-all duration-150 leading-snug group">
-						<span class="flex items-center gap-2 min-w-0">
-							<i data-lucide="chevron-right"
-							   class="w-3 h-3 shrink-0 transition-all"
-							   :class="activeId === '<?php echo esc_js( $toc['id'] ); ?>' ? 'text-brand-600' : 'text-slate-300 group-hover:text-slate-500'"
-							   aria-hidden="true"></i>
-							<span class="truncate"><?php echo esc_html( $toc['label'] ); ?></span>
-						</span>
+					   class="pd-toc-link flex items-center gap-2 px-4 py-2.5 my-0.5 mx-1 rounded-r-lg text-xs font-semibold transition-colors duration-150 leading-snug group">
+						<i data-lucide="chevron-right"
+						   class="w-3 h-3 shrink-0 transition-colors"
+						   :class="activeId === '<?php echo esc_js( $toc['id'] ); ?>' ? 'text-secondary-500' : 'text-slate-300 group-hover:text-slate-500'"
+						   aria-hidden="true"></i>
+						<span class="min-w-0"><?php echo esc_html( $toc['label'] ); ?></span>
 					</a>
 					<?php endforeach; ?>
 				</nav>
@@ -182,6 +180,8 @@ while ( have_posts() ) :
 							<p class="text-slate-400 text-sm">No content yet — add sections in the editor.</p>
 						</div>
 					<?php endif; ?>
+
+					<?php peptide_render_evidence_footer(); ?>
 
 				</div>
 			</article>

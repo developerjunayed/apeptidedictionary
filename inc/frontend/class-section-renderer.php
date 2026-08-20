@@ -152,20 +152,74 @@ class Peptide_Section_Renderer {
 	// ── Static helpers used inside section template parts ────────────────────────
 
 	/**
-	 * Get the section heading (h2) HTML for a given section array.
-	 * Includes the Lucide icon placeholder (replaced by inline SVG on frontend via data-lucide).
+	 * Wrapper classes for a section. Adds scroll-mt only when a title/heading exists.
+	 *
+	 * @param array  $section Section data.
+	 * @param string $classes Extra classes.
+	 * @return string
+	 */
+	public static function section_wrap_class( array $section, $classes = '' ) {
+		$classes = trim( (string) $classes );
+		$has_heading = ! empty( $section['title'] );
+
+		if ( $has_heading ) {
+			$classes .= ' scroll-mt-24';
+		} else {
+			$classes .= ' pd-section--no-heading';
+		}
+
+		return trim( preg_replace( '/\s+/', ' ', $classes ) );
+	}
+
+	/**
+	 * Get the section heading HTML for a given section array.
+	 * Uses the section's Lucide icon (from the icon picker) with a fallback.
+	 * Pass icon "none" or empty string to hide the icon.
 	 *
 	 * @param array  $section
 	 * @param string $anchor
-	 * @param string $icon   Lucide icon name, e.g. 'table'
+	 * @param string $fallback_icon Lucide icon name, e.g. 'table'
 	 */
-	public static function section_heading( array $section, $anchor, $icon = 'circle' ) {
-		if ( empty( $section['title'] ) ) return;
+	public static function section_heading( array $section, $anchor, $fallback_icon = 'circle' ) {
+		if ( empty( $section['title'] ) ) {
+			return;
+		}
+
+		// Explicit none / empty → no icon. Missing key → use fallback.
+		if ( array_key_exists( 'icon', $section ) ) {
+			$icon = trim( (string) $section['icon'] );
+			if ( '' === $icon || 'none' === $icon ) {
+				$icon = '';
+			} else {
+				$icon = sanitize_title( $icon );
+			}
+		} else {
+			$icon = $fallback_icon;
+		}
+
+		$level = isset( $section['heading_level'] ) ? $section['heading_level'] : 'h2';
+		if ( ! in_array( $level, array( 'h2', 'h3', 'h4' ), true ) ) {
+			$level = 'h2';
+		}
 		?>
-		<h2 class="text-2xl font-bold text-slate-900 border-b border-slate-100 pb-3 flex items-center gap-2.5">
-			<i data-lucide="<?php echo esc_attr( $icon ); ?>" class="w-6 h-6 text-brand-500" aria-hidden="true"></i>
-			<span><?php echo esc_html( $section['title'] ); ?></span>
-		</h2>
+		<header class="pd-section-head">
+			<?php
+			printf(
+				'<%1$s class="pd-section-title%2$s">',
+				tag_escape( $level ),
+				$icon ? '' : ' pd-section-title--no-icon'
+			);
+			?>
+				<?php if ( $icon ) : ?>
+					<i data-lucide="<?php echo esc_attr( $icon ); ?>" class="pd-section-icon" aria-hidden="true"></i>
+				<?php endif; ?>
+				<span><?php echo esc_html( $section['title'] ); ?></span>
+			<?php printf( '</%s>', tag_escape( $level ) ); ?>
+			<?php if ( $icon ) : ?>
+				<span class="pd-section-accent" aria-hidden="true"></span>
+			<?php endif; ?>
+			<span class="pd-section-rule" aria-hidden="true"></span>
+		</header>
 		<?php
 	}
 
@@ -191,7 +245,20 @@ class Peptide_Section_Renderer {
 	 * @param array $rows
 	 */
 	public static function data_table( array $headers, array $rows ) {
-		if ( empty( $headers ) && empty( $rows ) ) return;
+		if ( empty( $headers ) && empty( $rows ) ) {
+			return;
+		}
+
+		// Drop blank rows (common cause of a tall empty last row).
+		$rows = array_values( array_filter( $rows, function ( $row ) {
+			foreach ( (array) $row as $cell ) {
+				if ( '' !== trim( wp_strip_all_tags( (string) $cell ) ) ) {
+					return true;
+				}
+			}
+			return false;
+		} ) );
+
 		?>
 		<div class="overflow-x-auto border border-slate-200 rounded-2xl">
 			<table class="w-full text-left border-collapse text-sm">
@@ -207,8 +274,12 @@ class Peptide_Section_Renderer {
 				<tbody class="divide-y divide-slate-100 font-medium text-slate-800">
 					<?php foreach ( $rows as $ri => $row ) : ?>
 						<tr <?php echo ( $ri % 2 === 1 ) ? 'class="bg-slate-50/50"' : ''; ?>>
-							<?php foreach ( (array) $row as $ci => $cell ) : ?>
-								<td class="py-3 px-4 <?php echo $ci === 0 ? 'font-bold text-slate-900' : ''; ?>">
+							<?php foreach ( (array) $row as $ci => $cell ) :
+								// Strip empty TinyMCE paragraphs that inflate cell height.
+								$cell = preg_replace( '/<p>(\s|&nbsp;|<br\s*\/?>)*<\/p>/i', '', (string) $cell );
+								$cell = trim( $cell );
+							?>
+								<td class="py-3 px-4 <?php echo 0 === $ci ? 'font-bold text-slate-900' : ''; ?>">
 									<?php echo wp_kses_post( $cell ); ?>
 								</td>
 							<?php endforeach; ?>

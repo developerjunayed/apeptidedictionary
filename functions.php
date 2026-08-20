@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 /**
  * Peptide Dictionary functions and definitions
  *
@@ -33,6 +33,12 @@ function peptide_asset_version( $relative_path ) {
 
 	return _S_VERSION;
 }
+
+
+/**
+ * Rich content helpers (mobile-safe editor images).
+ */
+require get_template_directory() . '/inc/frontend/rich-content.php';
 
 /**
  * Sets up theme defaults and registers support for various WordPress features.
@@ -165,6 +171,14 @@ function peptide_dictionary_scripts() {
 
 	wp_enqueue_script( 'peptide-dictionary-navigation', get_template_directory_uri() . '/assets/js/navigation.js', array(), peptide_asset_version( 'assets/js/navigation.js' ), true );
 
+	wp_enqueue_script(
+		'peptide-rich-media',
+		get_template_directory_uri() . '/assets/js/rich-media.js',
+		array(),
+		peptide_asset_version( 'assets/js/rich-media.js' ),
+		true
+	);
+
 	if ( is_singular() && comments_open() && get_option( 'thread_comments' ) ) {
 		wp_enqueue_script( 'comment-reply' );
 	}
@@ -198,7 +212,7 @@ if ( defined( 'JETPACK__VERSION' ) ) {
 	require get_template_directory() . '/inc/integrations/jetpack.php';
 }
 
-// ─── Peptide Dictionary feature files ────────────────────────────────────────
+// â”€â”€â”€ Peptide Dictionary feature files â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 /**
  * Custom Post Types: peptide, peptide_protocol, peptide_blend, peptide_stack.
@@ -209,6 +223,16 @@ require get_template_directory() . '/inc/post-types/class-peptide-cpts.php';
  * Section builder admin meta box + save handler.
  */
 require get_template_directory() . '/inc/admin/class-section-builder.php';
+
+/**
+ * Peptide admin settings (Editorial Policy page, etc.).
+ */
+require get_template_directory() . '/inc/admin/class-peptide-settings.php';
+
+/**
+ * Classic editor: superscript / subscript toolbars + Quicktags.
+ */
+require get_template_directory() . '/inc/admin/editor-formats.php';
 
 /**
  * Frontend section renderer (used in single-protocol templates).

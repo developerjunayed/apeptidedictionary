@@ -13,6 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 require_once get_template_directory() . '/inc/admin/section-types.php';
+require_once get_template_directory() . '/inc/admin/lucide-icons.php';
 
 class Peptide_Section_Builder {
 
@@ -92,6 +93,16 @@ class Peptide_Section_Builder {
 
 		// Load TinyMCE + wp.editor so rich_textarea fields can use wp.editor.initialize().
 		wp_enqueue_editor();
+		wp_enqueue_media();
+
+		// Lucide for icon picker previews in admin.
+		wp_enqueue_script(
+			'lucide',
+			'https://unpkg.com/lucide@latest',
+			array(),
+			null,
+			true
+		);
 
 		wp_enqueue_style(
 			'peptide-section-builder',
@@ -103,7 +114,7 @@ class Peptide_Section_Builder {
 		wp_enqueue_script(
 			'peptide-section-builder',
 			get_template_directory_uri() . '/assets/js/admin/section-builder.js',
-			array( 'jquery', 'jquery-ui-sortable', 'editor', 'quicktags' ),
+			array( 'jquery', 'jquery-ui-sortable', 'editor', 'quicktags', 'media-upload', 'media-views', 'lucide' ),
 			peptide_asset_version( 'assets/js/admin/section-builder.js' ),
 			true
 		);
@@ -114,6 +125,7 @@ class Peptide_Section_Builder {
 			'PeptideSectionBuilder',
 			array(
 				'sectionTypes' => peptide_get_section_types(),
+				'lucideIcons'  => peptide_get_lucide_icons(),
 				'nonce'        => wp_create_nonce( 'peptide_section_builder' ),
 				'postId'       => $post->ID,
 				'postType'     => $post->post_type,
@@ -130,6 +142,13 @@ class Peptide_Section_Builder {
 					'removeGroup'   => __( 'Remove', 'peptide-dictionary' ),
 					'confirmDelete' => __( 'Delete this section?', 'peptide-dictionary' ),
 					'noSections'    => __( 'No sections yet. Click "Add Section" to start building your protocol.', 'peptide-dictionary' ),
+					'selectImage'   => __( 'Select Image', 'peptide-dictionary' ),
+					'changeImage'   => __( 'Change Image', 'peptide-dictionary' ),
+					'removeImage'   => __( 'Remove', 'peptide-dictionary' ),
+					'chooseIcon'    => __( 'Choose icon', 'peptide-dictionary' ),
+					'searchIcons'   => __( 'Search icons…', 'peptide-dictionary' ),
+					'clearIcon'     => __( 'Clear', 'peptide-dictionary' ),
+					'noIcon'        => __( 'No icon', 'peptide-dictionary' ),
 				),
 			)
 		);
@@ -223,11 +242,11 @@ class Peptide_Section_Builder {
 		ob_start();
 		wp_editor( '', 'psbbootstrap', array(
 			'tinymce'       => array(
-				'toolbar1' => '',
+				'toolbar1' => 'bold,italic,underline,strikethrough,superscript,subscript,link',
 				'toolbar2' => '',
 			),
-			'quicktags'     => false,
-			'media_buttons' => false,
+			'quicktags'     => true,
+			'media_buttons' => true,
 			'textarea_rows' => 1,
 		) );
 		$bootstrap_html = ob_get_clean();
@@ -243,8 +262,8 @@ class Peptide_Section_Builder {
 
 			<!-- Toolbar -->
 			<div class="psb-toolbar">
-				<button type="button" id="psb-add-section" class="button button-primary">
-					<span class="dashicons dashicons-plus-alt2"></span>
+				<button type="button" id="psb-add-section" class="button button-primary psb-btn-add">
+					<span class="dashicons dashicons-plus-alt"></span>
 					<?php esc_html_e( 'Add Section', 'peptide-dictionary' ); ?>
 				</button>
 				<span class="psb-section-count"></span>
@@ -259,7 +278,9 @@ class Peptide_Section_Builder {
 				<div class="psb-modal-dialog">
 					<div class="psb-modal-header">
 						<h3><?php esc_html_e( 'Choose a Section Type', 'peptide-dictionary' ); ?></h3>
-						<button type="button" class="psb-modal-close" aria-label="<?php esc_attr_e( 'Close', 'peptide-dictionary' ); ?>">✕</button>
+						<button type="button" class="psb-modal-close" aria-label="<?php esc_attr_e( 'Close', 'peptide-dictionary' ); ?>">
+							<span class="dashicons dashicons-no-alt"></span>
+						</button>
 					</div>
 					<div class="psb-modal-body">
 						<div id="psb-type-grid"></div>
@@ -291,12 +312,21 @@ class Peptide_Section_Builder {
 			return;
 		}
 		echo '<ul style="margin:0;padding:0;list-style:none;">';
+		$type_labels = array(
+			'peptide_protocol' => __( 'Single Protocol', 'peptide-dictionary' ),
+			'peptide_blend'    => __( 'Blend', 'peptide-dictionary' ),
+			'peptide_stack'    => __( 'Stack', 'peptide-dictionary' ),
+		);
 		foreach ( $protocols as $p ) {
+			$pto   = get_post_type_object( $p->post_type );
+			$label = isset( $type_labels[ $p->post_type ] )
+				? $type_labels[ $p->post_type ]
+				: ( ( $pto && ! empty( $pto->labels->singular_name ) ) ? $pto->labels->singular_name : $p->post_type );
 			printf(
 				'<li style="padding:4px 0;border-bottom:1px solid #f0f0f0;font-size:12px;"><a href="%s">%s</a> <span style="color:#888;font-size:10px;">(%s)</span></li>',
 				esc_url( get_edit_post_link( $p->ID ) ),
 				esc_html( $p->post_title ),
-				esc_html( $p->post_type )
+				esc_html( $label )
 			);
 		}
 		echo '</ul>';

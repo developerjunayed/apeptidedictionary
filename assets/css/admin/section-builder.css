@@ -19,11 +19,22 @@
 	border-bottom: 2px solid #e5e5e5;
 	margin-bottom: 18px;
 }
-.psb-toolbar .button-primary {
-	display: inline-flex;
+.psb-toolbar .button-primary,
+.psb-btn-add {
+	display: inline-flex !important;
 	align-items: center;
 	gap: 6px;
 	font-size: 13px;
+	line-height: 1.4;
+	padding: 6px 14px !important;
+	height: auto !important;
+}
+.psb-btn-add .dashicons {
+	font-size: 18px;
+	width: 18px;
+	height: 18px;
+	line-height: 18px !important;
+	margin: 0;
 }
 .psb-section-count {
 	font-size: 12px;
@@ -69,12 +80,15 @@
 }
 .psb-section-drag {
 	cursor: grab;
-	color: #bbb;
+	color: #a0a0a0;
 	font-size: 18px;
+	width: 18px;
+	height: 18px;
+	line-height: 18px;
 	flex-shrink: 0;
 	transition: color 0.1s;
 }
-.psb-section-drag:hover { color: #666; }
+.psb-section-drag:hover { color: #555; }
 .psb-section-drag:active { cursor: grabbing; }
 
 .psb-section-type-label {
@@ -102,27 +116,66 @@
 .psb-section-actions {
 	display: flex;
 	align-items: center;
-	gap: 2px;
+	gap: 4px;
 	flex-shrink: 0;
 }
 .psb-section-actions button {
-	background: none !important;
-	border: none !important;
+	display: inline-flex !important;
+	align-items: center;
+	justify-content: center;
+	width: 28px;
+	height: 28px;
+	padding: 0 !important;
+	margin: 0;
+	background: #fff !important;
+	border: 1px solid #ddd !important;
+	border-radius: 6px !important;
 	cursor: pointer;
-	color: #aaa;
-	font-size: 13px;
-	padding: 3px 6px;
-	border-radius: 4px;
-	transition: color 0.1s, background 0.1s;
+	color: #646970 !important;
+	box-shadow: none !important;
+	transition: color 0.12s, background 0.12s, border-color 0.12s;
 	line-height: 1;
 }
+.psb-section-actions button .dashicons {
+	font-size: 16px;
+	width: 16px;
+	height: 16px;
+	line-height: 16px;
+}
 .psb-section-actions button:hover {
-	color: #333;
-	background: #e8e8e8 !important;
+	color: #1d2327 !important;
+	background: #f0f0f1 !important;
+	border-color: #8c8f94 !important;
+}
+.psb-section-actions .psb-move-up:hover,
+.psb-section-actions .psb-move-down:hover {
+	color: #2271b1 !important;
+	border-color: #2271b1 !important;
+	background: #f0f6fc !important;
+}
+.psb-section-actions .psb-toggle-section {
+	color: #307055 !important;
+	border-color: #c3e0d0 !important;
+	background: #eff8f3 !important;
+}
+.psb-section-actions .psb-toggle-section:hover {
+	color: #fff !important;
+	border-color: #307055 !important;
+	background: #307055 !important;
+}
+.psb-section-actions .psb-toggle-section.is-collapsed {
+	color: #307055 !important;
+	border-color: #307055 !important;
+	background: #dff0e8 !important;
+}
+.psb-section-card.is-collapsed .psb-section-header {
+	border-radius: 8px;
+	border-bottom: none;
 }
 .psb-section-actions .psb-danger:hover {
-	color: #c0392b;
-	background: #fdecea !important;
+	color: #b32d2e !important;
+	background: #fcf0f1 !important;
+	border-color: #d63638 !important;
 }
 
 /* ── Section body — SINGLE COLUMN ────────────────────────────────────────── */
@@ -200,14 +253,22 @@
 }
 /* The raw textarea shown before TinyMCE loads */
 .psb-field--rich textarea.psb-rich-editor {
-	min-height: 140px;
+	min-height: 280px;
 	background: #fff;
+}
+/* Add Media button row (wp.editor mediaButtons: true) */
+.psb-field--rich .wp-media-buttons {
+	margin: 0 0 8px;
+	float: none;
+}
+.psb-field--rich .wp-media-buttons .insert-media {
+	margin-right: 6px;
 }
 /* TinyMCE wraps the textarea inside a .wp-editor-wrap div */
 .psb-field--rich .wp-editor-wrap {
 	border: 1px solid #ddd;
 	border-radius: 5px;
-	overflow: hidden;
+	overflow: visible;
 }
 .psb-field--rich .wp-editor-wrap .mce-tinymce,
 .psb-field--rich .wp-editor-wrap .mce-container {
@@ -218,6 +279,19 @@
 .psb-field--rich .wp-editor-wrap .mce-toolbar-grp {
 	background: #f7faf9 !important;
 	border-bottom: 1px solid #e3ede8 !important;
+}
+/* Keep status bar visible so the vertical resize handle works */
+.psb-field--rich .mce-statusbar {
+	display: block !important;
+	border-top: 1px solid #e3ede8 !important;
+	background: #f7faf9 !important;
+}
+.psb-field--rich .mce-statusbar .mce-resizehandle,
+.psb-field--rich .mce-statusbar .mce-i-resize {
+	cursor: ns-resize;
+}
+.psb-field--rich .mce-edit-area iframe {
+	min-height: 280px !important;
 }
 /* Quicktags bar (Text / Visual switcher row) */
 .psb-field--rich .wp-editor-tabs {
@@ -269,17 +343,32 @@
 	background: #fff;
 }
 .psb-remove-row {
-	background: none;
-	border: none;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 26px;
+	height: 26px;
+	background: #fff;
+	border: 1px solid #ddd;
+	border-radius: 5px;
 	cursor: pointer;
-	color: #bbb;
-	font-size: 15px;
-	padding: 0 4px;
+	color: #8c8f94;
+	padding: 0;
 	flex-shrink: 0;
 	line-height: 1;
-	transition: color 0.1s;
+	transition: color 0.1s, background 0.1s, border-color 0.1s;
 }
-.psb-remove-row:hover { color: #c0392b; }
+.psb-remove-row .dashicons {
+	font-size: 14px;
+	width: 14px;
+	height: 14px;
+	line-height: 14px;
+}
+.psb-remove-row:hover {
+	color: #b32d2e;
+	background: #fcf0f1;
+	border-color: #d63638;
+}
 
 /* ── Repeatable group items ──────────────────────────────────────────────── */
 .psb-repeatable-group-wrap {
@@ -339,6 +428,37 @@
 	resize: vertical;
 	min-height: 72px;
 }
+
+/* Image picker (Cards CRUD) */
+.psb-subfield--image {
+	grid-column: 1 / -1;
+}
+.psb-image-preview {
+	width: 120px;
+	height: 120px;
+	border: 1px solid #ddd;
+	border-radius: 6px;
+	overflow: hidden;
+	background: #f9f9f9;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	margin-bottom: 8px;
+}
+.psb-image-preview img {
+	max-width: 100%;
+	max-height: 100%;
+	object-fit: contain;
+}
+.psb-image-actions {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+.psb-remove-image {
+	color: #b32d2e !important;
+	text-decoration: none;
+}
 .psb-remove-group {
 	font-size: 11px;
 	color: #bbb;
@@ -349,6 +469,42 @@
 	transition: color 0.1s;
 }
 .psb-remove-group:hover { color: #c0392b; }
+
+/* Cards section — row/grid of card items (not stacked full-width) */
+.psb-repeatable-group-wrap[data-key="cards"] .psb-group-rows {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+	gap: 12px;
+	margin-bottom: 10px;
+}
+.psb-repeatable-group-wrap[data-key="cards"] .psb-group-item {
+	margin-bottom: 0;
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+.psb-repeatable-group-wrap[data-key="cards"] .psb-group-fields {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	flex: 1;
+	margin-bottom: 8px;
+}
+.psb-repeatable-group-wrap[data-key="cards"] .psb-subfield--image {
+	grid-column: auto;
+}
+.psb-repeatable-group-wrap[data-key="cards"] .psb-image-preview {
+	width: 100%;
+	height: auto;
+	aspect-ratio: 1;
+	max-width: none;
+}
+.psb-repeatable-group-wrap[data-key="cards"] .psb-image-actions {
+	flex-wrap: wrap;
+}
+.psb-repeatable-group-wrap[data-key="cards"] .psb-add-group {
+	margin-top: 2px;
+}
 
 /* ── Table ───────────────────────────────────────────────────────────────── */
 .psb-table-wrap {
@@ -474,23 +630,30 @@
 	color: #1a1a1a;
 }
 .psb-modal-close {
-	background: none;
-	border: none;
+	background: #fff;
+	border: 1px solid #ddd;
 	cursor: pointer;
-	font-size: 20px;
-	color: #aaa;
+	color: #646970;
 	padding: 0;
 	line-height: 1;
-	border-radius: 4px;
-	width: 28px;
-	height: 28px;
-	display: flex;
+	border-radius: 6px;
+	width: 30px;
+	height: 30px;
+	display: inline-flex;
 	align-items: center;
 	justify-content: center;
+	transition: color 0.12s, background 0.12s, border-color 0.12s;
+}
+.psb-modal-close .dashicons {
+	font-size: 16px;
+	width: 16px;
+	height: 16px;
+	line-height: 16px;
 }
 .psb-modal-close:hover {
-	color: #333;
-	background: #f0f0f0;
+	color: #b32d2e;
+	background: #fcf0f1;
+	border-color: #d63638;
 }
 .psb-modal-body {
 	padding: 22px 24px 28px;
@@ -536,3 +699,138 @@
 	margin: 0;
 	line-height: 1.4;
 }
+
+/* ── Lucide icon picker ──────────────────────────────────────────────────── */
+.psb-icon-picker {
+	position: relative;
+}
+.psb-icon-picker-current {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+.psb-icon-picker-toggle {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	padding: 6px 10px;
+	background: #fff;
+	border: 1px solid #c3c4c7;
+	border-radius: 6px;
+	cursor: pointer;
+	min-width: 200px;
+	font-size: 12px;
+	color: #1d2327;
+	line-height: 1.2;
+}
+.psb-icon-picker-toggle:hover {
+	border-color: #307055;
+	background: #f6faf8;
+}
+.psb-icon-picker-preview {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 28px;
+	height: 28px;
+	border-radius: 6px;
+	background: #f0f7f4;
+	color: #307055;
+	flex-shrink: 0;
+}
+.psb-icon-picker-preview svg,
+.psb-icon-picker-preview i {
+	width: 16px;
+	height: 16px;
+}
+.psb-icon-picker-name {
+	flex: 1;
+	text-align: left;
+	font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+	font-size: 11px;
+}
+.psb-icon-picker-toggle .dashicons {
+	font-size: 14px;
+	width: 14px;
+	height: 14px;
+	color: #8c8f94;
+}
+.psb-icon-picker-panel {
+	position: absolute;
+	z-index: 30;
+	left: 0;
+	right: 0;
+	top: calc(100% + 6px);
+	max-width: 420px;
+	background: #fff;
+	border: 1px solid #c3c4c7;
+	border-radius: 8px;
+	box-shadow: 0 8px 24px rgba(0,0,0,.12);
+	padding: 10px;
+}
+.psb-icon-picker-panel[hidden] {
+	display: none !important;
+}
+.psb-icon-picker-search {
+	width: 100%;
+	margin-bottom: 8px;
+	padding: 6px 10px;
+	border: 1px solid #ddd;
+	border-radius: 5px;
+	font-size: 12px;
+	box-sizing: border-box;
+}
+.psb-icon-picker-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+	gap: 6px;
+	max-height: 240px;
+	overflow: auto;
+	padding-right: 2px;
+}
+.psb-icon-option {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 4px;
+	padding: 8px 4px;
+	border: 1px solid #e8e8e8;
+	border-radius: 6px;
+	background: #fafafa;
+	cursor: pointer;
+	color: #334155;
+}
+.psb-icon-option:hover {
+	border-color: #307055;
+	background: #f0f7f4;
+	color: #265A44;
+}
+.psb-icon-option.is-active {
+	border-color: #307055;
+	background: #f0f7f4;
+	color: #307055;
+}
+.psb-icon-option--none .psb-icon-none-mark,
+.psb-icon-picker-preview .psb-icon-none-mark {
+	font-size: 14px;
+	line-height: 1;
+	font-weight: 700;
+	opacity: 0.7;
+}
+.psb-icon-picker-preview.is-none {
+	background: #f3f4f6;
+	color: #6b7280;
+}
+.psb-icon-option svg,
+.psb-icon-option i {
+	width: 18px;
+	height: 18px;
+}
+.psb-icon-option span {
+	font-size: 9px;
+	line-height: 1.2;
+	text-align: center;
+	word-break: break-word;
+	max-width: 100%;
+}
+

@@ -27,6 +27,37 @@ class Peptide_CPTs {
 		add_action( 'init', array( __CLASS__, 'register_blend' ), 10 );
 		add_action( 'init', array( __CLASS__, 'register_stack' ), 10 );
 		add_filter( 'post_updated_messages', array( __CLASS__, 'updated_messages' ) );
+		add_action( 'admin_head', array( __CLASS__, 'admin_menu_icon_styles' ) );
+	}
+
+	/**
+	 * Colorful peptide-chain SVG for the admin menu.
+	 *
+	 * @return string
+	 */
+	public static function menu_icon_url() {
+		$path = get_template_directory() . '/assets/images/admin/peptide-menu-icon.svg';
+		$ver  = file_exists( $path ) ? (string) filemtime( $path ) : '1';
+		return add_query_arg( 'v', $ver, get_template_directory_uri() . '/assets/images/admin/peptide-menu-icon.svg' );
+	}
+
+	/**
+	 * Keep the custom SVG fully opaque (WP dims .wp-menu-image img by default).
+	 */
+	public static function admin_menu_icon_styles() {
+		echo '<style id="peptide-admin-menu-icon">
+			#adminmenu #menu-posts-peptide .wp-menu-image img {
+				width: 20px;
+				height: 20px;
+				padding: 7px 0 0;
+				opacity: 1 !important;
+			}
+			#adminmenu #menu-posts-peptide:hover .wp-menu-image img,
+			#adminmenu #menu-posts-peptide.wp-has-current-submenu .wp-menu-image img,
+			#adminmenu #menu-posts-peptide.current .wp-menu-image img {
+				opacity: 1 !important;
+			}
+		</style>';
 	}
 
 	// ─── Taxonomy ────────────────────────────────────────────────────────────────
@@ -108,7 +139,7 @@ class Peptide_CPTs {
 				'show_ui'             => true,
 				'show_in_menu'        => true,
 				'menu_position'       => 20,
-				'menu_icon'           => 'dashicons-test-tube',
+				'menu_icon'           => self::menu_icon_url(),
 				'show_in_admin_bar'   => true,
 				'show_in_nav_menus'   => true,
 				'can_export'          => true,
@@ -147,7 +178,7 @@ class Peptide_CPTs {
 				'label'               => __( 'Protocol', 'peptide-dictionary' ),
 				'description'         => __( 'Single-peptide dosage protocols (one peptide, one vial size)', 'peptide-dictionary' ),
 				'labels'              => $labels,
-				'supports'            => array( 'title', 'thumbnail', 'excerpt', 'revisions', 'page-attributes' ),
+				'supports'            => array( 'title', 'revisions', 'page-attributes' ),
 				'taxonomies'          => array( 'peptide_category' ),
 				'hierarchical'        => false,
 				'public'              => true,

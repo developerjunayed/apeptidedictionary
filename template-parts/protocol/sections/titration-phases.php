@@ -7,7 +7,7 @@ $section = get_query_var( 'peptide_section', array() );
 $anchor  = get_query_var( 'peptide_section_anchor', 'titration' );
 $phases  = ! empty( $section['phases'] ) && is_array( $section['phases'] ) ? $section['phases'] : array();
 ?>
-<section id="<?php echo esc_attr( $anchor ); ?>" class="pd-section space-y-4 scroll-mt-24">
+<section id="<?php echo esc_attr( $anchor ); ?>" class="<?php echo esc_attr( Peptide_Section_Renderer::section_wrap_class( $section, 'pd-section space-y-4' ) ); ?>">
 
 	<?php Peptide_Section_Renderer::section_heading( $section, $anchor, 'trending-up' ); ?>
 

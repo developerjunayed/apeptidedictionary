@@ -360,6 +360,49 @@ function peptide_get_section_types() {
 			),
 		),
 
+		// ── Dosage Calculator ────────────────────────────────────────────────
+		'calculator' => array(
+			'label'       => 'Dosage Calculator',
+			'icon'        => 'dashicons-calculator',
+			'context'     => 'all',
+			'description' => 'Interactive peptide dosage calculator: reconstitution, draw volume, and syringe visualisation. Pre-fill with protocol-specific defaults.',
+			'fields'      => peptide_section_fields(
+				array(
+					array(
+						'key'         => 'title',
+						'label'       => 'Section Title (optional)',
+						'type'        => 'text',
+						'placeholder' => 'e.g. Dosage Calculator',
+					),
+					array(
+						'key'         => 'intro',
+						'label'       => 'Intro Text (optional)',
+						'type'        => 'rich_textarea',
+						'placeholder' => 'Pre-fill the calculator with the values from this protocol and adjust as needed.',
+					),
+					array(
+						'key'         => 'default_peptide_mg',
+						'label'       => 'Default Vial Size (mg)',
+						'type'        => 'text',
+						'placeholder' => '10',
+					),
+					array(
+						'key'         => 'default_water_ml',
+						'label'       => 'Default Water Volume (mL)',
+						'type'        => 'text',
+						'placeholder' => '2',
+					),
+					array(
+						'key'         => 'default_dose',
+						'label'       => 'Default Target Dose (mcg)',
+						'type'        => 'text',
+						'placeholder' => '250',
+					),
+				),
+				'calculator'
+			),
+		),
+
 		// ── Important Notes ──────────────────────────────────────────────────
 		'warning_box' => array(
 			'label'       => 'Important Notes',

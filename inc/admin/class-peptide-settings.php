@@ -2,6 +2,9 @@
 /**
  * Peptide Dictionary settings (under Peptides admin menu).
  *
+ * Handles General and Protocol Archive settings.
+ * Theme Pages settings are registered by PD_Theme_Pages (inc/setup/class-theme-pages.php).
+ *
  * @package Peptide_Dictionary
  */
 
@@ -41,6 +44,7 @@ class Peptide_Settings {
 			)
 		);
 
+		// ── General section ────────────────────────────────────────────────
 		add_settings_section(
 			'peptide_dictionary_general',
 			__( 'General', 'peptide-dictionary' ),
@@ -49,21 +53,34 @@ class Peptide_Settings {
 		);
 
 		add_settings_field(
-			'editorial_policy_page',
-			__( 'Editorial Policy Page', 'peptide-dictionary' ),
-			array( __CLASS__, 'render_editorial_policy_field' ),
-			self::PAGE_SLUG,
-			'peptide_dictionary_general'
-		);
-
-		add_settings_field(
 			'editorial_policy_section',
-			__( 'Editorial Policy Section', 'peptide-dictionary' ),
+			__( 'Editorial Policy Section Hash', 'peptide-dictionary' ),
 			array( __CLASS__, 'render_editorial_policy_section_field' ),
 			self::PAGE_SLUG,
 			'peptide_dictionary_general'
 		);
+
+		// ── Protocol Archive section ───────────────────────────────────────
+		add_settings_section(
+			'peptide_dictionary_archive',
+			__( 'Protocol Archive', 'peptide-dictionary' ),
+			'__return_false',
+			self::PAGE_SLUG
+		);
+
+		add_settings_field(
+			'protocols_per_page',
+			__( 'Protocols Per Page', 'peptide-dictionary' ),
+			array( __CLASS__, 'render_protocols_per_page_field' ),
+			self::PAGE_SLUG,
+			'peptide_dictionary_archive'
+		);
+
+		// NOTE: "Theme Pages" section is registered by PD_Theme_Pages::register_settings_fields()
+		//       (hooked on admin_init priority 20, after this runs at default priority 10).
 	}
+
+	/* ── Sanitization ────────────────────────────────────────────────────── */
 
 	/**
 	 * @param array $input Raw option input.
@@ -74,16 +91,24 @@ class Peptide_Settings {
 		if ( ! is_array( $input ) ) {
 			return $out;
 		}
-		$out['editorial_policy_page'] = isset( $input['editorial_policy_page'] )
-			? absint( $input['editorial_policy_page'] )
-			: 0;
+
+		// Theme page IDs — managed via PD_Theme_Pages dropdowns.
+		foreach ( array( 'editorial_policy_page', 'auth_page', 'request_protocol_page', 'terms_page', 'research_policy_page' ) as $key ) {
+			$out[ $key ] = isset( $input[ $key ] ) ? absint( $input[ $key ] ) : 0;
+		}
 
 		$out['editorial_policy_section'] = isset( $input['editorial_policy_section'] )
 			? sanitize_title( wp_unslash( $input['editorial_policy_section'] ) )
 			: 'updates-and-corrections';
 
+		$out['protocols_per_page'] = isset( $input['protocols_per_page'] )
+			? max( 1, absint( $input['protocols_per_page'] ) )
+			: 12;
+
 		return $out;
 	}
+
+	/* ── Getters ─────────────────────────────────────────────────────────── */
 
 	/**
 	 * @param string $key     Setting key.
@@ -99,7 +124,7 @@ class Peptide_Settings {
 	}
 
 	/**
-	 * Permalink for the selected Editorial Policy page (with section hash), or empty string.
+	 * Permalink for the Editorial Policy page (with section hash), or empty string.
 	 *
 	 * @return string
 	 */
@@ -112,28 +137,14 @@ class Peptide_Settings {
 		if ( ! $url ) {
 			return '';
 		}
-
 		$section = sanitize_title( (string) self::get( 'editorial_policy_section', 'updates-and-corrections' ) );
 		if ( $section ) {
 			$url .= '#' . $section;
 		}
-
 		return $url;
 	}
 
-	public static function render_editorial_policy_field() {
-		$current = absint( self::get( 'editorial_policy_page', 0 ) );
-		wp_dropdown_pages(
-			array(
-				'name'              => self::OPTION_KEY . '[editorial_policy_page]',
-				'id'                => 'peptide_editorial_policy_page',
-				'selected'          => $current,
-				'show_option_none'  => __( '— Select a page —', 'peptide-dictionary' ),
-				'option_none_value' => '0',
-			)
-		);
-		echo '<p class="description">' . esc_html__( 'Linked from “Editorial standards & corrections” in the evidence footer on peptide pages.', 'peptide-dictionary' ) . '</p>';
-	}
+	/* ── Field renderers ─────────────────────────────────────────────────── */
 
 	public static function render_editorial_policy_section_field() {
 		$current = (string) self::get( 'editorial_policy_section', 'updates-and-corrections' );
@@ -142,8 +153,20 @@ class Peptide_Settings {
 			esc_attr( self::OPTION_KEY ),
 			esc_attr( $current )
 		);
-		echo '<p class="description">' . esc_html__( 'Page section ID / hash (without #). Example: updates-and-corrections → …/editorial-policy/#updates-and-corrections', 'peptide-dictionary' ) . '</p>';
+		echo '<p class="description">' . esc_html__( 'Section anchor (without #). Example: updates-and-corrections → /editorial-policy/#updates-and-corrections', 'peptide-dictionary' ) . '</p>';
 	}
+
+	public static function render_protocols_per_page_field() {
+		$current = absint( self::get( 'protocols_per_page', 12 ) );
+		printf(
+			'<input type="number" class="small-text" id="peptide_protocols_per_page" name="%1$s[protocols_per_page]" value="%2$d" min="1" max="100" step="1" />',
+			esc_attr( self::OPTION_KEY ),
+			$current
+		);
+		echo '<p class="description">' . esc_html__( 'Number of protocols shown per page on the Protocol Archive (default: 12).', 'peptide-dictionary' ) . '</p>';
+	}
+
+	/* ── Settings page renderer ──────────────────────────────────────────── */
 
 	public static function render_page() {
 		if ( ! current_user_can( 'manage_options' ) ) {

@@ -1723,7 +1723,337 @@ a:visited:not(.text-white):not([class*="bg-brand"]):not([class*="bg-sky"]):not([
 .pd-supply-card-btn:visited,
 .pd-ref-btn:visited,
 a.text-white:visited,
-a[class*="bg-brand"]:visited,
-a[class*="bg-sky"]:visited {
+a[class*="bg-sky"]:visited,
+a[class*="rounded-full"][class*="bg-brand"]:visited {
 	color: #fff !important;
+}
+/* Dropdown menu links must never go white, even when visited. */
+.pd-user-dropdown a:visited {
+	color: #334155 !important;
+}
+.pd-user-dropdown a[class*="text-red"]:visited {
+	color: #dc2626 !important;
+}
+
+/* ── Auth page ──────────────────────────────────────────────────────────── */
+/*
+ * WordPress injects generic form styles (input, select, textarea) that
+ * override Tailwind. All rules here use !important to win that specificity
+ * battle without touching WP core CSS.
+ */
+
+/* Tab pill container */
+.page-template-page-auth .grid.grid-cols-2 {
+	display: grid !important;
+	grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+	padding: 6px !important;
+	background: rgba(241,245,249,.8) !important;
+	border-radius: 1rem !important;
+	border: 1px solid rgba(226,232,240,.6) !important;
+	gap: 0 !important;
+}
+
+/* Tab buttons */
+.page-template-page-auth .grid.grid-cols-2 button {
+	display: inline-flex !important;
+	align-items: center !important;
+	justify-content: center !important;
+	gap: 6px !important;
+	padding: 10px 12px !important;
+	border-radius: .75rem !important;
+	font-size: .75rem !important;
+	font-weight: 700 !important;
+	line-height: 1 !important;
+	border: none !important;
+	cursor: pointer !important;
+	transition: all .15s !important;
+	background: transparent !important;
+	box-shadow: none !important;
+	width: 100% !important;
+}
+
+/* Auth form inputs — reset WP overrides */
+.page-template-page-auth input[type="text"],
+.page-template-page-auth input[type="email"],
+.page-template-page-auth input[type="password"],
+.page-template-page-auth input[type="checkbox"] {
+	width: 100% !important;
+	background: #f8fafc !important;
+	border: 1px solid #e2e8f0 !important;
+	border-radius: .75rem !important;
+	font-size: .75rem !important;
+	font-weight: 500 !important;
+	color: #1e293b !important;
+	outline: none !important;
+	box-shadow: none !important;
+	transition: border-color .2s, background .2s !important;
+	-webkit-appearance: none !important;
+	appearance: none !important;
+}
+
+.page-template-page-auth input[type="text"],
+.page-template-page-auth input[type="email"],
+.page-template-page-auth input[type="password"] {
+	padding: 10px 40px 10px 40px !important;
+	line-height: 1.4 !important;
+	height: auto !important;
+}
+
+.page-template-page-auth input[type="text"]:focus,
+.page-template-page-auth input[type="email"]:focus,
+.page-template-page-auth input[type="password"]:focus {
+	border-color: #307055 !important;
+	background: #fff !important;
+	box-shadow: 0 0 0 3px rgba(48,112,85,.15) !important;
+}
+
+.page-template-page-auth input[type="checkbox"] {
+	width: 1rem !important;
+	height: 1rem !important;
+	padding: 0 !important;
+	border-radius: .25rem !important;
+	cursor: pointer !important;
+}
+
+/* Icon positioning inside inputs */
+.page-template-page-auth .relative > svg,
+.page-template-page-auth .relative > i[data-lucide] {
+	position: absolute !important;
+	left: 14px !important;
+	top: 50% !important;
+	transform: translateY(-50%) !important;
+	pointer-events: none !important;
+	width: 16px !important;
+	height: 16px !important;
+	color: #94a3b8 !important;
+}
+
+/* Eye-toggle button inside password field */
+.page-template-page-auth .relative > button[type="button"] {
+	position: absolute !important;
+	right: 14px !important;
+	top: 50% !important;
+	transform: translateY(-50%) !important;
+	padding: 0 !important;
+	background: none !important;
+	border: none !important;
+	box-shadow: none !important;
+	cursor: pointer !important;
+	color: #94a3b8 !important;
+	line-height: 1 !important;
+}
+.page-template-page-auth .relative > button[type="button"]:hover {
+	color: #475569 !important;
+}
+
+/* Submit buttons */
+.page-template-page-auth button[type="submit"] {
+	width: 100% !important;
+	padding: 12px 24px !important;
+	background: #307055 !important;
+	color: #fff !important;
+	font-size: .75rem !important;
+	font-weight: 700 !important;
+	border-radius: .75rem !important;
+	border: none !important;
+	cursor: pointer !important;
+	display: inline-flex !important;
+	align-items: center !important;
+	justify-content: center !important;
+	gap: 8px !important;
+	box-shadow: 0 1px 3px rgba(0,0,0,.1) !important;
+	transition: background .2s !important;
+	line-height: 1 !important;
+}
+.page-template-page-auth button[type="submit"]:hover {
+	background: #265a44 !important;
+}
+
+/* Labels */
+.page-template-page-auth label {
+	display: block !important;
+	font-size: .75rem !important;
+	font-weight: 700 !important;
+	color: #334155 !important;
+	text-transform: uppercase !important;
+	letter-spacing: .05em !important;
+	margin-bottom: 8px !important;
+}
+
+.page-template-page-auth label.flex {
+	display: flex !important;
+	align-items: flex-start !important;
+	text-transform: none !important;
+	font-weight: 500 !important;
+	cursor: pointer !important;
+}
+
+/* Auth card and forms */
+.page-template-page-auth .space-y-4 > * + * {
+	margin-top: 1rem !important;
+}
+.page-template-page-auth .space-y-6 > * + * {
+	margin-top: 1.5rem !important;
+}
+
+/* ── User avatar dropdown ───────────────────────────────────────────────── */
+.pd-user-dropdown a {
+	color: #334155 !important;
+	text-decoration: none;
+}
+.pd-user-dropdown a:hover {
+	color: #1e293b !important;
+}
+.pd-user-dropdown a.text-red-600,
+.pd-user-dropdown a[class*="text-red"] {
+	color: #dc2626 !important;
+}
+.pd-user-dropdown a.text-red-600:hover,
+.pd-user-dropdown a[class*="text-red"]:hover {
+	color: #b91c1c !important;
+}
+
+/* ── Policy page typography (.pd-policy-body) ───────────────────────────── */
+.pd-policy-body {
+	font-size: .9375rem;
+	line-height: 1.8;
+	color: #334155;
+}
+.pd-policy-body h1 {
+	font-size: 2rem;
+	font-weight: 900;
+	color: #0f172a;
+	margin: 0 0 1.25rem;
+	line-height: 1.2;
+}
+.pd-policy-body h2 {
+	font-size: 1.2rem;
+	font-weight: 800;
+	color: #0f172a;
+	margin: 2.5rem 0 .75rem;
+	padding-bottom: .5rem;
+	border-bottom: 2px solid #e8f5ef;
+	scroll-margin-top: 6rem;
+}
+.pd-policy-body h3 {
+	font-size: 1rem;
+	font-weight: 700;
+	color: #1e293b;
+	margin: 1.5rem 0 .5rem;
+}
+.pd-policy-body p {
+	margin: 0 0 1.1rem;
+	color: #475569;
+}
+.pd-policy-body ul,
+.pd-policy-body ol {
+	margin: 0 0 1.1rem 1.25rem;
+	padding: 0;
+	color: #475569;
+}
+.pd-policy-body li {
+	margin-bottom: .4rem;
+}
+.pd-policy-body li::marker {
+	color: #307055;
+}
+.pd-policy-body strong {
+	font-weight: 700;
+	color: #1e293b;
+}
+.pd-policy-body em {
+	font-style: italic;
+	color: #64748b;
+}
+.pd-policy-body a {
+	color: #307055;
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}
+.pd-policy-body a:hover {
+	color: #265a44;
+}
+.pd-policy-body blockquote {
+	border-left: 3px solid #307055;
+	margin: 1.5rem 0;
+	padding: .75rem 1.25rem;
+	background: #f0f7f4;
+	border-radius: 0 .5rem .5rem 0;
+	color: #1e293b;
+	font-style: italic;
+}
+
+/* ── Request protocol page form ─────────────────────────────────────────── */
+.page-template-page-request-protocol .pd-req-label {
+	display: block !important;
+	font-size: .7rem !important;
+	font-weight: 700 !important;
+	color: #475569 !important;
+	text-transform: uppercase !important;
+	letter-spacing: .06em !important;
+	margin-bottom: 8px !important;
+}
+.page-template-page-request-protocol input[type="text"],
+.page-template-page-request-protocol input[type="email"],
+.page-template-page-request-protocol select,
+.page-template-page-request-protocol textarea {
+	width: 100% !important;
+	padding: 11px 16px !important;
+	border: 1px solid #e2e8f0 !important;
+	border-radius: .75rem !important;
+	font-size: .85rem !important;
+	color: #1e293b !important;
+	background: #f8fafc !important;
+	outline: none !important;
+	box-shadow: none !important;
+	-webkit-appearance: none !important;
+	appearance: none !important;
+	transition: border-color .15s, background .15s, box-shadow .15s !important;
+	line-height: 1.5 !important;
+	height: auto !important;
+}
+.page-template-page-request-protocol input[type="text"]:focus,
+.page-template-page-request-protocol input[type="email"]:focus,
+.page-template-page-request-protocol select:focus,
+.page-template-page-request-protocol textarea:focus {
+	border-color: #307055 !important;
+	background: #fff !important;
+	box-shadow: 0 0 0 3px rgba(48,112,85,.12) !important;
+}
+.page-template-page-request-protocol input[type="checkbox"] {
+	width: 1rem !important;
+	height: 1rem !important;
+	padding: 0 !important;
+	margin: 0 !important;
+	border-radius: .25rem !important;
+	border: 1px solid #cbd5e1 !important;
+	cursor: pointer !important;
+	flex-shrink: 0 !important;
+}
+/* Error state */
+.page-template-page-request-protocol .pd-req-input-err {
+	border-color: #ef4444 !important;
+	background: #fff5f5 !important;
+}
+/* Space between form fields */
+.page-template-page-request-protocol form.space-y-5 > * + * {
+	margin-top: 1.4rem !important;
+}
+.page-template-page-request-protocol .grid.gap-4 {
+	gap: 1rem !important;
+}
+/* Submit button */
+.page-template-page-request-protocol button[type="submit"] {
+	padding: 10px 24px !important;
+	background: #307055 !important;
+	color: #fff !important;
+	border: none !important;
+	border-radius: 999px !important;
+	font-weight: 700 !important;
+	font-size: .85rem !important;
+	cursor: pointer !important;
+	transition: background .15s !important;
+}
+.page-template-page-request-protocol button[type="submit"]:hover {
+	background: #265a44 !important;
 }

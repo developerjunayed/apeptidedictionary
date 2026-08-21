@@ -490,19 +490,101 @@ body.admin-bar #masthead {
 
                 <!-- Right Actions -->
                 <div class="flex items-center gap-3">
-                    <a href="<?php echo esc_url( wp_login_url() ); ?>"
-                       class="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-brand-500 hover:bg-brand-600 text-white text-sm font-semibold transition shadow-sm">
-                        <?php esc_html_e( 'Sign In to Request a Protocol', 'peptide-dictionary' ); ?>
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
-                        </svg>
-                    </a>
 
-                    <a href="<?php echo esc_url( wp_login_url() ); ?>"
-                       class="w-9 h-9 rounded-full border border-gray-200 flex items-center justify-center text-gray-500 hover:bg-gray-50 transition"
-                       aria-label="<?php esc_attr_e( 'Account', 'peptide-dictionary' ); ?>">
-                        <i data-lucide="user" class="w-5 h-5"></i>
-                    </a>
+                    <?php if ( is_user_logged_in() ) : ?>
+
+                        <!-- Logged-in: Request Protocol CTA -->
+                        <a href="<?php echo esc_url( PD_Custom_Auth::request_url() ); ?>"
+                           class="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-brand-500 hover:bg-brand-600 text-white text-sm font-semibold transition shadow-sm">
+                            <?php esc_html_e( 'Request a Protocol', 'peptide-dictionary' ); ?>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                            </svg>
+                        </a>
+
+                        <!-- Logged-in: Avatar dropdown -->
+                        <?php
+                        $current_user   = wp_get_current_user();
+                        $display_name   = $current_user->display_name ?: $current_user->user_login;
+                        $initials       = mb_strtoupper( mb_substr( $display_name, 0, 1 ) );
+                        $avatar_url     = get_avatar_url( $current_user->ID, array( 'size' => 36, 'default' => '404' ) );
+                        $has_gravatar   = ! empty( $avatar_url ) && false === strpos( $avatar_url, '404' );
+                        ?>
+                        <div class="relative" x-data="{ open: false }" @click.outside="open = false">
+                            <button @click="open = !open"
+                                    class="w-9 h-9 rounded-full border-2 border-brand-300 overflow-hidden focus:outline-none focus:ring-2 focus:ring-brand-500 transition"
+                                    :aria-expanded="open.toString()"
+                                    aria-label="<?php echo esc_attr( $display_name ); ?> — account menu">
+                                <?php if ( $has_gravatar ) : ?>
+                                    <img src="<?php echo esc_url( $avatar_url ); ?>"
+                                         alt="<?php echo esc_attr( $display_name ); ?>"
+                                         class="w-full h-full object-cover">
+                                <?php else : ?>
+                                    <span class="w-full h-full flex items-center justify-center bg-brand-500 text-white text-xs font-black">
+                                        <?php echo esc_html( $initials ); ?>
+                                    </span>
+                                <?php endif; ?>
+                            </button>
+
+                            <!-- Dropdown -->
+                            <div x-show="open" x-cloak
+                                 x-transition:enter="transition ease-out duration-150"
+                                 x-transition:enter-start="opacity-0 scale-95 translate-y-1"
+                                 x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                                 class="absolute right-0 mt-2 w-52 bg-white rounded-2xl border border-slate-200 shadow-xl z-50 overflow-hidden">
+
+                                <!-- User info -->
+                                <div class="px-4 py-3 border-b border-slate-100">
+                                    <p class="text-xs font-bold text-slate-800 truncate"><?php echo esc_html( $display_name ); ?></p>
+                                    <p class="text-[11px] text-slate-400 truncate"><?php echo esc_html( $current_user->user_email ); ?></p>
+                                </div>
+
+                                <!-- Menu items -->
+                                <div class="py-1 pd-user-dropdown">
+                                    <a href="<?php echo esc_url( PD_Custom_Auth::request_url() ); ?>"
+                                       class="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-brand-50 hover:text-brand-700 transition-colors">
+                                        <i data-lucide="file-plus-2" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+                                        <?php esc_html_e( 'Request a Protocol', 'peptide-dictionary' ); ?>
+                                    </a>
+                                    <?php if ( current_user_can( 'edit_posts' ) ) : ?>
+                                    <a href="<?php echo esc_url( admin_url() ); ?>"
+                                       class="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors">
+                                        <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+                                        <?php esc_html_e( 'Dashboard', 'peptide-dictionary' ); ?>
+                                    </a>
+                                    <?php endif; ?>
+                                </div>
+
+                                <!-- Sign out -->
+                                <div class="border-t border-slate-100 py-1 pd-user-dropdown">
+                                    <a href="<?php echo esc_url( wp_logout_url( home_url( '/' ) ) ); ?>"
+                                       class="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-red-600 hover:bg-red-50 transition-colors">
+                                        <i data-lucide="log-out" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+                                        <?php esc_html_e( 'Sign Out', 'peptide-dictionary' ); ?>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                    <?php else : ?>
+
+                        <!-- Guest: Sign in CTA -->
+                        <a href="<?php echo esc_url( wp_login_url( get_permalink() ) ); ?>"
+                           class="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-brand-500 hover:bg-brand-600 text-white text-sm font-semibold transition shadow-sm">
+                            <?php esc_html_e( 'Sign In to Request a Protocol', 'peptide-dictionary' ); ?>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                            </svg>
+                        </a>
+
+                        <!-- Guest: User icon -->
+                        <a href="<?php echo esc_url( wp_login_url( get_permalink() ) ); ?>"
+                           class="w-9 h-9 rounded-full border border-gray-200 flex items-center justify-center text-gray-500 hover:bg-gray-50 transition"
+                           aria-label="<?php esc_attr_e( 'Sign in', 'peptide-dictionary' ); ?>">
+                            <i data-lucide="user" class="w-5 h-5"></i>
+                        </a>
+
+                    <?php endif; ?>
 
                     <!-- Mobile hamburger -->
                     <button type="button"
@@ -547,14 +629,38 @@ body.admin-bar #masthead {
                class="block py-2 text-sm font-semibold text-slate-800 hover:text-brand-600">
                 <?php esc_html_e( 'FAQ', 'peptide-dictionary' ); ?>
             </a>
-            <div class="pt-3 border-t border-slate-100">
-                <a href="<?php echo esc_url( wp_login_url() ); ?>"
-                   class="flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-brand-500 hover:bg-brand-600 text-white text-sm font-semibold transition shadow-sm">
-                    <?php esc_html_e( 'Sign In to Request a Protocol', 'peptide-dictionary' ); ?>
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
-                    </svg>
-                </a>
+            <div class="pt-3 border-t border-slate-100 space-y-2">
+                <?php if ( is_user_logged_in() ) : ?>
+                    <?php $mu = wp_get_current_user(); ?>
+                    <div class="flex items-center gap-2 px-1 py-1 mb-2">
+                        <span class="w-8 h-8 rounded-full bg-brand-500 text-white text-xs font-black flex items-center justify-center shrink-0">
+                            <?php echo esc_html( mb_strtoupper( mb_substr( $mu->display_name ?: $mu->user_login, 0, 1 ) ) ); ?>
+                        </span>
+                        <div>
+                            <p class="text-xs font-bold text-slate-800"><?php echo esc_html( $mu->display_name ?: $mu->user_login ); ?></p>
+                            <p class="text-[10px] text-slate-400"><?php echo esc_html( $mu->user_email ); ?></p>
+                        </div>
+                    </div>
+                    <a href="<?php echo esc_url( PD_Custom_Auth::request_url() ); ?>"
+                       @click="mobileMenuOpen = false"
+                       class="flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-brand-500 hover:bg-brand-600 text-white text-sm font-semibold transition shadow-sm">
+                        <?php esc_html_e( 'Request a Protocol', 'peptide-dictionary' ); ?>
+                    </a>
+                    <a href="<?php echo esc_url( wp_logout_url( home_url( '/' ) ) ); ?>"
+                       class="flex items-center justify-center gap-1.5 px-4 py-2 rounded-full border border-slate-200 text-slate-600 hover:bg-slate-50 text-sm font-semibold transition">
+                        <i data-lucide="log-out" class="w-4 h-4" aria-hidden="true"></i>
+                        <?php esc_html_e( 'Sign Out', 'peptide-dictionary' ); ?>
+                    </a>
+                <?php else : ?>
+                    <a href="<?php echo esc_url( wp_login_url( get_permalink() ) ); ?>"
+                       @click="mobileMenuOpen = false"
+                       class="flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-brand-500 hover:bg-brand-600 text-white text-sm font-semibold transition shadow-sm">
+                        <?php esc_html_e( 'Sign In to Request a Protocol', 'peptide-dictionary' ); ?>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                        </svg>
+                    </a>
+                <?php endif; ?>
             </div>
         </div>
 

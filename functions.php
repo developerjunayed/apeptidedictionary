@@ -179,6 +179,21 @@ function peptide_dictionary_scripts() {
 		true
 	);
 
+	// Register calculator assets — only enqueued when a calculator section is actually rendered.
+	wp_register_style(
+		'pd-calculator',
+		get_template_directory_uri() . '/assets/css/calculator.css',
+		array(),
+		peptide_asset_version( 'assets/css/calculator.css' )
+	);
+	wp_register_script(
+		'pd-calculator',
+		get_template_directory_uri() . '/assets/js/calculator.js',
+		array(),
+		peptide_asset_version( 'assets/js/calculator.js' ),
+		true
+	);
+
 	if ( is_singular() && comments_open() && get_option( 'thread_comments' ) ) {
 		wp_enqueue_script( 'comment-reply' );
 	}
@@ -238,4 +253,26 @@ require get_template_directory() . '/inc/admin/editor-formats.php';
  * Frontend section renderer (used in single-protocol templates).
  */
 require get_template_directory() . '/inc/frontend/class-section-renderer.php';
+
+/**
+ * AJAX handler + render helpers for the Protocol Archive page.
+ */
+require get_template_directory() . '/inc/ajax-protocol-archive.php';
+
+/**
+ * Custom authentication: login/register page, admin access control.
+ */
+require get_template_directory() . '/inc/auth/class-custom-auth.php';
+
+/**
+ * Theme pages manager: auto-create required pages on activation,
+ * admin Pages list badge, Theme Pages settings section.
+ * Must load after class-peptide-settings.php.
+ */
+require get_template_directory() . '/inc/setup/class-theme-pages.php';
+
+/**
+ * Protocol request form AJAX handler + CPT registration.
+ */
+require get_template_directory() . '/inc/ajax-protocol-request.php';
 

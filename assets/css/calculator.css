@@ -129,7 +129,8 @@
   cursor: pointer; transition: all .15s;
   font-family: 'JetBrains Mono', 'Fira Mono', monospace;
 }
-.pd-calc-chip:hover {
+.pd-calc-chip:hover,
+.pd-calc-chip.active {
   border-color: var(--calc-blue);
   color: var(--calc-blue); background: var(--calc-blue-light);
 }

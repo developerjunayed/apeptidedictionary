@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Peptide Protocol Section Builder
  *
  * Handles rendering, add / delete / reorder, and serialisation of protocol sections.
@@ -15,9 +15,9 @@
 	const postType    = cfg.postType      || '';
 
 	// Filter section types by context for this post type.
-	// context 'all' or missing → always shown.
-	// context 'peptide'  → only on peptide CPT.
-	// context 'protocol' → only on protocol / blend / stack CPTs.
+	// context 'all' or missing â†’ always shown.
+	// context 'peptide'  â†’ only on peptide CPT.
+	// context 'protocol' â†’ only on protocol / blend / stack CPTs.
 	const types = Object.fromEntries(
 		Object.entries( allTypes ).filter( ( [ , t ] ) => {
 			const ctx = t.context || 'all';
@@ -38,7 +38,7 @@
 
 	if ( ! hiddenInput || ! listEl || ! modal ) return;
 
-	// ── State ──────────────────────────────────────────────────────────────────
+	// â”€â”€ State â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 	let sections = [];
 	try {
 		sections = JSON.parse( hiddenInput.value ) || [];
@@ -52,7 +52,7 @@
 		return s;
 	} );
 
-	// ── Helpers ────────────────────────────────────────────────────────────────
+	// â”€â”€ Helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 	function esc( str ) {
 		if ( str === null || str === undefined ) return '';
@@ -103,14 +103,320 @@
 		return '<span class="dashicons dashicons-' + name + ( extraClass ? ' ' + extraClass : '' ) + '" aria-hidden="true"></span>';
 	}
 
-	// ── wp.editor / TinyMCE helpers ────────────────────────────────────────────
+	// â”€â”€ wp.editor / TinyMCE helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
+	// â”€â”€ Flexible Blocks (Contents section type) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
+	/** Sub-block type definitions â€” drives both render and collect. */
+	const FLEX_BLOCK_TYPES = {
+		title: {
+			label: 'Title',
+			color: '#4f46e5',
+			fields: [
+				{ key: 'level', label: 'Heading Level', type: 'select',
+				  options: { h2: 'H2', h3: 'H3', h4: 'H4', h5: 'H5' }, default: 'h2' },
+				{ key: 'text', label: 'Text', type: 'text', placeholder: 'Heading text...' },
+			],
+		},
+		description: {
+			label: 'Description',
+			color: '#0891b2',
+			fields: [
+				{ key: 'content', label: 'Content', type: 'rich_textarea',
+				  placeholder: 'Write paragraphs, bold, links, lists...' },
+			],
+		},
+		image: {
+			label: 'Image',
+			color: '#059669',
+			fields: [
+				{ key: 'image_id', label: 'Image', type: 'flex_image' },
+				{ key: 'caption',  label: 'Caption (optional)', type: 'text', placeholder: 'Caption text...' },
+				{ key: 'width',    label: 'Width', type: 'select',
+				  options: { full: 'Full width', half: 'Half width (centered)', quarter: 'Small / inline' }, default: 'full' },
+			],
+		},
+		alert: {
+			label: 'Alert',
+			color: '#d97706',
+			fields: [
+				{ key: 'style',   label: 'Style', type: 'select',
+				  options: { info: 'Info (blue)', success: 'Success (green)', warning: 'Warning (amber)', danger: 'Danger (red)' },
+				  default: 'info' },
+			{ key: 'heading', label: 'Heading (optional)', type: 'text', placeholder: 'Alert heading...' },
+			{ key: 'content', label: 'Content', type: 'rich_textarea', placeholder: 'Alert body...' },
+			],
+		},
+		list: {
+			label: 'List',
+			color: '#7c3aed',
+			fields: [
+				{ key: 'style', label: 'List Style', type: 'select',
+				  options: {
+					'numbered-cards': 'Numbered Cards (step-by-step)',
+					'unordered':      'Bullet List',
+					'ordered':        'Numbered List (plain)',
+					'column-plain':   'Two-Column List',
+					'opacity-bg':     'Shaded Row List',
+					'grid-buttons':   'Tag / Pill Grid',
+				  }, default: 'numbered-cards' },
+				{ key: 'heading', label: 'List Heading (optional)', type: 'text', placeholder: 'e.g. Steps to follow' },
+				{ key: 'items',   label: 'Items (one per row)', type: 'repeatable_text', placeholder: 'List item... or [Link text](https://url)' },
+			],
+		},
+	};
+
+	/** Tracks expanded state for flex blocks: key = sectionId + '__' + blockBid */
+	const flexExpandedIds = new Set();
+
+	function flexUid() {
+		return 'fb' + Math.random().toString( 36 ).substr( 2, 9 );
+	}
+
+	/** Render the full flexible-blocks UI inside a content_block section body. */
+	function renderFlexBlocksUI( blocks, sectionIdPrefix ) {
+		const rows = ( Array.isArray( blocks ) ? blocks : [] )
+			.map( ( b, i ) => renderFlexBlock( b, sectionIdPrefix, i ) )
+			.join( '' );
+
+		const typeButtons = Object.entries( FLEX_BLOCK_TYPES )
+			.map( ( [ key, t ] ) =>
+				`<button type="button" class="psb-flex-add-type" data-btype="${esc( key )}"
+				         style="border-color:${esc( t.color )};color:${esc( t.color )}">${esc( t.label )}</button>`
+			).join( '' );
+
+		return `<div class="psb-flex-blocks-wrap" data-section-prefix="${esc( sectionIdPrefix )}">
+			<div class="psb-flex-blocks-list">${ rows || '<p class="psb-flex-empty">No blocks yet â€” add one below.</p>' }</div>
+			<div class="psb-flex-add-bar">
+				<span class="psb-flex-add-label">Add block:</span>
+				<div class="psb-flex-type-btns">${typeButtons}</div>
+			</div>
+		</div>`;
+	}
+
+	/** Render a single flex block row (header + collapsible body). */
+	function renderFlexBlock( block, sectionIdPrefix, idx ) {
+		const btype   = block.btype || 'description';
+		const typeDef = FLEX_BLOCK_TYPES[ btype ] || FLEX_BLOCK_TYPES.description;
+		if ( ! block._bid ) block._bid = flexUid();
+		const bid         = block._bid;
+		const compositeId = sectionIdPrefix + '__' + bid;
+		const isOpen      = flexExpandedIds.has( compositeId );
+
+		let preview = '';
+		if      ( block.text )    preview = block.text;
+		else if ( block.heading ) preview = block.heading;
+		else if ( Array.isArray( block.items ) && block.items.length ) preview = block.items[ 0 ];
+
+		const fieldsHTML = ( typeDef.fields || [] )
+			.map( f => renderFlexBlockField( f, block[ f.key ], sectionIdPrefix + '_' + bid, block ) )
+			.join( '' );
+
+		return `<div class="psb-flex-block${isOpen ? '' : ' is-collapsed'}"
+		             data-bid="${esc( bid )}" data-btype="${esc( btype )}" data-idx="${idx}">
+			<div class="psb-flex-block-header">
+				<span class="psb-flex-block-drag dashicons dashicons-menu" title="Drag to reorder"></span>
+				<span class="psb-flex-block-badge" style="background:${esc( typeDef.color )}">${esc( typeDef.label )}</span>
+				<span class="psb-flex-block-preview">${esc( preview )}</span>
+				<div class="psb-flex-block-actions">
+					<button type="button" class="psb-flex-toggle${isOpen ? '' : ' is-collapsed'}"
+					        title="${isOpen ? 'Collapse' : 'Expand'}">
+						${icon( isOpen ? 'minus' : 'plus-alt2', 'psb-toggle-icon' )}
+					</button>
+					<button type="button" class="psb-flex-delete psb-danger" title="Remove block">
+						${icon( 'trash' )}
+					</button>
+				</div>
+			</div>
+			<div class="psb-flex-block-body"${isOpen ? '' : ' style="display:none"'}>${fieldsHTML}</div>
+		</div>`;
+	}
+
+	/** Render a single field inside a flex block. Uses data-fkey (not data-key) to avoid collision. */
+	function renderFlexBlockField( field, value, blockIdPrefix, blockData ) {
+		const id  = blockIdPrefix + '_' + field.key;
+		const val = ( value !== undefined && value !== null ) ? value : ( field.default !== undefined ? field.default : '' );
+
+		switch ( field.type ) {
+
+			case 'text':
+				return `<div class="psb-field">
+					<label for="${esc( id )}">${esc( field.label )}</label>
+					<input type="text" id="${esc( id )}" data-fkey="${esc( field.key )}"
+					       value="${esc( val )}" placeholder="${esc( field.placeholder || '' )}">
+				</div>`;
+
+			case 'select': {
+				const opts = Object.entries( field.options || {} ).map( ( [ v, l ] ) =>
+					`<option value="${esc( v )}"${val === v ? ' selected' : ''}>${esc( l )}</option>`
+				).join( '' );
+				return `<div class="psb-field">
+					<label for="${esc( id )}">${esc( field.label )}</label>
+					<select id="${esc( id )}" data-fkey="${esc( field.key )}">${opts}</select>
+				</div>`;
+			}
+
+			case 'rich_textarea':
+				return `<div class="psb-field psb-field--rich">
+					<label for="${esc( id )}">${esc( field.label )}</label>
+					<textarea id="${esc( id )}" data-fkey="${esc( field.key )}"
+					          class="psb-rich-editor" rows="6"
+					          placeholder="${esc( field.placeholder || '' )}">${esc( val )}</textarea>
+				</div>`;
+
+			case 'repeatable_text': {
+				const items = Array.isArray( val ) ? val : ( val ? [ String( val ) ] : [] );
+				const rows  = items.map( ( item, i ) =>
+					`<div class="psb-row" data-idx="${i}">
+						<input type="text" value="${esc( item )}" placeholder="${esc( field.placeholder || '' )}" class="psb-row-input">
+						<button type="button" class="psb-remove-row" title="Remove">${icon( 'no-alt' )}</button>
+					</div>`
+				).join( '' );
+				return `<div class="psb-field psb-repeatable" data-fkey="${esc( field.key )}" data-type="repeatable_text">
+					<label>${esc( field.label )}</label>
+					<div class="psb-repeatable-rows">${rows}</div>
+					<button type="button" class="psb-add-row button button-small"
+					        data-placeholder="${esc( field.placeholder || '' )}">${i18n.addRow || '+ Add Row'}</button>
+				</div>`;
+			}
+
+			case 'flex_image': {
+				const imgId  = val || '';
+				const imgUrl = ( blockData && blockData[ field.key + '_url' ] ) ? blockData[ field.key + '_url' ] : '';
+				const has    = !! ( imgId && imgUrl );
+				return `<div class="psb-field psb-subfield--image">
+					<label>${esc( field.label )}</label>
+					<div class="psb-image-field psb-flex-image-field" data-fkey="${esc( field.key )}">
+						<input type="hidden" data-fkey="${esc( field.key )}" value="${esc( imgId )}">
+						<input type="hidden" data-fkey="${esc( field.key )}_url" value="${esc( imgUrl )}">
+						<div class="psb-image-preview"${has ? '' : ' style="display:none"'}>
+							${has ? `<img src="${esc( imgUrl )}" alt="">` : ''}
+						</div>
+						<div class="psb-image-actions">
+							<button type="button" class="button button-small psb-select-flex-image">
+								${has ? ( i18n.changeImage || 'Change Image' ) : ( i18n.selectImage || 'Select Image' )}
+							</button>
+							<button type="button" class="button-link psb-remove-flex-image"${has ? '' : ' style="display:none"'}>
+								${i18n.removeImage || 'Remove'}
+							</button>
+						</div>
+					</div>
+				</div>`;
+			}
+
+			default:
+				return '';
+		}
+	}
+
+	/** Extract all block data from a content_block card's flex blocks wrap. */
+	function collectFlexBlocksFromCard( card, sectionId ) {
+		const wrap = card.querySelector( '.psb-flex-blocks-wrap' );
+		if ( ! wrap ) return [];
+
+		return Array.from( wrap.querySelectorAll( '.psb-flex-block' ) ).map( function ( blockEl ) {
+			const bid     = blockEl.dataset.bid;
+			const btype   = blockEl.dataset.btype;
+			const typeDef = FLEX_BLOCK_TYPES[ btype ] || FLEX_BLOCK_TYPES.description;
+			const blockIdPrefix = sectionId + '_' + bid;
+			const blockData = { _bid: bid, btype: btype };
+
+			( typeDef.fields || [] ).forEach( function ( field ) {
+				const fid = blockIdPrefix + '_' + field.key;
+
+				if ( field.type === 'rich_textarea' ) {
+					if ( typeof tinymce !== 'undefined' ) {
+						const ed = tinymce.get( fid );
+						if ( ed ) { try { ed.save(); } catch ( err ) { /* ignore */ } }
+					}
+					const el = blockEl.querySelector( `[data-fkey="${field.key}"]` );
+					if ( el ) blockData[ field.key ] = el.value;
+
+				} else if ( field.type === 'repeatable_text' ) {
+					const rWrap = blockEl.querySelector( `.psb-repeatable[data-fkey="${field.key}"]` );
+					if ( rWrap ) {
+						blockData[ field.key ] = Array.from( rWrap.querySelectorAll( '.psb-row-input' ) )
+							.map( function ( inp ) { return inp.value; } )
+							.filter( function ( v ) { return v.trim() !== ''; } );
+					}
+
+				} else if ( field.type === 'flex_image' ) {
+					const idInp  = blockEl.querySelector( `input[data-fkey="${field.key}"]` );
+					const urlInp = blockEl.querySelector( `input[data-fkey="${field.key}_url"]` );
+					if ( idInp )  blockData[ field.key ]           = idInp.value;
+					if ( urlInp ) blockData[ field.key + '_url' ]  = urlInp.value;
+
+				} else {
+					const el = blockEl.querySelector( `[data-fkey="${field.key}"]` );
+					if ( el ) blockData[ field.key ] = el.value;
+				}
+			} );
+
+			return blockData;
+		} );
+	}
+
+	/** Destroy only the editors within a specific card element. */
+	function destroyEditorInCard( card ) {
+		card.querySelectorAll( 'textarea.psb-rich-editor' ).forEach( function ( ta ) {
+			if ( ! ta.id ) return;
+			initializedEditors.delete( ta.id );
+			if ( wpEditorReady() ) {
+				try { wp.editor.remove( ta.id ); } catch ( err ) { /* ignore */ }
+			} else if ( typeof tinymce !== 'undefined' ) {
+				const ed = tinymce.get( ta.id );
+				if ( ed ) { try { ed.remove(); } catch ( err ) { /* ignore */ } }
+			}
+			activeEditors.delete( ta.id );
+		} );
+	}
+
+	/** Re-render a single section card in-place without touching other cards. */
+	function rerenderSectionCard( section ) {
+		const card = listEl.querySelector( `.psb-section-card[data-id="${section._id}"]` );
+		if ( ! card ) return;
+		destroyEditorInCard( card );
+		const temp    = document.createElement( 'div' );
+		temp.innerHTML = renderSectionCard( section );
+		const newCard  = temp.firstElementChild;
+		card.replaceWith( newCard );
+		initFlexSortable( newCard );
+		requestAnimationFrame( function () {
+			initAllEditors();
+			refreshLucideIcons();
+		} );
+	}
+
+	/** Init jQuery UI sortable for flex blocks inside a single card. */
+	function initFlexSortable( card ) {
+		if ( typeof jQuery === 'undefined' || ! jQuery.fn.sortable ) return;
+		const flexList = card.querySelector( '.psb-flex-blocks-list' );
+		if ( ! flexList ) return;
+
+		jQuery( flexList ).sortable( {
+			handle:    '.psb-flex-block-drag',
+			items:     '.psb-flex-block',
+			opacity:   0.7,
+			cursor:    'grabbing',
+			tolerance: 'pointer',
+			start: function () { saveAllEditors(); },
+			update: function () {
+				const section = getSection( card.dataset.id );
+				if ( ! section || ! Array.isArray( section.blocks ) ) return;
+				const bids      = Array.from( flexList.querySelectorAll( '.psb-flex-block' ) ).map( el => el.dataset.bid );
+				const reordered = bids.map( bid => section.blocks.find( b => b._bid === bid ) ).filter( Boolean );
+				if ( reordered.length === section.blocks.length ) section.blocks = reordered;
+				serialize();
+			},
+		} );
+	}
 
 	/** IDs of rich-editor textareas that have been passed to wp.editor.initialize(). */
 	const activeEditors = new Set();
 
 	/**
 	 * IDs of editors that have fully initialised AND had their content restored.
-	 * Event handlers (change/blur) must not fire until the editor is in this set —
+	 * Event handlers (change/blur) must not fire until the editor is in this set â€”
 	 * NodeChange fires during init and would collect empty content prematurely.
 	 */
 	const initializedEditors = new Set();
@@ -137,9 +443,12 @@
 			const id = ta.id;
 			if ( ! id || activeEditors.has( id ) ) return;
 
-			// Skip editors inside collapsed sections — TinyMCE measures wrong when hidden.
-			const body = ta.closest( '.psb-section-body' );
-			if ( body && body.style.display === 'none' ) return;
+			// Skip editors inside collapsed sections or collapsed flex blocks â€” TinyMCE measures wrong when hidden.
+			const sectionBody = ta.closest( '.psb-section-body' );
+			const flexBody    = ta.closest( '.psb-flex-block-body' );
+			if ( ( sectionBody && sectionBody.style.display === 'none' ) ||
+			     ( flexBody    && flexBody.style.display === 'none' ) ) return;
+			const body = sectionBody;
 
 			// Capture textarea value NOW before TinyMCE touches it.
 			const existingContent = ta.value || '';
@@ -164,7 +473,7 @@
 					toolbar2: 'pastetext | forecolor | outdent indent | undo redo | fullscreen',
 					setup: function ( editor ) {
 						editor.on( 'init', function () {
-							// Restore content — wp.editor.initialize may blank the field.
+							// Restore content â€” wp.editor.initialize may blank the field.
 							if ( existingContent ) {
 								editor.setContent( existingContent );
 							}
@@ -175,7 +484,7 @@
 						} );
 
 						// 'change' fires on meaningful edits; 'blur' catches paste+click-away.
-						// 'NodeChange' is intentionally omitted — it fires during init and
+						// 'NodeChange' is intentionally omitted â€” it fires during init and
 						// would overwrite existing content with an empty string.
 						editor.on( 'change blur', function () {
 							if ( ! initializedEditors.has( id ) ) return;
@@ -224,10 +533,10 @@
 		} catch ( e ) { /* ignore */ }
 	}
 
-	/** Section IDs currently expanded. Empty by default → all collapsed on load. */
+	/** Section IDs currently expanded. Empty by default â†’ all collapsed on load. */
 	const expandedIds = new Set();
 
-	// ── Field Renderers ────────────────────────────────────────────────────────
+	// â”€â”€ Field Renderers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 	function renderField( field, value, idPrefix ) {
 		const id  = idPrefix + '_' + field.key;
@@ -269,7 +578,7 @@
 				const noneLabel = i18n.noIcon || 'No icon';
 				const noneActive = cur === '' ? ' is-active' : '';
 				const noneBtn = `<button type="button" class="psb-icon-option psb-icon-option--none${noneActive}" data-icon="" title="${esc( noneLabel )}">
-						<span class="psb-icon-none-mark" aria-hidden="true">∅</span>
+						<span class="psb-icon-none-mark" aria-hidden="true">âˆ…</span>
 						<span>${esc( noneLabel )}</span>
 					</button>`;
 				const grid = lucideIcons.map( function ( name ) {
@@ -281,7 +590,7 @@
 				} ).join( '' );
 				const previewHTML = cur
 					? `<i data-lucide="${esc( cur )}" aria-hidden="true"></i>`
-					: `<span class="psb-icon-none-mark" aria-hidden="true">∅</span>`;
+					: `<span class="psb-icon-none-mark" aria-hidden="true">âˆ…</span>`;
 				const nameLabel = cur || noneLabel;
 				return `<div class="psb-field psb-icon-picker" data-key="${esc( field.key )}" data-type="icon_picker">
 					<label>${esc( field.label )}</label>
@@ -294,13 +603,13 @@
 						<input type="hidden" data-key="${esc( field.key )}" value="${esc( cur )}">
 					</div>
 					<div class="psb-icon-picker-panel" hidden>
-						<input type="search" class="psb-icon-picker-search" placeholder="${esc( i18n.searchIcons || 'Search icons…' )}" autocomplete="off">
+						<input type="search" class="psb-icon-picker-search" placeholder="${esc( i18n.searchIcons || 'Search icons...' )}" autocomplete="off">
 						<div class="psb-icon-picker-grid">${noneBtn}${grid}</div>
 					</div>
 				</div>`;
 			}
 
-			// Plain multi-line — for structured data ("Label|URL" etc.).
+			// Plain multi-line â€” for structured data ("Label|URL" etc.).
 			case 'textarea':
 				return `<div class="psb-field">
 					<label for="${esc( id )}">${esc( field.label )}</label>
@@ -308,7 +617,7 @@
 					          rows="4" placeholder="${esc( field.placeholder || '' )}">${esc( val )}</textarea>
 				</div>`;
 
-			// Rich text — TinyMCE is initialised after DOM is written.
+			// Rich text â€” TinyMCE is initialised after DOM is written.
 			// The textarea value stores raw HTML; esc() converts < to &lt; so
 			// the browser decodes entities back to HTML when reading .value.
 			case 'rich_textarea':
@@ -342,16 +651,39 @@
 				</div>`;
 			}
 
-			case 'table': {
-				const cols  = Array.isArray( field.table_cols ) ? field.table_cols : [];
-				const tRows = Array.isArray( val ) ? val : [];
-				return renderTable( field, cols, tRows );
-			}
-
-			default:
-				return '';
+		case 'table': {
+			const cols  = Array.isArray( field.table_cols ) ? field.table_cols : [];
+			const tRows = Array.isArray( val ) ? val : [];
+			return renderTable( field, cols, tRows );
 		}
+
+		case 'flexible_blocks': {
+			// val = section.blocks (may be undefined/null for old-format sections)
+			let blocks = Array.isArray( val ) ? val : [];
+
+			// Backward compat: auto-migrate old title + content â†’ blocks format.
+			// idPrefix === section._id for section-level fields.
+			if ( blocks.length === 0 ) {
+				const sec = sections.find( s => s._id === idPrefix );
+				if ( sec ) {
+					const oldTitle   = sec.title   || '';
+					const oldContent = sec.content || '';
+					if ( oldTitle || oldContent ) {
+						if ( oldTitle )   blocks.push( { _bid: flexUid(), btype: 'title',       level: 'h2', text: oldTitle } );
+						if ( oldContent ) blocks.push( { _bid: flexUid(), btype: 'description', content: oldContent } );
+						sec.blocks  = blocks;
+						delete sec.title;
+						delete sec.content;
+					}
+				}
+			}
+			return renderFlexBlocksUI( blocks, idPrefix );
+		}
+
+		default:
+			return '';
 	}
+}
 
 	function renderRepeatableTextRow( key, value, idx ) {
 		return `<div class="psb-row" data-idx="${idx}">
@@ -430,7 +762,7 @@
 		</div>`;
 	}
 
-	// ── Section Card Renderer ──────────────────────────────────────────────────
+	// â”€â”€ Section Card Renderer â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 	function renderSectionCard( section ) {
 		const typeDef  = types[ section.type ] || { label: section.type, fields: [] };
@@ -461,7 +793,7 @@
 		</div>`;
 	}
 
-	// ── Full List Render ───────────────────────────────────────────────────────
+	// â”€â”€ Full List Render â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 	function renderAll() {
 		// Destroy TinyMCE instances BEFORE replacing innerHTML.
@@ -489,7 +821,7 @@
 		}
 	}
 
-	// ── jQuery UI Sortable ─────────────────────────────────────────────────────
+	// â”€â”€ jQuery UI Sortable â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 	function initSortable() {
 		if ( typeof jQuery === 'undefined' || ! jQuery.fn.sortable ) return;
@@ -508,12 +840,17 @@
 				reorderFromDOM();
 			},
 		} );
+
+		// Also init nested flex sortables for all content_block cards.
+		listEl.querySelectorAll( '.psb-section-card[data-type="content_block"]' ).forEach( function ( card ) {
+			initFlexSortable( card );
+		} );
 	}
 
 	/**
 	 * Rebuild sections[] in the order the cards appear in the DOM.
 	 * ONLY called after a drag-and-drop reorder (jQuery sortable update).
-	 * NOT used during form submit — see flushAndSerialize.
+	 * NOT used during form submit â€” see flushAndSerialize.
 	 */
 	function reorderFromDOM() {
 		const cards   = listEl.querySelectorAll( '.psb-section-card' );
@@ -526,7 +863,7 @@
 		serialize();
 	}
 
-	// ── Collect section state from DOM ─────────────────────────────────────────
+	// â”€â”€ Collect section state from DOM â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 	function collectSectionData( card ) {
 		const id      = card.dataset.id;
@@ -556,7 +893,7 @@
 
 				case 'rich_textarea': {
 					const edId = idPrefix + '_' + field.key;
-					// Sync TinyMCE → textarea before reading.
+					// Sync TinyMCE â†’ textarea before reading.
 					if ( typeof tinymce !== 'undefined' ) {
 						const ed = tinymce.get( edId );
 						if ( ed ) ed.save();
@@ -616,8 +953,13 @@
 					}
 					break;
 				}
+
+			case 'flexible_blocks': {
+				section[ field.key ] = collectFlexBlocksFromCard( card, section._id );
+				break;
 			}
-		} );
+		}
+	} );
 	}
 
 	function collectAll() {
@@ -632,7 +974,7 @@
 		}
 	}
 
-	// ── Event Delegation ───────────────────────────────────────────────────────
+	// â”€â”€ Event Delegation â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 	// Plain inputs / plain textareas.
 	listEl.addEventListener( 'input', function ( e ) {
@@ -716,7 +1058,7 @@
 					preview.innerHTML = `<i data-lucide="${esc( name )}" aria-hidden="true"></i>`;
 				} else {
 					preview.classList.add( 'is-none' );
-					preview.innerHTML = '<span class="psb-icon-none-mark" aria-hidden="true">∅</span>';
+					preview.innerHTML = '<span class="psb-icon-none-mark" aria-hidden="true">âˆ…</span>';
 				}
 			}
 			picker.querySelectorAll( '.psb-icon-option' ).forEach( function ( btn ) {
@@ -905,7 +1247,13 @@
 			                     <button type="button" class="psb-remove-row" title="${i18n.removeRow}">${icon( 'no-alt' )}</button>`;
 			wrap.appendChild( el );
 			el.querySelector( 'input' ).focus();
-			collectSectionData( card );
+			// For flex blocks, flush blocks; otherwise flush section fields.
+			if ( card && card.dataset.type === 'content_block' ) {
+				const section = getSection( card.dataset.id );
+				if ( section ) section.blocks = collectFlexBlocksFromCard( card, section._id );
+			} else if ( card ) {
+				collectSectionData( card );
+			}
 			serialize();
 			return;
 		}
@@ -914,7 +1262,12 @@
 		if ( e.target.closest( '.psb-remove-row' ) && ! e.target.closest( '.psb-table-wrap' ) ) {
 			const row = e.target.closest( '.psb-row' );
 			if ( row ) row.remove();
-			collectSectionData( card );
+			if ( card && card.dataset.type === 'content_block' ) {
+				const section = getSection( card.dataset.id );
+				if ( section ) section.blocks = collectFlexBlocksFromCard( card, section._id );
+			} else if ( card ) {
+				collectSectionData( card );
+			}
 			serialize();
 			return;
 		}
@@ -942,6 +1295,163 @@
 			if ( item ) item.remove();
 			collectSectionData( card );
 			serialize();
+			return;
+		}
+
+		// ── Flexible block events ─────────────────────────────────────────────
+
+		// Add a new flex block when a type button is clicked
+		if ( e.target.closest( '.psb-flex-add-type' ) ) {
+			const btn      = e.target.closest( '.psb-flex-add-type' );
+			const btype    = btn.dataset.btype;
+			const flexWrap = btn.closest( '.psb-flex-blocks-wrap' );
+			if ( ! flexWrap || ! card ) return;
+
+			const section = getSection( card.dataset.id );
+			if ( ! section ) return;
+
+			if ( card ) collectSectionData( card );     // flush current state first
+
+			if ( ! Array.isArray( section.blocks ) ) section.blocks = [];
+
+			const newBlock  = { _bid: flexUid(), btype: btype };
+			const bTypeDef  = FLEX_BLOCK_TYPES[ btype ] || {};
+			( bTypeDef.fields || [] ).forEach( function ( f ) {
+				if ( f.default !== undefined ) newBlock[ f.key ] = f.default;
+			} );
+			section.blocks.push( newBlock );
+			flexExpandedIds.add( section._id + '__' + newBlock._bid );
+
+			rerenderSectionCard( section );
+			serialize();
+			return;
+		}
+
+		// Toggle flex block collapse / expand
+		if ( e.target.closest( '.psb-flex-toggle' ) ) {
+			const blockEl     = e.target.closest( '.psb-flex-block' );
+			if ( ! blockEl ) return;
+			const flexWrap    = blockEl.closest( '.psb-flex-blocks-wrap' );
+			const sectionId   = flexWrap ? flexWrap.dataset.sectionPrefix : '';
+			const bid         = blockEl.dataset.bid;
+			const compositeId = sectionId + '__' + bid;
+			const body        = blockEl.querySelector( '.psb-flex-block-body' );
+			const btn2        = blockEl.querySelector( '.psb-flex-toggle' );
+			const ic          = btn2 && btn2.querySelector( '.psb-toggle-icon' );
+
+			if ( flexExpandedIds.has( compositeId ) ) {
+				flexExpandedIds.delete( compositeId );
+				if ( body ) body.style.display = 'none';
+				blockEl.classList.add( 'is-collapsed' );
+				if ( btn2 ) { btn2.classList.add( 'is-collapsed' ); btn2.title = 'Expand'; }
+				if ( ic ) { ic.classList.remove( 'dashicons-minus' ); ic.classList.add( 'dashicons-plus-alt2' ); }
+			} else {
+				flexExpandedIds.add( compositeId );
+				if ( body ) body.style.display = '';
+				blockEl.classList.remove( 'is-collapsed' );
+				if ( btn2 ) { btn2.classList.remove( 'is-collapsed' ); btn2.title = 'Collapse'; }
+				if ( ic ) { ic.classList.remove( 'dashicons-plus-alt2' ); ic.classList.add( 'dashicons-minus' ); }
+				requestAnimationFrame( function () {
+					initAllEditors();
+					refreshLucideIcons();
+				} );
+			}
+			return;
+		}
+
+		// Delete a flex block
+		if ( e.target.closest( '.psb-flex-delete' ) ) {
+			if ( ! window.confirm( 'Remove this block?' ) ) return;
+			const blockEl = e.target.closest( '.psb-flex-block' );
+			if ( ! blockEl || ! card ) return;
+			const bid     = blockEl.dataset.bid;
+
+			blockEl.querySelectorAll( 'textarea.psb-rich-editor' ).forEach( function ( ta ) {
+				if ( ! ta.id ) return;
+				if ( wpEditorReady() ) { try { wp.editor.remove( ta.id ); } catch ( err ) { /* ignore */ } }
+				else if ( typeof tinymce !== 'undefined' ) {
+					const ed = tinymce.get( ta.id );
+					if ( ed ) { try { ed.remove(); } catch ( err ) { /* ignore */ } }
+				}
+				activeEditors.delete( ta.id );
+			} );
+
+			const section = getSection( card.dataset.id );
+			if ( section && Array.isArray( section.blocks ) ) {
+				section.blocks = section.blocks.filter( function ( b ) { return b._bid !== bid; } );
+			}
+			blockEl.remove();
+
+			const flexList2 = card.querySelector( '.psb-flex-blocks-list' );
+			if ( flexList2 && ! flexList2.querySelector( '.psb-flex-block' ) ) {
+				flexList2.innerHTML = '<p class="psb-flex-empty">No blocks yet — add one below.</p>';
+			}
+			serialize();
+			return;
+		}
+
+		// Flex image — select
+		if ( e.target.closest( '.psb-select-flex-image' ) ) {
+			e.preventDefault();
+			const imgWrap = e.target.closest( '.psb-flex-image-field' );
+			if ( ! imgWrap || typeof wp === 'undefined' || ! wp.media ) return;
+			const fkey  = imgWrap.dataset.fkey;
+			const frame = wp.media( {
+				title:   i18n.selectImage || 'Select Image',
+				button:  { text: i18n.selectImage || 'Select Image' },
+				library: { type: 'image' },
+				multiple: false,
+			} );
+		frame.on( 'select', function () {
+			const att    = frame.state().get( 'selection' ).first().toJSON();
+			// Store full-size URL so the frontend renders at full quality.
+			const fullUrl    = ( att.sizes && att.sizes.full   ) ? att.sizes.full.url   : att.url;
+			// Use large (or full as fallback) for the admin preview thumbnail.
+			const previewUrl = ( att.sizes && att.sizes.large  ) ? att.sizes.large.url
+			                 : ( att.sizes && att.sizes.full   ) ? att.sizes.full.url
+			                 : att.url;
+			const idInp  = imgWrap.querySelector( `input[data-fkey="${fkey}"]` );
+			const urlInp = imgWrap.querySelector( `input[data-fkey="${fkey}_url"]` );
+			const prev   = imgWrap.querySelector( '.psb-image-preview' );
+			if ( idInp )  idInp.value  = String( att.id );
+			if ( urlInp ) urlInp.value = fullUrl;
+			if ( prev ) {
+				prev.style.display = '';
+				let img = prev.querySelector( 'img' );
+				if ( ! img ) { img = document.createElement( 'img' ); prev.appendChild( img ); }
+				img.src = previewUrl;
+			}
+				const selBtn = imgWrap.querySelector( '.psb-select-flex-image' );
+				const remBtn = imgWrap.querySelector( '.psb-remove-flex-image' );
+				if ( selBtn ) selBtn.textContent = i18n.changeImage || 'Change Image';
+				if ( remBtn ) remBtn.style.display = '';
+				if ( card ) {
+					const section = getSection( card.dataset.id );
+					if ( section ) section.blocks = collectFlexBlocksFromCard( card, section._id );
+					serialize();
+				}
+			} );
+			frame.open();
+			return;
+		}
+
+		// Flex image — remove
+		if ( e.target.closest( '.psb-remove-flex-image' ) ) {
+			e.preventDefault();
+			const imgWrap = e.target.closest( '.psb-flex-image-field' );
+			if ( ! imgWrap ) return;
+			imgWrap.querySelectorAll( 'input[data-fkey]' ).forEach( inp => { inp.value = ''; } );
+			const prev = imgWrap.querySelector( '.psb-image-preview' );
+			if ( prev ) prev.style.display = 'none';
+			const selBtn = imgWrap.querySelector( '.psb-select-flex-image' );
+			const remBtn = imgWrap.querySelector( '.psb-remove-flex-image' );
+			if ( selBtn ) selBtn.textContent = i18n.selectImage || 'Select Image';
+			if ( remBtn ) remBtn.style.display = 'none';
+			if ( card ) {
+				const section = getSection( card.dataset.id );
+				if ( section ) section.blocks = collectFlexBlocksFromCard( card, section._id );
+				serialize();
+			}
 			return;
 		}
 
@@ -974,7 +1484,7 @@
 		}
 	} );
 
-	// ── "Add Section" Modal ────────────────────────────────────────────────────
+	// â”€â”€ "Add Section" Modal â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 	addBtn.addEventListener( 'click', function () { openModal(); } );
 
@@ -1012,7 +1522,7 @@
 		if ( e.key === 'Escape' && modal.style.display !== 'none' ) closeModal();
 	} );
 
-	// ── Add a New Section ──────────────────────────────────────────────────────
+	// â”€â”€ Add a New Section â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 	function addSection( type ) {
 		collectAll();
@@ -1038,11 +1548,11 @@
 		} );
 	}
 
-	// ── Flush before WP form submit ───────────────────────────────────────────
+	// â”€â”€ Flush before WP form submit â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 	// IMPORTANT: Do NOT call reorderFromDOM here.
-	// reorderFromDOM rebuilds sections[] from DOM IDs — if any ID lookup fails
+	// reorderFromDOM rebuilds sections[] from DOM IDs â€” if any ID lookup fails
 	// (e.g. old saved data without _id) it silently drops sections.
-	// Instead: sync TinyMCE → textareas, update existing section objects in-place,
+	// Instead: sync TinyMCE â†’ textareas, update existing section objects in-place,
 	// then write the current sections[] directly to the hidden input.
 
 	function flushAndSerialize() {
@@ -1056,12 +1566,12 @@
 		}
 
 		// 2. Walk each card and pull current field values into the section object.
-		//    We mutate the existing objects in sections[] — no array rebuild.
+		//    We mutate the existing objects in sections[] â€” no array rebuild.
 		listEl.querySelectorAll( '.psb-section-card' ).forEach( function ( card ) {
 			collectSectionData( card );
 		} );
 
-		// 3. Write to hidden input directly — never call reorderFromDOM here.
+		// 3. Write to hidden input directly â€” never call reorderFromDOM here.
 		hiddenInput.value = JSON.stringify( sections );
 	}
 
@@ -1071,13 +1581,15 @@
 		if ( btn ) btn.addEventListener( 'click', flushAndSerialize, true );
 	} );
 
-	// Form submit — covers any other save trigger.
+	// Form submit â€” covers any other save trigger.
 	const wpForm = document.getElementById( 'post' );
 	if ( wpForm ) {
 		wpForm.addEventListener( 'submit', flushAndSerialize, true );
 	}
 
-	// ── Boot ──────────────────────────────────────────────────────────────────
+	// â”€â”€ Boot â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 	renderAll();
 
 } )();
+
+

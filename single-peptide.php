@@ -54,11 +54,11 @@ while ( have_posts() ) :
 <!-- ════════════════════════════════════════════════════════════════════════
      DARK HERO
 ════════════════════════════════════════════════════════════════════════ -->
-<div class="bg-slate-900 border-b border-slate-800">
-	<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-10 text-center">
+<div class="bg-gradient-to-br from-slate-900 via-slate-800 to-brand-900">
+	<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
 
 		<!-- Breadcrumb -->
-		<nav class="flex justify-center items-center gap-x-2 text-xs font-medium text-slate-400 mb-6" aria-label="Breadcrumb">
+		<nav class="flex items-center gap-x-2 text-xs font-medium text-slate-400 mb-6" aria-label="Breadcrumb">
 			<a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="text-slate-400 hover:text-slate-200 transition-colors">Home</a>
 			<span class="text-slate-600">›</span>
 			<a href="<?php echo esc_url( get_post_type_archive_link( 'peptide' ) ); ?>" class="text-slate-400 hover:text-slate-200 transition-colors">Peptide Library</a>
@@ -67,12 +67,12 @@ while ( have_posts() ) :
 		</nav>
 
 		<!-- Title -->
-		<h1 class="text-3xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight leading-tight mb-6">
+		<h1 class="text-3xl sm:text-4xl font-black text-white tracking-tight leading-tight mb-4 max-w-3xl">
 			<?php the_title(); ?>
 		</h1>
 
 		<!-- Meta pills row -->
-		<div class="flex flex-wrap justify-center items-center gap-2 text-xs font-semibold">
+		<div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
 
 			<span class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
 				<i data-lucide="calendar" class="w-3.5 h-3.5 text-slate-500" aria-hidden="true"></i>

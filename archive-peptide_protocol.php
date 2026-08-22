@@ -41,40 +41,40 @@ if ( is_wp_error( $all_categories ) ) {
 <div x-data="peptideArchive()" x-init="init()">
 
 <!-- ── Hero ──────────────────────────────────────────────────────────────── -->
-<section class="bg-gradient-to-b from-brand-50/60 via-slate-50 to-white py-12 border-b border-slate-200">
+<section class="bg-gradient-to-br from-slate-900 via-slate-800 to-brand-900 text-white py-14">
 	<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
-		<nav class="flex items-center space-x-2 text-xs font-medium text-slate-500 mb-4" aria-label="Breadcrumb">
-			<a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="hover:text-brand-600 transition-colors">Home</a>
-			<i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-400 flex-shrink-0" aria-hidden="true"></i>
-			<span class="text-slate-800 font-bold">Protocol Archive Directory</span>
+		<nav class="flex items-center space-x-2 text-xs font-medium text-slate-400 mb-4" aria-label="Breadcrumb">
+			<a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="hover:text-white transition-colors">Home</a>
+			<i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-600 flex-shrink-0" aria-hidden="true"></i>
+			<span class="text-slate-200 font-bold">Protocol Directory</span>
 		</nav>
 
 		<div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
 			<div class="max-w-3xl">
-				<div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-brand-100/70 border border-brand-200 text-xs font-bold text-brand-700 mb-3">
-					<i data-lucide="book-marked" class="w-3.5 h-3.5 text-brand-600" aria-hidden="true"></i>
-					<span>Dosage Reference Database (Updated <?php echo esc_html( gmdate( 'Y' ) ); ?>)</span>
+				<div class="flex items-center gap-2 text-brand-300 text-xs font-bold uppercase tracking-widest mb-3">
+					<i data-lucide="book-marked" class="w-4 h-4" aria-hidden="true"></i>
+					<span>Dosage Reference Database — Updated <?php echo esc_html( gmdate( 'Y' ) ); ?></span>
 				</div>
-				<h1 class="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 tracking-tight">
-					Peptide Protocol <span class="text-brand-500">Archive</span>
+				<h1 class="text-3xl sm:text-4xl font-black text-white tracking-tight leading-tight mb-2">
+					Peptide Protocol Directory
 				</h1>
-				<p class="text-slate-600 text-sm sm:text-base mt-2 leading-relaxed">
+				<p class="text-slate-400 text-sm sm:text-base leading-relaxed">
 					Search and filter peer-reviewed administration schedules, half-life parameters, reconstitution ratios, and reference citations.
 				</p>
 			</div>
 
-			<div class="flex items-center space-x-4 shrink-0 bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm">
-				<div class="text-center px-3 border-r border-slate-100">
-					<div class="text-xl font-black font-mono text-brand-600"><?php echo esc_html( $total_indexed ); ?></div>
+			<div class="flex items-center space-x-4 shrink-0 bg-slate-800/60 p-3.5 rounded-2xl border border-slate-700">
+				<div class="text-center px-3 border-r border-slate-700">
+					<div class="text-xl font-black font-mono text-brand-400"><?php echo esc_html( $total_indexed ); ?></div>
 					<div class="text-[10px] font-bold text-slate-400 uppercase">Indexed</div>
 				</div>
-				<div class="text-center px-3 border-r border-slate-100">
-					<div class="text-xl font-black font-mono text-slate-800">100%</div>
+				<div class="text-center px-3 border-r border-slate-700">
+					<div class="text-xl font-black font-mono text-white">100%</div>
 					<div class="text-[10px] font-bold text-slate-400 uppercase">Cited</div>
 				</div>
 				<div class="text-center px-3">
-					<div class="text-xl font-black font-mono text-brand-600">U-100</div>
+					<div class="text-xl font-black font-mono text-brand-400">U-100</div>
 					<div class="text-[10px] font-bold text-slate-400 uppercase">Standard</div>
 				</div>
 			</div>

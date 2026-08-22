@@ -98,7 +98,7 @@ get_header();
 
             <!-- Form -->
             <form @submit.prevent="submit($event)"
-                  class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-5">
+                  class="pd-req-form bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-5">
 
                 <input type="hidden" name="action" value="pd_submit_protocol_request">
                 <?php wp_nonce_field( 'pd_protocol_request', 'pd_nonce' ); ?>

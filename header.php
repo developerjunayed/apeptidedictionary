@@ -285,11 +285,11 @@ body.admin-bar #masthead {
                              x-transition:enter="transition ease-out duration-150"
                              x-transition:enter-start="opacity-0 translate-y-2"
                              x-transition:enter-end="opacity-100 translate-y-0"
-                             class="absolute top-full -left-12 w-[680px] bg-white rounded-2xl shadow-2xl border border-slate-200 p-6 z-50 mt-1"
+                             class="pd-mega-dropdown absolute top-full -left-12 w-[680px] bg-white rounded-2xl shadow-2xl border border-slate-200 p-6 z-50 mt-1"
                              style="display:none;">
                             <div class="grid grid-cols-3 gap-6">
 
-                                <!-- Col 1: Single Peptides -->
+                                <!-- Col 1: Single Peptide Protocols -->
                                 <div>
                                     <div class="text-xs font-extrabold uppercase tracking-wider text-brand-600 mb-3 flex items-center gap-1.5">
                                         <i data-lucide="flask-conical" class="w-4 h-4"></i>
@@ -299,23 +299,25 @@ body.admin-bar #masthead {
                                         <?php
                                         $pd_singles = get_posts( array(
                                             'post_type'      => 'peptide_protocol',
-                                            'posts_per_page' => 5,
+                                            'posts_per_page' => 6,
                                             'post_status'    => 'publish',
-                                            'orderby'        => 'date',
-                                            'order'          => 'DESC',
+                                            'orderby'        => 'title',
+                                            'order'          => 'ASC',
+                                            'suppress_filters' => false,
                                         ) );
-                                        if ( $pd_singles ) {
-                                            foreach ( $pd_singles as $sp ) {
-                                                printf(
-                                                    '<a href="%s" class="block p-2 rounded-lg hover:bg-brand-50 text-xs font-medium text-slate-700 hover:text-brand-700 transition-colors">%s</a>',
-                                                    esc_url( get_permalink( $sp->ID ) ),
-                                                    esc_html( $sp->post_title )
-                                                );
-                                            }
-                                        } else {
-                                            echo '<a href="' . esc_url( get_post_type_archive_link( 'peptide_protocol' ) ) . '" class="block p-2 rounded-lg hover:bg-brand-50 text-xs font-medium text-slate-700 hover:text-brand-700 transition-colors">' . esc_html__( 'Browse all protocols →', 'peptide-dictionary' ) . '</a>';
+                                        foreach ( (array) $pd_singles as $sp ) {
+                                            printf(
+                                                '<a href="%s" @click="activeMegaMenu = null" class="block p-2 rounded-lg hover:bg-brand-50 text-xs font-medium text-slate-700 hover:text-brand-700 transition-colors leading-snug">%s</a>',
+                                                esc_url( get_permalink( $sp->ID ) ),
+                                                esc_html( $sp->post_title )
+                                            );
                                         }
                                         ?>
+                                        <a href="<?php echo esc_url( get_post_type_archive_link( 'peptide_protocol' ) ); ?>"
+                                           @click="activeMegaMenu = null"
+                                           class="pd-mega-brand-link block p-2 rounded-lg hover:bg-brand-50 text-xs mt-1">
+                                            <?php esc_html_e( 'Browse all protocols →', 'peptide-dictionary' ); ?>
+                                        </a>
                                     </div>
                                 </div>
 
@@ -329,23 +331,30 @@ body.admin-bar #masthead {
                                         <?php
                                         $pd_blends = get_posts( array(
                                             'post_type'      => array( 'peptide_blend', 'peptide_stack' ),
-                                            'posts_per_page' => 5,
+                                            'posts_per_page' => 6,
                                             'post_status'    => 'publish',
-                                            'orderby'        => 'date',
-                                            'order'          => 'DESC',
+                                            'orderby'        => 'title',
+                                            'order'          => 'ASC',
+                                            'suppress_filters' => false,
                                         ) );
-                                        if ( $pd_blends ) {
-                                            foreach ( $pd_blends as $bl ) {
-                                                printf(
-                                                    '<a href="%s" class="block p-2 rounded-lg hover:bg-brand-50 text-xs font-medium text-slate-700 hover:text-brand-700 transition-colors">%s</a>',
-                                                    esc_url( get_permalink( $bl->ID ) ),
-                                                    esc_html( $bl->post_title )
-                                                );
-                                            }
-                                        } else {
-                                            echo '<a href="' . esc_url( get_post_type_archive_link( 'peptide_blend' ) ) . '" class="block p-2 rounded-lg hover:bg-brand-50 text-xs font-medium text-slate-700 hover:text-brand-700 transition-colors">' . esc_html__( 'Browse blends →', 'peptide-dictionary' ) . '</a>';
+                                        foreach ( (array) $pd_blends as $bl ) {
+                                            printf(
+                                                '<a href="%s" @click="activeMegaMenu = null" class="block p-2 rounded-lg hover:bg-brand-50 text-xs font-medium text-slate-700 hover:text-brand-700 transition-colors leading-snug">%s</a>',
+                                                esc_url( get_permalink( $bl->ID ) ),
+                                                esc_html( $bl->post_title )
+                                            );
                                         }
+                                        if ( empty( $pd_blends ) ) :
                                         ?>
+                                        <p class="px-2 py-1 text-xs text-slate-400 italic">
+                                            <?php esc_html_e( 'No blends or stacks yet.', 'peptide-dictionary' ); ?>
+                                        </p>
+                                        <?php endif; ?>
+                                        <a href="<?php echo esc_url( get_post_type_archive_link( 'peptide_blend' ) ); ?>"
+                                           @click="activeMegaMenu = null"
+                                           class="pd-mega-brand-link block p-2 rounded-lg hover:bg-brand-50 text-xs mt-1">
+                                            <?php esc_html_e( 'Browse blends →', 'peptide-dictionary' ); ?>
+                                        </a>
                                     </div>
                                 </div>
 
@@ -359,8 +368,8 @@ body.admin-bar #masthead {
                                             <?php esc_html_e( 'Calculate custom concentration ratios and volumetric draw in seconds.', 'peptide-dictionary' ); ?>
                                         </p>
                                     </div>
-                                    <a href="<?php echo esc_url( home_url( '/#calculator' ) ); ?>"
-                                       class="w-full py-2 bg-brand-500 hover:bg-brand-600 text-white font-bold text-xs rounded-lg text-center shadow-sm transition-all block">
+                                    <a href="<?php echo esc_url( PD_Theme_Pages::calculator_permalink() ); ?>"
+                                       class="pd-mega-cta w-full py-2 bg-brand-500 hover:bg-brand-600 text-white font-bold text-xs rounded-lg text-center shadow-sm transition-all block">
                                         <?php esc_html_e( 'Open Calculator →', 'peptide-dictionary' ); ?>
                                     </a>
                                 </div>
@@ -383,7 +392,7 @@ body.admin-bar #masthead {
                              x-transition:enter="transition ease-out duration-150"
                              x-transition:enter-start="opacity-0 translate-y-2"
                              x-transition:enter-end="opacity-100 translate-y-0"
-                             class="absolute top-full -left-32 w-[760px] bg-white rounded-2xl shadow-2xl border border-slate-200 p-6 z-50 mt-1"
+                             class="pd-mega-dropdown absolute top-full -left-32 w-[760px] bg-white rounded-2xl shadow-2xl border border-slate-200 p-6 z-50 mt-1"
                              style="display:none;">
                             <div class="grid grid-cols-12 gap-6">
 
@@ -461,9 +470,13 @@ body.admin-bar #masthead {
                                         <span class="text-xs text-slate-500 font-medium">
                                             <?php esc_html_e( 'Peer-reviewed articles indexed.', 'peptide-dictionary' ); ?>
                                         </span>
-                                        <a href="<?php echo esc_url( get_permalink( get_option( 'page_for_posts' ) ) ?: home_url( '/blog/' ) ); ?>"
+                                        <?php
+                                        $pfp_id       = (int) get_option( 'page_for_posts' );
+                                        $all_posts_url = $pfp_id > 0 ? get_permalink( $pfp_id ) : home_url( '/blog/' );
+                                        ?>
+                                        <a href="<?php echo esc_url( $all_posts_url ); ?>"
                                            @click="activeMegaMenu = null"
-                                           class="text-xs font-bold text-brand-600 hover:text-brand-700 flex items-center gap-1">
+                                           class="pd-mega-brand-link text-xs flex items-center gap-1">
                                             <?php esc_html_e( 'View All Articles', 'peptide-dictionary' ); ?>
                                             <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
                                         </a>
@@ -474,7 +487,7 @@ body.admin-bar #masthead {
                         </div>
                     </div>
 
-                    <a href="<?php echo esc_url( home_url( '/#calculator' ) ); ?>"
+                    <a href="<?php echo esc_url( PD_Theme_Pages::calculator_permalink() ); ?>"
                        class="px-3.5 py-2.5 rounded-xl hover:text-brand-600 hover:bg-slate-100/70 transition-all">
                         <?php esc_html_e( 'Calculator', 'peptide-dictionary' ); ?>
                     </a>
@@ -609,12 +622,13 @@ body.admin-bar #masthead {
                class="block py-2 text-sm font-semibold text-slate-800 hover:text-brand-600">
                 <?php esc_html_e( 'Peptide Library', 'peptide-dictionary' ); ?>
             </a>
-            <a href="<?php echo esc_url( home_url( '/#calculator' ) ); ?>"
+            <a href="<?php echo esc_url( PD_Theme_Pages::calculator_permalink() ); ?>"
                @click="mobileMenuOpen = false"
                class="block py-2 text-sm font-semibold text-slate-800 hover:text-brand-600">
                 <?php esc_html_e( 'Reconstitution Calculator', 'peptide-dictionary' ); ?>
             </a>
-            <a href="<?php echo esc_url( get_permalink( get_option( 'page_for_posts' ) ) ?: home_url( '/blog/' ) ); ?>"
+            <?php $pfp_id_m = (int) get_option( 'page_for_posts' ); ?>
+            <a href="<?php echo esc_url( $pfp_id_m > 0 ? get_permalink( $pfp_id_m ) : home_url( '/blog/' ) ); ?>"
                @click="mobileMenuOpen = false"
                class="block py-2 text-sm font-semibold text-slate-800 hover:text-brand-600">
                 <?php esc_html_e( 'Blog &amp; Research', 'peptide-dictionary' ); ?>

@@ -61,27 +61,81 @@ class PD_Theme_Pages {
 		$hash        = md5( wp_json_encode( $map ) );
 		$stored_hash = get_transient( 'pd_template_sync_hash' );
 
-		if ( $stored_hash === $hash ) {
-			return; // Nothing changed — skip DB work.
+		if ( $stored_hash !== $hash ) {
+			// Hash changed (or first run): sync every managed page's template.
+			foreach ( $map as $slug => $template ) {
+				$pages = get_posts(
+					array(
+						'name'           => $slug,
+						'post_type'      => 'page',
+						'post_status'    => array( 'publish', 'draft', 'private' ),
+						'posts_per_page' => 1,
+						'fields'         => 'ids',
+					)
+				);
+				if ( $pages ) {
+					update_post_meta( $pages[0], '_wp_page_template', $template );
+				}
+			}
+
+			set_transient( 'pd_template_sync_hash', $hash, DAY_IN_SECONDS );
 		}
 
-		// Hash changed (or first run): sync every managed page's template.
-		foreach ( $map as $slug => $template ) {
-			$pages = get_posts(
-				array(
-					'name'           => $slug,
-					'post_type'      => 'page',
-					'post_status'    => array( 'publish', 'draft', 'private' ),
-					'posts_per_page' => 1,
-					'fields'         => 'ids',
-				)
-			);
-			if ( $pages ) {
-				update_post_meta( $pages[0], '_wp_page_template', $template );
+		// Always ensure the blog page exists and is wired to page_for_posts.
+		self::maybe_sync_blog_page();
+	}
+
+	/**
+	 * Ensure the "blog" page exists and is configured as WordPress's Posts page.
+	 * Uses a transient so the DB work runs at most once per hour.
+	 */
+	private static function maybe_sync_blog_page() {
+		if ( get_transient( 'pd_blog_page_synced' ) ) {
+			return;
+		}
+
+		$opts    = get_option( Peptide_Settings::OPTION_KEY, array() );
+		$blog_id = absint( $opts['blog_page'] ?? 0 );
+
+		// If no blog_page setting yet, find or create the page.
+		if ( ! $blog_id || 'publish' !== get_post_status( $blog_id ) ) {
+			$existing = get_posts( array(
+				'name'           => 'blog',
+				'post_type'      => 'page',
+				'post_status'    => array( 'publish', 'draft' ),
+				'posts_per_page' => 1,
+				'fields'         => 'ids',
+			) );
+
+			if ( $existing ) {
+				$blog_id = $existing[0];
+			} else {
+				$blog_id = wp_insert_post( array(
+					'post_title'  => __( 'Blog & Research', 'peptide-dictionary' ),
+					'post_name'   => 'blog',
+					'post_status' => 'publish',
+					'post_type'   => 'page',
+					'post_author' => 1,
+				) );
+			}
+
+			if ( $blog_id && ! is_wp_error( $blog_id ) ) {
+				if ( ! is_array( $opts ) ) {
+					$opts = array();
+				}
+				$opts['blog_page'] = $blog_id;
+				update_option( Peptide_Settings::OPTION_KEY, $opts );
 			}
 		}
 
-		set_transient( 'pd_template_sync_hash', $hash, DAY_IN_SECONDS );
+		// Sync page_for_posts.
+		if ( $blog_id && (int) get_option( 'page_for_posts' ) !== $blog_id ) {
+			update_option( 'show_on_front', 'page' );
+			update_option( 'page_for_posts', $blog_id );
+			flush_rewrite_rules( false );
+		}
+
+		set_transient( 'pd_blog_page_synced', 1, HOUR_IN_SECONDS );
 	}
 
 	/* ── Page definitions ────────────────────────────────────────────────── */
@@ -143,7 +197,27 @@ class PD_Theme_Pages {
 				'description' => __( 'Linked from the auth portal footer.', 'peptide-dictionary' ),
 				'content'     => self::pattern_research_policy(),
 			),
-		);
+
+		// Peptide Reconstitution Calculator — dedicated calculator page.
+		'calculator' => array(
+			'title'       => __( 'Peptide Reconstitution Calculator', 'peptide-dictionary' ),
+			'template'    => '',
+			'setting_key' => 'calculator_page',
+			'label'       => __( 'Calculator', 'peptide-dictionary' ),
+			'description' => __( 'Reconstitution calculator page. Linked from the nav and protocol pages.', 'peptide-dictionary' ),
+			'content'     => self::pattern_calculator(),
+		),
+
+		// Blog — WordPress "Posts page" (page_for_posts).
+		'blog' => array(
+			'title'       => __( 'Blog & Research', 'peptide-dictionary' ),
+			'template'    => '',
+			'setting_key' => 'blog_page',
+			'label'       => __( 'Blog Page', 'peptide-dictionary' ),
+			'description' => __( 'WordPress Posts page — shows all blog posts (guides, research). Saving this also sets it as page_for_posts.', 'peptide-dictionary' ),
+			'content'     => '',
+		),
+	);
 	}
 
 	/* ── Block pattern content builders ─────────────────────────────────── */
@@ -392,6 +466,83 @@ BLOCK;
 BLOCK;
 	}
 
+	private static function pattern_calculator() {
+		return <<<'BLOCK'
+<!-- wp:heading {"level":1} -->
+<h1 class="wp-block-heading">Peptide Reconstitution Calculator</h1>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Enter your vial size, the volume of bacteriostatic water you are adding, and your target dose. The calculator instantly shows the resulting concentration, exactly how far to draw the syringe plunger, and how many doses your vial contains — all for research reference only.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:shortcode -->
+[peptide_calculator]
+<!-- /wp:shortcode -->
+
+<!-- wp:heading {"level":2} -->
+<h2 class="wp-block-heading">How to Use the Calculator</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list {"ordered":true} -->
+<ol class="wp-block-list">
+<li><strong>Enter the peptide vial amount</strong> — this is the milligram figure printed on the vial label (e.g. 2 mg, 5 mg, 10 mg).</li>
+<li><strong>Set the bacteriostatic water volume</strong> — the amount in mL you will inject into the vial to reconstitute. A common starting point is 1–2 mL per 5 mg vial.</li>
+<li><strong>Enter your target dose</strong> — in mcg or mg, as listed in the protocol you are following. Protocol pages on this site show the research-cited dose range.</li>
+<li><strong>Choose your syringe size</strong> — 30-, 50-, or 100-unit insulin syringes are supported. The calculator tells you which syringe gives a mark-landing draw.</li>
+<li><strong>Read the results</strong> — the animated syringe diagram shows the exact plunger position. The nearest-mark tip helps you adjust water volume for cleaner, reproducible draws.</li>
+</ol>
+<!-- /wp:list -->
+
+<!-- wp:heading {"level":2} -->
+<h2 class="wp-block-heading">Reconstitution Best Practices</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Proper reconstitution preserves peptide integrity and ensures consistent dosing across a vial. Follow these steps for every vial:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list -->
+<ul class="wp-block-list">
+<li><strong>Inject bacteriostatic water slowly down the side</strong> of the vial — not directly onto the lyophilised powder. Direct force can break fragile peptide chains and reduce potency.</li>
+<li><strong>Swirl gently, never shake.</strong> Roll the vial between your palms until fully dissolved. Shaking introduces air bubbles and mechanical stress that degrade peptides.</li>
+<li><strong>Refrigerate immediately</strong> at 2–8 °C after mixing. Reconstituted peptides stored with bacteriostatic water are typically stable for 28–30 days. Freeze only un-reconstituted lyophilised vials.</li>
+<li><strong>Use a fresh syringe</strong> for every preparation. Repeated needle use causes micro-barbs that damage tissue and increase infection risk. 28–31 G insulin syringes (0.3 or 0.5 mL) are standard.</li>
+<li><strong>Label each vial</strong> with the peptide name, concentration (mg/mL), date mixed, and expiry date before refrigerating.</li>
+</ul>
+<!-- /wp:list -->
+
+<!-- wp:heading {"level":2} -->
+<h2 class="wp-block-heading">Understanding the Results</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The calculator outputs four key figures:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list -->
+<ul class="wp-block-list">
+<li><strong>Concentration (mg/mL)</strong> — the amount of peptide per millilitre of solution after reconstitution. A 5 mg vial with 2 mL water = 2.5 mg/mL.</li>
+<li><strong>Draw To (units)</strong> — the syringe unit mark to draw to for your target dose. This is the primary output; it is what you physically read off the barrel.</li>
+<li><strong>Volume (mL)</strong> — the equivalent volume in millilitres. For reference and cross-checking with non-insulin syringes.</li>
+<li><strong>Doses per vial</strong> — how many full doses the reconstituted vial provides at your target dose.</li>
+</ul>
+<!-- /wp:list -->
+
+<!-- wp:paragraph -->
+<p>The <strong>syringe visualiser</strong> shows an animated insulin syringe with your draw position highlighted. If the dose does not land on a printed mark, the calculator suggests adjusting water volume or switching syringe size so every draw is precise and reproducible.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":2} -->
+<h2 class="wp-block-heading">Research Disclaimer</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>All content on PeptideDictionary — including this calculator — is intended exclusively for laboratory and academic research reference. Peptides described on this platform are not approved by any regulatory body for human or veterinary use. Nothing on this site constitutes medical advice, diagnosis, or treatment. Always consult primary peer-reviewed literature and qualified professionals before conducting research involving bioactive compounds.</p>
+<!-- /wp:paragraph -->
+BLOCK;
+	}
+
 	/* ── Block pattern registration ──────────────────────────────────────── */
 
 	/**
@@ -438,21 +589,31 @@ BLOCK;
 	 * Create all required theme pages if they don't already exist,
 	 * then auto-assign their IDs to the corresponding settings keys.
 	 */
-	public static function create_pages() {
+	public static function create_pages( $force_content = false ) {
 		$opts = get_option( Peptide_Settings::OPTION_KEY, array() );
 		if ( ! is_array( $opts ) ) {
 			$opts = array();
 		}
 
 		foreach ( self::definitions() as $slug => $def ) {
-			$page_id = self::ensure_page( $slug, $def );
-			if ( ! $page_id ) {
+			$page_id = self::ensure_page( $slug, $def, $force_content );
+			if ( ! $page_id || empty( $def['setting_key'] ) ) {
 				continue;
 			}
+
 			// Only overwrite the setting if it points to nothing or a deleted page.
 			$current = absint( $opts[ $def['setting_key'] ] ?? 0 );
 			if ( ! $current || 'publish' !== get_post_status( $current ) ) {
 				$opts[ $def['setting_key'] ] = $page_id;
+			}
+
+			// Blog page: also sync WordPress page_for_posts on creation.
+			if ( 'blog' === $slug ) {
+				$current_pfp = (int) get_option( 'page_for_posts' );
+				if ( $current_pfp !== $page_id ) {
+					update_option( 'show_on_front', 'page' );
+					update_option( 'page_for_posts', $page_id );
+				}
 			}
 		}
 
@@ -462,11 +623,14 @@ BLOCK;
 	/**
 	 * Ensure a single page exists; create it if needed and populate content.
 	 *
-	 * @param  string $slug Post name.
-	 * @param  array  $def  Page definition.
-	 * @return int|false    Page ID on success, false on failure.
+	 * @param  string $slug          Post name.
+	 * @param  array  $def           Page definition.
+	 * @param  bool   $force_content When true, always overwrite content from the
+	 *                               definition even if the page already has content
+	 *                               (used by the "Re-create pages" admin action).
+	 * @return int|false             Page ID on success, false on failure.
 	 */
-	private static function ensure_page( $slug, $def ) {
+	private static function ensure_page( $slug, $def, $force_content = false ) {
 		$existing = get_posts(
 			array(
 				'name'           => $slug,
@@ -479,10 +643,12 @@ BLOCK;
 
 		if ( $existing ) {
 			$page_id = $existing[0];
-			// Fill content only if the page is currently empty.
-			$page = get_post( $page_id );
-			if ( $page && '' === trim( $page->post_content ) && ! empty( $def['content'] ) ) {
-				self::insert_content( $page_id, $def['content'] );
+			// Fill content if: page is empty, OR caller requested a force-refresh.
+			if ( ! empty( $def['content'] ) ) {
+				$page = get_post( $page_id );
+				if ( $force_content || ( $page && '' === trim( $page->post_content ) ) ) {
+					self::insert_content( $page_id, $def['content'] );
+				}
 			}
 		} else {
 			// Create the page first, then insert content separately so that
@@ -546,7 +712,7 @@ BLOCK;
 			wp_die( esc_html__( 'Unauthorised.', 'peptide-dictionary' ) );
 		}
 		check_admin_referer( 'pd_recreate_pages' );
-		self::create_pages();
+		self::create_pages( true ); // force-refresh content for all managed pages
 		wp_safe_redirect(
 			add_query_arg(
 				array(
@@ -678,6 +844,10 @@ BLOCK;
 		return self::page_permalink( 'request_protocol_page', 'request-protocol' );
 	}
 
+	public static function editorial_policy_permalink() {
+		return self::page_permalink( 'editorial_policy_page', 'editorial-policy' );
+	}
+
 	public static function terms_permalink() {
 		return self::page_permalink( 'terms_page', 'terms' );
 	}
@@ -696,6 +866,20 @@ BLOCK;
 		}
 		$page = get_page_by_path( $fallback_slug );
 		return $page ? get_permalink( $page ) : home_url( '/' . $fallback_slug . '/' );
+	}
+
+	/**
+	 * Helper for templates: return the page ID stored in settings for a given key.
+	 *
+	 * @param string $setting_key  e.g. 'calculator_page', 'editorial_policy_page'
+	 * @return int  0 if not set.
+	 */
+	public static function setting_id( $setting_key ) {
+		return absint( Peptide_Settings::get( $setting_key, 0 ) );
+	}
+
+	public static function calculator_permalink() {
+		return self::page_permalink( 'calculator_page', 'calculator' );
 	}
 }
 

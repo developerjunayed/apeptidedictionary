@@ -53,28 +53,26 @@ function peptide_section_fields( array $fields, $icon_default = 'file-text' ) {
 function peptide_get_section_types() {
 	return array(
 
-		// ── Content Block — TOC + title + description ─────────────────────────
+		// ── Contents — flexible block builder ────────────────────────────────
 		'content_block' => array(
-			'label'       => 'Title + Description',
+			'label'       => 'Contents',
 			'icon'        => 'dashicons-text-page',
 			'context'     => 'all',
-			'description' => 'Simple content: heading + rich description. Use for any text section with bullets or paragraphs.',
-			'fields'      => peptide_section_fields(
+			'description' => 'Flexible content builder — compose titles, descriptions, lists, alerts, and images as individual blocks.',
+			'fields'      => array(
 				array(
-					array(
-						'key'         => 'title',
-						'label'       => 'Title',
-						'type'        => 'text',
-						'placeholder' => 'e.g. Supplies Needed',
-					),
-					array(
-						'key'         => 'content',
-						'label'       => 'Description',
-						'type'        => 'rich_textarea',
-						'placeholder' => 'Write paragraphs, bullet lists, bold text, and links…',
-					),
+					'key'         => 'title',
+					'label'       => 'Section Title',
+					'type'        => 'text',
+					'placeholder' => 'e.g. How It Works',
 				),
-				'file-text'
+				peptide_toc_field(),
+				peptide_icon_field( 'file-text' ),
+				// Signals section-builder.js to render the dynamic blocks UI.
+				array(
+					'key'  => 'blocks',
+					'type' => 'flexible_blocks',
+				),
 			),
 		),
 

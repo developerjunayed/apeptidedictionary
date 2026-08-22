@@ -13,6 +13,31 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
+ * Convert simple [text](url) Markdown links in plain-text list items to HTML anchors.
+ * Called before wp_kses_post() so the generated <a> tag survives sanitisation.
+ *
+ * @param string $text Raw item string (already esc_html'd).
+ * @return string HTML with links expanded; everything else unchanged.
+ */
+function peptide_parse_markdown_links( $text ) {
+	if ( ! is_string( $text ) || false === strpos( $text, '](' ) ) {
+		return $text;
+	}
+	return preg_replace_callback(
+		'/\[([^\]]+)\]\(([^)]+)\)/',
+		static function ( $m ) {
+			$label = esc_html( $m[1] );
+			$url   = esc_url( trim( $m[2] ) );
+			if ( ! $url ) {
+				return esc_html( $m[0] );
+			}
+			return '<a href="' . $url . '" target="_blank" rel="noopener noreferrer">' . $label . '</a>';
+		},
+		$text
+	);
+}
+
+/**
  * Normalize rich HTML from the section builder.
  *
  * @param string $html Raw HTML.

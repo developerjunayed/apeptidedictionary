@@ -1,4 +1,4 @@
-/*!
+﻿/*!
 Theme Name: Peptide Dictionary
 Theme URI: http://underscores.me/
 Author: Underscores.me
@@ -532,16 +532,16 @@ table {
 
 /* Links
 --------------------------------------------- */
-/* Default body links — do not override CTAs / white text utilities. */
-a:not(.text-white):not([class*="bg-brand"]):not([class*="bg-sky"]):not([class*="bg-secondary"]),
-a:link:not(.text-white):not([class*="bg-brand"]):not([class*="bg-sky"]):not([class*="bg-secondary"]),
-a:visited:not(.text-white):not([class*="bg-brand"]):not([class*="bg-sky"]):not([class*="bg-secondary"]) {
+/* Default body links — do not override CTAs, nav utilities, or white text. */
+a:not(.text-white):not([class*="bg-brand"]):not([class*="bg-sky"]):not([class*="bg-secondary"]):not([class*="text-slate-"]):not([class*="text-brand-"]):not([class*="text-secondary"]):not(.pd-toc-link):not(.pd-post-nav-card):not(.footer-link),
+a:link:not(.text-white):not([class*="bg-brand"]):not([class*="bg-sky"]):not([class*="bg-secondary"]):not([class*="text-slate-"]):not([class*="text-brand-"]):not([class*="text-secondary"]):not(.pd-toc-link):not(.pd-post-nav-card):not(.footer-link),
+a:visited:not(.text-white):not([class*="bg-brand"]):not([class*="bg-sky"]):not([class*="bg-secondary"]):not([class*="text-slate-"]):not([class*="text-brand-"]):not([class*="text-secondary"]):not(.pd-toc-link):not(.pd-post-nav-card):not(.footer-link) {
 	color: #4a5568;
 }
 
-a:hover:not(.text-white):not([class*="bg-brand"]):not([class*="bg-sky"]),
-a:focus:not(.text-white):not([class*="bg-brand"]):not([class*="bg-sky"]),
-a:active:not(.text-white):not([class*="bg-brand"]):not([class*="bg-sky"]) {
+a:hover:not(.text-white):not([class*="bg-brand"]):not([class*="bg-sky"]):not([class*="text-slate-"]):not([class*="text-brand-"]):not([class*="text-secondary"]):not(.pd-toc-link):not(.pd-post-nav-card):not(.footer-link),
+a:focus:not(.text-white):not([class*="bg-brand"]):not([class*="bg-sky"]):not([class*="text-slate-"]):not([class*="text-brand-"]):not([class*="text-secondary"]):not(.pd-toc-link):not(.pd-post-nav-card):not(.footer-link),
+a:active:not(.text-white):not([class*="bg-brand"]):not([class*="bg-sky"]):not([class*="text-slate-"]):not([class*="text-brand-"]):not([class*="text-secondary"]):not(.pd-toc-link):not(.pd-post-nav-card):not(.footer-link) {
 	color: #3498db;
 }
 
@@ -1716,15 +1716,26 @@ h4.pd-section-title {
 	border: 1px solid #e2e8f0;
 	color: #334155;
 }
-/* Visited links: no purple — match default link color, except solid CTAs. */
-a:visited:not(.text-white):not([class*="bg-brand"]):not([class*="bg-sky"]):not([class*="bg-secondary"]) {
+/* Visited links: no purple — match default link color, except solid CTAs / nav utilities. */
+a:visited:not(.text-white):not([class*="bg-brand"]):not([class*="bg-sky"]):not([class*="bg-secondary"]):not([class*="text-slate-"]):not([class*="text-brand-"]):not([class*="text-secondary"]):not(.pd-toc-link):not(.pd-post-nav-card):not(.footer-link) {
 	color: #4a5568;
 }
 .pd-supply-card-btn:visited,
 .pd-ref-btn:visited,
 a.text-white:visited,
 a[class*="bg-sky"]:visited,
-a[class*="rounded-full"][class*="bg-brand"]:visited {
+a.pd-solid-brand-btn:visited {
+	color: #fff !important;
+}
+
+/* Outline/ghost archive link button — always show brand text, never white. */
+a.pd-archive-link-btn,
+a.pd-archive-link-btn:visited,
+a.pd-archive-link-btn:focus {
+	color: #1a6b4a !important; /* brand-700 */
+	text-decoration: none !important;
+}
+a.pd-archive-link-btn:hover {
 	color: #fff !important;
 }
 /* Dropdown menu links must never go white, even when visited. */
@@ -1733,6 +1744,15 @@ a[class*="rounded-full"][class*="bg-brand"]:visited {
 }
 .pd-user-dropdown a[class*="text-red"]:visited {
 	color: #dc2626 !important;
+}
+
+/* Protocol card CTA button — lock white text against all global link overrides. */
+a.pd-protocol-card-btn,
+a.pd-protocol-card-btn:visited,
+a.pd-protocol-card-btn:hover,
+a.pd-protocol-card-btn:focus {
+	color: #fff !important;
+	text-decoration: none !important;
 }
 
 /* ── Auth page ──────────────────────────────────────────────────────────── */
@@ -1993,10 +2013,11 @@ a[class*="rounded-full"][class*="bg-brand"]:visited {
 	letter-spacing: .06em !important;
 	margin-bottom: 8px !important;
 }
-.page-template-page-request-protocol input[type="text"],
-.page-template-page-request-protocol input[type="email"],
-.page-template-page-request-protocol select,
-.page-template-page-request-protocol textarea {
+/* Scope to the page form only — exclude #wpadminbar inputs */
+.page-template-page-request-protocol .pd-req-form input[type="text"],
+.page-template-page-request-protocol .pd-req-form input[type="email"],
+.page-template-page-request-protocol .pd-req-form select,
+.page-template-page-request-protocol .pd-req-form textarea {
 	width: 100% !important;
 	padding: 11px 16px !important;
 	border: 1px solid #e2e8f0 !important;
@@ -2012,15 +2033,15 @@ a[class*="rounded-full"][class*="bg-brand"]:visited {
 	line-height: 1.5 !important;
 	height: auto !important;
 }
-.page-template-page-request-protocol input[type="text"]:focus,
-.page-template-page-request-protocol input[type="email"]:focus,
-.page-template-page-request-protocol select:focus,
-.page-template-page-request-protocol textarea:focus {
+.page-template-page-request-protocol .pd-req-form input[type="text"]:focus,
+.page-template-page-request-protocol .pd-req-form input[type="email"]:focus,
+.page-template-page-request-protocol .pd-req-form select:focus,
+.page-template-page-request-protocol .pd-req-form textarea:focus {
 	border-color: #307055 !important;
 	background: #fff !important;
 	box-shadow: 0 0 0 3px rgba(48,112,85,.12) !important;
 }
-.page-template-page-request-protocol input[type="checkbox"] {
+.page-template-page-request-protocol .pd-req-form input[type="checkbox"] {
 	width: 1rem !important;
 	height: 1rem !important;
 	padding: 0 !important;
@@ -2031,19 +2052,19 @@ a[class*="rounded-full"][class*="bg-brand"]:visited {
 	flex-shrink: 0 !important;
 }
 /* Error state */
-.page-template-page-request-protocol .pd-req-input-err {
+.page-template-page-request-protocol .pd-req-form .pd-req-input-err {
 	border-color: #ef4444 !important;
 	background: #fff5f5 !important;
 }
 /* Space between form fields */
-.page-template-page-request-protocol form.space-y-5 > * + * {
+.page-template-page-request-protocol .pd-req-form.space-y-5 > * + * {
 	margin-top: 1.4rem !important;
 }
-.page-template-page-request-protocol .grid.gap-4 {
+.page-template-page-request-protocol .pd-req-form .grid.gap-4 {
 	gap: 1rem !important;
 }
 /* Submit button */
-.page-template-page-request-protocol button[type="submit"] {
+.page-template-page-request-protocol .pd-req-form button[type="submit"] {
 	padding: 10px 24px !important;
 	background: #307055 !important;
 	color: #fff !important;
@@ -2054,6 +2075,330 @@ a[class*="rounded-full"][class*="bg-brand"]:visited {
 	cursor: pointer !important;
 	transition: background .15s !important;
 }
-.page-template-page-request-protocol button[type="submit"]:hover {
+.page-template-page-request-protocol .pd-req-form button[type="submit"]:hover {
 	background: #265a44 !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Contents Section — Flexible Block Styles
+   (pd-cb-* for content-block sub-blocks; pd-list-* for list variants)
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* Shared alert base */
+.pd-alert {
+	display: flex;
+	gap: 12px;
+	padding: 14px 16px;
+	border-radius: 12px;
+	border-left: 4px solid transparent;
+	align-items: flex-start;
+}
+.pd-alert-icon {
+	width: 18px;
+	height: 18px;
+	flex-shrink: 0;
+	margin-top: 2px;
+}
+.pd-alert-body { flex: 1; }
+.pd-alert-heading {
+	font-weight: 700;
+	font-size: .875rem;
+	margin: 0 0 4px;
+}
+.pd-alert-content { font-size: .85rem; line-height: 1.6; }
+.pd-alert-content p { margin: 0 0 .5em; }
+.pd-alert-content p:last-child { margin-bottom: 0; }
+
+/* Alert variants */
+.pd-alert--info    { background: #eff6ff; border-left-color: #3b82f6; }
+.pd-alert--info    .pd-alert-icon { color: #3b82f6; }
+.pd-alert--info    .pd-alert-content { color: #1e40af; }
+
+.pd-alert--success { background: #f0fdf4; border-left-color: #22c55e; }
+.pd-alert--success .pd-alert-icon { color: #16a34a; }
+.pd-alert--success .pd-alert-content { color: #15803d; }
+
+.pd-alert--warning { background: #fffbeb; border-left-color: #f59e0b; }
+.pd-alert--warning .pd-alert-icon { color: #d97706; }
+.pd-alert--warning .pd-alert-content { color: #92400e; }
+
+.pd-alert--danger  { background: #fef2f2; border-left-color: #ef4444; }
+.pd-alert--danger  .pd-alert-icon { color: #dc2626; }
+.pd-alert--danger  .pd-alert-content { color: #991b1b; }
+
+/* ── List styles ── */
+
+.pd-list-heading {
+	font-size: .8rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: .06em;
+	color: #94a3b8;
+	margin-bottom: 10px;
+}
+
+/* Numbered Cards */
+.pd-list-numbered-cards {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	list-style: none;
+	padding: 0;
+	margin: 0;
+	counter-reset: nc;
+}
+.pd-numbered-card {
+	display: flex;
+	align-items: flex-start;
+	gap: 14px;
+	background: #fff;
+	border: 1px solid #e2e8f0;
+	border-radius: 12px;
+	padding: 14px 16px;
+	box-shadow: 0 1px 3px rgba(0,0,0,.04);
+}
+.pd-numbered-card-num {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	min-width: 32px;
+	border-radius: 50%;
+	background: #307055;
+	color: #fff;
+	font-size: .8rem;
+	font-weight: 800;
+	flex-shrink: 0;
+}
+.pd-numbered-card-text {
+	font-size: .875rem;
+	line-height: 1.65;
+	color: #334155;
+	padding-top: 4px;
+}
+
+/* Bullet List */
+.pd-list-unordered {
+	list-style: disc;
+	padding-left: 1.4em;
+	margin: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+.pd-list-unordered li {
+	font-size: .875rem;
+	color: #475569;
+	line-height: 1.65;
+}
+.pd-list-unordered li::marker { color: #307055; }
+
+/* Plain Ordered */
+.pd-list-ordered {
+	list-style: decimal;
+	padding-left: 1.4em;
+	margin: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+.pd-list-ordered li {
+	font-size: .875rem;
+	color: #475569;
+	line-height: 1.65;
+}
+.pd-list-ordered li::marker { color: #307055; font-weight: 600; }
+
+/* Two-Column Plain */
+.pd-list-column-plain {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 6px 20px;
+	list-style: none;
+	padding: 0;
+	margin: 0;
+}
+.pd-list-column-plain li {
+	font-size: .875rem;
+	color: #475569;
+	padding: 4px 0;
+	border-bottom: 1px solid #f1f5f9;
+	line-height: 1.5;
+}
+@media (max-width: 640px) {
+	.pd-list-column-plain { grid-template-columns: 1fr; }
+}
+
+/* Shaded Row List */
+.pd-list-opacity-bg {
+	list-style: none;
+	padding: 0;
+	margin: 0;
+	border-radius: 10px;
+	overflow: hidden;
+	border: 1px solid #e2e8f0;
+}
+.pd-list-opacity-bg li {
+	font-size: .875rem;
+	color: #334155;
+	padding: 10px 16px;
+	border-bottom: 1px solid #e2e8f0;
+	line-height: 1.5;
+}
+.pd-list-opacity-bg li:last-child { border-bottom: none; }
+.pd-list-opacity-bg li:nth-child(even) { background: #f8fafc; }
+
+/* Tag / Pill Grid */
+.pd-list-grid-buttons {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+.pd-grid-btn {
+	display: inline-flex;
+	align-items: center;
+	padding: 4px 14px;
+	font-size: .8rem;
+	font-weight: 600;
+	border-radius: 30px;
+	background: #f0f7f4;
+	color: #307055;
+	border: 1px solid #c6ddd4;
+	line-height: 1.4;
+}
+
+/* -- Single post navigation ---------------------------------------------- */
+/* ── Post prev/next navigation cards ──────────────────────────────────── */
+.pd-post-nav-grid {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: .75rem;
+}
+.pd-post-nav-card {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	padding: .875rem 1rem;
+	background: #fff;
+	border: 1px solid #e2e8f0;
+	border-radius: .75rem;
+	color: #475569 !important;
+	text-decoration: none !important;
+	transition: border-color .15s, box-shadow .15s;
+}
+.pd-post-nav-card:hover {
+	border-color: #86efac;
+	box-shadow: 0 2px 8px rgba(0,0,0,.06);
+}
+.pd-post-nav-card--next {
+	text-align: right;
+}
+.pd-post-nav-label {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	font-size: .65rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: .08em;
+	color: #94a3b8;
+}
+.pd-post-nav-card--next .pd-post-nav-label { justify-content: flex-end; }
+.pd-post-nav-title {
+	font-size: .8rem;
+	font-weight: 600;
+	line-height: 1.35;
+	color: #334155;
+}
+
+/* -- Archive pagination --------------------------------------------------- */
+.pd-pagination .nav-links {
+	display: flex;
+	align-items: center;
+	gap: .5rem;
+	flex-wrap: wrap;
+	justify-content: center;
+}
+.pd-pagination .page-numbers {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 2rem;
+	height: 2rem;
+	padding: 0 .5rem;
+	border-radius: .5rem;
+	font-size: .8rem;
+	font-weight: 600;
+	color: #475569;
+	border: 1px solid #e2e8f0;
+	background: #fff;
+	text-decoration: none;
+	transition: background .15s, color .15s, border-color .15s;
+}
+.pd-pagination .page-numbers:hover {
+	background: #f0faf5;
+	border-color: var(--color-brand-400, #4ade80);
+	color: var(--color-brand-700, #15613c);
+}
+.pd-pagination .page-numbers.current {
+	background: var(--color-brand-600, #1a6b43);
+	border-color: var(--color-brand-600, #1a6b43);
+	color: #fff;
+}
+.pd-pagination .page-numbers.dots { border: none; background: none; }
+
+/* ── Footer link hover (overrides global link colour) ─────────────────── */
+.footer-link {
+	display: block;
+	font-size: .875rem;
+	color: #94a3b8 !important;
+	text-decoration: none;
+	transition: color .15s;
+}
+.footer-link:hover { color: #fff !important; }
+
+/* ── Mega-menu dropdown links ────────────────────────────────────────────────
+   Root cause: Tailwind modifier classes like "hover:bg-brand-50" and
+   "hover:text-brand-700" contain the substrings "bg-brand"/"text-brand-",
+   making [class*="bg-brand"] and [class*="text-brand-"] attribute selectors
+   fire on plain nav links. Avoid substring selectors entirely — use explicit
+   custom classes instead.
+
+   .pd-mega-dropdown   — white panel wrapper (peptides + blog dropdowns)
+   .pd-mega-brand-link — "Browse all" / "View All Articles" (brand green)
+   .pd-mega-cta        — solid green CTA button (white label)              */
+
+/* Default: all links in the panel → dark slate */
+.pd-mega-dropdown a,
+.pd-mega-dropdown a:link,
+.pd-mega-dropdown a:visited {
+	color: #334155 !important;
+	text-decoration: none !important;
+}
+.pd-mega-dropdown a:hover,
+.pd-mega-dropdown a:focus {
+	color: #15803d !important;
+}
+/* Brand-coloured archive / view-all text links */
+.pd-mega-brand-link,
+.pd-mega-brand-link:link,
+.pd-mega-brand-link:visited {
+	color: #15803d !important;
+	font-weight: 700 !important;
+	text-decoration: none !important;
+}
+.pd-mega-brand-link:hover,
+.pd-mega-brand-link:focus {
+	color: #166534 !important;
+}
+/* Solid CTA button — keep white label.
+   Scoped inside .pd-mega-dropdown to get specificity (0,3,0) and beat the
+   default panel rule .pd-mega-dropdown a:link (0,2,1). */
+.pd-mega-dropdown .pd-mega-cta,
+.pd-mega-dropdown .pd-mega-cta:link,
+.pd-mega-dropdown .pd-mega-cta:visited,
+.pd-mega-dropdown .pd-mega-cta:hover,
+.pd-mega-dropdown .pd-mega-cta:focus {
+	color: #fff !important;
 }

@@ -37,49 +37,50 @@
                 </div>
 
                 <!-- Library -->
-                <div class="space-y-2 footer-links">
-                    <div class="text-white font-bold text-xs uppercase tracking-wider mb-3 footer-label">
+                <div class="space-y-2.5 footer-links">
+                    <p class="text-slate-200 font-bold text-xs uppercase tracking-wider mb-4">
                         <?php esc_html_e( 'Library', 'peptide-dictionary' ); ?>
-                    </div>
-                    <a href="<?php echo esc_url( get_post_type_archive_link( 'peptide_protocol' ) ); ?>" class="hover:text-white transition-colors">
+                    </p>
+                    <a href="<?php echo esc_url( get_post_type_archive_link( 'peptide_protocol' ) ); ?>" class="block text-slate-400 text-sm footer-link">
                         <?php esc_html_e( 'Single Peptides', 'peptide-dictionary' ); ?>
                     </a>
-                    <a href="<?php echo esc_url( get_post_type_archive_link( 'peptide_blend' ) ); ?>" class="hover:text-white transition-colors">
+                    <a href="<?php echo esc_url( get_post_type_archive_link( 'peptide_blend' ) ); ?>" class="block text-slate-400 text-sm footer-link">
                         <?php esc_html_e( 'Peptide Blends', 'peptide-dictionary' ); ?>
                     </a>
-                    <a href="<?php echo esc_url( get_post_type_archive_link( 'peptide_stack' ) ); ?>" class="hover:text-white transition-colors">
+                    <a href="<?php echo esc_url( get_post_type_archive_link( 'peptide_stack' ) ); ?>" class="block text-slate-400 text-sm footer-link">
                         <?php esc_html_e( 'Peptide Stacks', 'peptide-dictionary' ); ?>
                     </a>
-                    <a href="<?php echo esc_url( home_url( '/#calculator' ) ); ?>" class="hover:text-white transition-colors">
+                    <a href="<?php echo esc_url( home_url( '/#calculator' ) ); ?>" class="block text-slate-400 text-sm footer-link">
                         <?php esc_html_e( 'Reconstitution Math', 'peptide-dictionary' ); ?>
                     </a>
                 </div>
 
                 <!-- Research -->
-                <div class="space-y-2 footer-links">
-                    <div class="text-white font-bold text-xs uppercase tracking-wider mb-3 footer-label">
+                <div class="space-y-2.5 footer-links">
+                    <p class="text-slate-200 font-bold text-xs uppercase tracking-wider mb-4">
                         <?php esc_html_e( 'Research', 'peptide-dictionary' ); ?>
-                    </div>
-                    <a href="<?php echo esc_url( get_permalink( get_option( 'page_for_posts' ) ) ?: home_url( '/blog/' ) ); ?>" class="hover:text-white transition-colors">
+                    </p>
+                    <?php $pfp_id_f = (int) get_option( 'page_for_posts' ); ?>
+                    <a href="<?php echo esc_url( $pfp_id_f > 0 ? get_permalink( $pfp_id_f ) : home_url( '/blog/' ) ); ?>" class="block text-slate-400 text-sm footer-link">
                         <?php esc_html_e( 'Blog Archive', 'peptide-dictionary' ); ?>
                     </a>
-                    <a href="<?php echo esc_url( home_url( '/#guides' ) ); ?>" class="hover:text-white transition-colors">
+                    <a href="<?php echo esc_url( home_url( '/#guides' ) ); ?>" class="block text-slate-400 text-sm footer-link">
                         <?php esc_html_e( "Beginner's Guide", 'peptide-dictionary' ); ?>
                     </a>
-                    <a href="<?php echo esc_url( home_url( '/#calculator' ) ); ?>" class="hover:text-white transition-colors">
+                    <a href="<?php echo esc_url( home_url( '/#calculator' ) ); ?>" class="block text-slate-400 text-sm footer-link">
                         <?php esc_html_e( 'Reconstitution Science', 'peptide-dictionary' ); ?>
                     </a>
                 </div>
 
                 <!-- Company -->
-                <div class="space-y-2 footer-links">
-                    <div class="text-white font-bold text-xs uppercase tracking-wider mb-3 footer-label">
+                <div class="space-y-2.5 footer-links">
+                    <p class="text-slate-200 font-bold text-xs uppercase tracking-wider mb-4">
                         <?php esc_html_e( 'Company', 'peptide-dictionary' ); ?>
-                    </div>
-                    <a href="<?php echo esc_url( home_url( '/about/' ) ); ?>" class="hover:text-white transition-colors">
+                    </p>
+                    <a href="<?php echo esc_url( home_url( '/about/' ) ); ?>" class="block text-slate-400 text-sm footer-link">
                         <?php esc_html_e( 'About Us', 'peptide-dictionary' ); ?>
                     </a>
-                    <a href="<?php echo esc_url( home_url( '/editorial-policy/' ) ); ?>" class="hover:text-white transition-colors">
+                    <a href="<?php echo esc_url( PD_Theme_Pages::editorial_policy_permalink() ); ?>" class="block text-slate-400 text-sm footer-link">
                         <?php esc_html_e( 'Editorial Policy', 'peptide-dictionary' ); ?>
                     </a>
                     <?php if ( has_nav_menu( 'footer-menu' ) ) : ?>
@@ -95,16 +96,16 @@
             </div><!-- .grid -->
 
             <!-- Copyright -->
-            <div class="pt-8 flex flex-col sm:flex-row justify-between items-center text-slate-500 text-[11px] gap-4">
+            <div class="mt-12 pt-8 border-t border-slate-800 flex flex-col sm:flex-row justify-between items-center text-slate-500 text-xs gap-4">
                 <div>
                     &copy; <?php echo esc_html( date( 'Y' ) ); ?>
                     <?php esc_html_e( 'aPeptideDictionary Reference Portal. All rights reserved.', 'peptide-dictionary' ); ?>
                 </div>
                 <div class="flex space-x-6">
-                    <a href="<?php echo esc_url( home_url( '/privacy-policy/' ) ); ?>" class="hover:text-slate-300">
+                    <a href="<?php echo esc_url( get_privacy_policy_url() ?: home_url( '/privacy-policy/' ) ); ?>" class="hover:text-slate-300 transition-colors">
                         <?php esc_html_e( 'Privacy Policy', 'peptide-dictionary' ); ?>
                     </a>
-                    <a href="<?php echo esc_url( home_url( '/terms-of-service/' ) ); ?>" class="hover:text-slate-300">
+                    <a href="<?php echo esc_url( PD_Theme_Pages::terms_permalink() ); ?>" class="hover:text-slate-300 transition-colors">
                         <?php esc_html_e( 'Terms of Service', 'peptide-dictionary' ); ?>
                     </a>
                 </div>

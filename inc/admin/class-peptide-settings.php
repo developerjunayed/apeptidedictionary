@@ -93,8 +93,17 @@ class Peptide_Settings {
 		}
 
 		// Theme page IDs — managed via PD_Theme_Pages dropdowns.
-		foreach ( array( 'editorial_policy_page', 'auth_page', 'request_protocol_page', 'terms_page', 'research_policy_page' ) as $key ) {
+		foreach ( array( 'editorial_policy_page', 'auth_page', 'request_protocol_page', 'terms_page', 'research_policy_page', 'calculator_page', 'blog_page' ) as $key ) {
 			$out[ $key ] = isset( $input[ $key ] ) ? absint( $input[ $key ] ) : 0;
+		}
+
+		// Sync blog_page → WordPress page_for_posts so /blog/ resolves correctly.
+		$blog_page_id = $out['blog_page'];
+		if ( $blog_page_id > 0 ) {
+			update_option( 'show_on_front', 'page' );
+			update_option( 'page_for_posts', $blog_page_id );
+			// Flush rewrite rules so the new URL takes effect immediately.
+			flush_rewrite_rules( false );
 		}
 
 		$out['editorial_policy_section'] = isset( $input['editorial_policy_section'] )

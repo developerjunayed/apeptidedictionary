@@ -22,34 +22,36 @@ get_header();
 
 // ─── Live Queries ──────────────────────────────────────────────────────────────
 
-// Protocol directory: protocols, blends, stacks.
+// Protocol directory: latest 3 across all protocol types.
 $protocol_query = new WP_Query( array(
 	'post_type'      => array( 'peptide_protocol', 'peptide_blend', 'peptide_stack' ),
-	'post_status'    => 'publish',
-	'posts_per_page' => 12,
-	'orderby'        => 'date',
-	'order'          => 'DESC',
-) );
-
-// Latest blog articles.
-$articles_query = new WP_Query( array(
-	'post_type'      => 'post',
 	'post_status'    => 'publish',
 	'posts_per_page' => 3,
 	'orderby'        => 'date',
 	'order'          => 'DESC',
 ) );
 
-// Map post type slug → human label & filter key used in Alpine.js.
+// Latest blog articles — exclude the "guides" category so they don't
+// overlap with the Reconstitution Guides section above.
+$guides_cat_id  = get_cat_ID( 'Guides' );
+$articles_query = new WP_Query( array(
+	'post_type'      => 'post',
+	'post_status'    => 'publish',
+	'posts_per_page' => 3,
+	'orderby'        => 'date',
+	'order'          => 'DESC',
+	'category__not_in' => $guides_cat_id ? array( $guides_cat_id ) : array(),
+) );
+
+// Map post type slug → human-readable label for cards.
 $type_labels = array(
-	'peptide_protocol' => array( 'label' => 'Single Peptide',  'filter' => 'single' ),
-	'peptide_blend'    => array( 'label' => 'Peptide Blend',   'filter' => 'blends' ),
-	'peptide_stack'    => array( 'label' => 'Peptide Stack',   'filter' => 'stacks' ),
+	'peptide_protocol' => array( 'label' => 'Single Peptide' ),
+	'peptide_blend'    => array( 'label' => 'Peptide Blend' ),
+	'peptide_stack'    => array( 'label' => 'Peptide Stack' ),
 );
 ?>
 
 <main id="primary" class="site-main" x-data="{
-	activeType: 'all',
 	activeFaq: null,
 	subscribed: false,
 	showToast: false,
@@ -339,21 +341,12 @@ $type_labels = array(
 					<?php esc_html_e( 'Select any protocol to view full research literature, reconstitution math, and dosage charts.', 'peptide-dictionary' ); ?>
 				</p>
 			</div>
-
-		<div class="flex flex-wrap gap-2">
-			<button @click="activeType = 'all'" :class="activeType === 'all' ? 'bg-brand-600 text-white shadow-sm' : 'text-slate-600 hover:text-brand-700 hover:bg-brand-50'" class="px-4 py-2 text-xs font-semibold rounded-lg transition-all border-0">
-				<?php esc_html_e( 'All Protocols', 'peptide-dictionary' ); ?>
-			</button>
-			<button @click="activeType = 'single'" :class="activeType === 'single' ? 'bg-brand-600 text-white shadow-sm' : 'text-slate-600 hover:text-brand-700 hover:bg-brand-50'" class="px-4 py-2 text-xs font-semibold rounded-lg transition-all border-0">
-				<?php esc_html_e( 'Single Peptides', 'peptide-dictionary' ); ?>
-			</button>
-			<button @click="activeType = 'blends'" :class="activeType === 'blends' ? 'bg-brand-600 text-white shadow-sm' : 'text-slate-600 hover:text-brand-700 hover:bg-brand-50'" class="px-4 py-2 text-xs font-semibold rounded-lg transition-all border-0">
-				<?php esc_html_e( 'Peptide Blends', 'peptide-dictionary' ); ?>
-			</button>
-			<button @click="activeType = 'stacks'" :class="activeType === 'stacks' ? 'bg-brand-600 text-white shadow-sm' : 'text-slate-600 hover:text-brand-700 hover:bg-brand-50'" class="px-4 py-2 text-xs font-semibold rounded-lg transition-all border-0">
-				<?php esc_html_e( 'Peptide Stacks', 'peptide-dictionary' ); ?>
-			</button>
-		</div>
+			<a href="<?php echo esc_url( get_post_type_archive_link( 'peptide_protocol' ) ); ?>"
+			   style="color:#fff !important;"
+			   class="pd-solid-brand-btn shrink-0 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-sm transition-all">
+				<?php esc_html_e( 'Browse full archive', 'peptide-dictionary' ); ?>
+				<i data-lucide="arrow-right" class="w-4 h-4"></i>
+			</a>
 		</div>
 
 		<?php if ( $protocol_query->have_posts() ) : ?>
@@ -361,17 +354,15 @@ $type_labels = array(
 
 			<?php while ( $protocol_query->have_posts() ) : $protocol_query->the_post(); ?>
 			<?php
-				$ptype        = get_post_type();
-				$type_info    = $type_labels[ $ptype ] ?? array( 'label' => ucfirst( str_replace( 'peptide_', '', $ptype ) ), 'filter' => 'single' );
-				$filter_key   = $type_info['filter'];
-				$type_label   = $type_info['label'];
-				$badges_raw   = get_post_meta( get_the_ID(), '_protocol_badges', true );
-				$tags         = $badges_raw ? array_map( 'trim', explode( ',', $badges_raw ) ) : array();
-				$vial_size    = get_post_meta( get_the_ID(), '_vial_size', true );
-				$is_featured  = get_post_meta( get_the_ID(), '_is_featured', true );
+				$ptype       = get_post_type();
+				$type_info   = $type_labels[ $ptype ] ?? array( 'label' => ucfirst( str_replace( 'peptide_', '', $ptype ) ), 'filter' => 'single' );
+				$type_label  = $type_info['label'];
+				$badges_raw  = get_post_meta( get_the_ID(), '_protocol_badges', true );
+				$tags        = $badges_raw ? array_map( 'trim', explode( ',', $badges_raw ) ) : array();
+				$vial_size   = get_post_meta( get_the_ID(), '_vial_size', true );
+				$is_featured = get_post_meta( get_the_ID(), '_is_featured', true );
 			?>
-			<div x-show="activeType === 'all' || activeType === '<?php echo esc_attr( $filter_key ); ?>'" x-transition
-			     class="bg-white rounded-2xl border border-emerald-100 p-6 shadow-sm hover:shadow-md hover:border-brand-600/30 transition-all flex flex-col justify-between group">
+			<div class="bg-white rounded-2xl border border-emerald-100 p-6 shadow-sm hover:shadow-md hover:border-brand-600/30 transition-all flex flex-col justify-between group">
 
 				<div>
 					<div class="flex items-center justify-between gap-2 mb-4">
@@ -390,7 +381,7 @@ $type_labels = array(
 					</h3>
 
 					<?php if ( ! empty( $tags ) ) : ?>
-					<div class="flex flex-wrap gap-1.5 mb-6">
+					<div class="flex flex-wrap gap-1.5 mb-4">
 						<?php foreach ( $tags as $tag ) : ?>
 							<span class="px-2 py-0.5 rounded text-xs text-gray-600 bg-gray-100">
 								<?php echo esc_html( $tag ); ?>
@@ -398,7 +389,7 @@ $type_labels = array(
 						<?php endforeach; ?>
 					</div>
 					<?php else : ?>
-					<div class="mb-6"></div>
+					<div class="mb-4"></div>
 					<?php endif; ?>
 
 					<div class="space-y-2 text-xs text-gray-600 border-t border-emerald-100/60 pt-4 mb-6">
@@ -415,7 +406,8 @@ $type_labels = array(
 				</div>
 
 				<a href="<?php the_permalink(); ?>"
-				   class="w-full inline-flex items-center justify-center py-2.5 px-4 rounded-xl text-xs font-bold text-brand-700 bg-emerald-50 hover:bg-brand-600 hover:text-white border border-emerald-200/80 transition-all duration-200 group-hover:shadow-sm">
+				   style="color:#fff !important;"
+				   class="pd-protocol-card-btn w-full inline-flex items-center justify-center py-2.5 px-4 rounded-xl text-xs font-bold bg-brand-600 hover:bg-brand-700 border-0 transition-all duration-200 shadow-sm">
 					<?php esc_html_e( 'View Protocol Guide', 'peptide-dictionary' ); ?>
 					<i data-lucide="arrow-right" class="w-4 h-4 ml-1.5 group-hover:translate-x-1 transition-transform"></i>
 				</a>
@@ -423,14 +415,6 @@ $type_labels = array(
 			</div>
 			<?php endwhile; wp_reset_postdata(); ?>
 
-		</div>
-
-		<div class="py-6 pb-0 border-t border-slate-200/50 text-right mt-8">
-			<a href="<?php echo esc_url( get_post_type_archive_link( 'peptide_protocol' ) ); ?>"
-			   class="text-xs font-bold text-brand-600 hover:underline inline-flex items-center mt-3">
-				<?php esc_html_e( 'View all protocols', 'peptide-dictionary' ); ?>
-				<i data-lucide="arrow-right" class="w-4 h-4 ml-1"></i>
-			</a>
 		</div>
 
 		<?php else : ?>
@@ -514,68 +498,82 @@ $type_labels = array(
 
 
 <!-- ════════════════════════════════════════════════════════════════════════════
-     RECONSTITUTION GUIDES
+     RECONSTITUTION GUIDES  (posts in the "Guides" category)
 ══════════════════════════════════════════════════════════════════════════════ -->
+<?php
+$guides_query = new WP_Query( array(
+	'post_type'      => 'post',
+	'post_status'    => 'publish',
+	'posts_per_page' => 3,
+	'orderby'        => 'date',
+	'order'          => 'DESC',
+	'category_name'  => 'guides',
+) );
+?>
+<?php if ( $guides_query->have_posts() ) : ?>
 <section id="guides" class="py-20 bg-slate-50 border-b border-slate-200">
 	<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
-		<div class="text-center max-w-2xl mx-auto mb-14">
-			<span class="text-xs font-bold text-brand-600 uppercase tracking-wider">
-				<?php esc_html_e( 'Educational Fundamentals', 'peptide-dictionary' ); ?>
-			</span>
-			<h2 class="text-3xl font-black text-slate-900 mt-1 mb-3">
-				<?php esc_html_e( 'Essential Reconstitution Guides', 'peptide-dictionary' ); ?>
-			</h2>
-			<p class="text-slate-600 text-sm">
-				<?php esc_html_e( 'Master sterile reconstitution, syringe conversions, and peptide storage.', 'peptide-dictionary' ); ?>
-			</p>
+		<div class="flex flex-col sm:flex-row sm:items-end justify-between mb-14">
+			<div class="text-center sm:text-left max-w-2xl">
+				<span class="text-xs font-bold text-brand-600 uppercase tracking-wider">
+					<?php esc_html_e( 'Educational Fundamentals', 'peptide-dictionary' ); ?>
+				</span>
+				<h2 class="text-3xl font-black text-slate-900 mt-1 mb-2">
+					<?php esc_html_e( 'Essential Reconstitution Guides', 'peptide-dictionary' ); ?>
+				</h2>
+				<p class="text-slate-600 text-sm">
+					<?php esc_html_e( 'Master sterile reconstitution, syringe conversions, and peptide storage.', 'peptide-dictionary' ); ?>
+				</p>
+			</div>
+			<?php
+			$guides_cat = get_category_by_slug( 'guides' );
+			if ( $guides_cat ) :
+			?>
+			<a href="<?php echo esc_url( get_category_link( $guides_cat->term_id ) ); ?>"
+			   class="mt-4 sm:mt-0 shrink-0 text-xs font-bold text-brand-600 hover:text-brand-700 flex items-center gap-1">
+				<?php esc_html_e( 'View all guides', 'peptide-dictionary' ); ?>
+				<i data-lucide="arrow-right" class="w-4 h-4"></i>
+			</a>
+			<?php endif; ?>
 		</div>
 
-		<?php
-		$guides = array(
-			array(
-				'icon'    => 'book-open',
-				'title'   => __( "Beginner's Reconstitution", 'peptide-dictionary' ),
-				'desc'    => __( 'Introduction to peptide lyophilized powder, BAC water mixing mechanics, and temperature stability.', 'peptide-dictionary' ),
-				'link'    => '#calculator',
-				'label'   => __( 'Read Beginner Guide', 'peptide-dictionary' ),
-			),
-			array(
-				'icon'    => 'flask-conical',
-				'title'   => __( 'Mixing & Vacuum Pressure', 'peptide-dictionary' ),
-				'desc'    => __( 'Step-by-step technique: managing vacuum equalization and preventing peptide chain shearing.', 'peptide-dictionary' ),
-				'link'    => '#calculator',
-				'label'   => __( 'Read Mixing Guide', 'peptide-dictionary' ),
-			),
-			array(
-				'icon'    => 'syringe',
-				'title'   => __( 'Syringe & Units Conversion', 'peptide-dictionary' ),
-				'desc'    => __( 'Understanding U-100 vs U-50 insulin syringes. Clear conversions between IU, mg, and mcg.', 'peptide-dictionary' ),
-				'link'    => '#calculator',
-				'label'   => __( 'Read Syringe Guide', 'peptide-dictionary' ),
-			),
-		);
-		?>
 		<div class="grid md:grid-cols-3 gap-8">
-			<?php foreach ( $guides as $guide ) : ?>
-			<div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
-				<div>
-					<div class="w-12 h-12 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center mb-5 border border-brand-200">
-						<i data-lucide="<?php echo esc_attr( $guide['icon'] ); ?>" class="w-6 h-6"></i>
-					</div>
-					<h3 class="text-lg font-bold text-slate-900 mb-2"><?php echo esc_html( $guide['title'] ); ?></h3>
-					<p class="text-xs text-slate-600 leading-relaxed mb-6"><?php echo esc_html( $guide['desc'] ); ?></p>
-				</div>
-				<a href="<?php echo esc_url( $guide['link'] ); ?>" class="inline-flex items-center text-xs font-bold text-brand-600 hover:text-brand-700">
-					<?php echo esc_html( $guide['label'] ); ?>
-					<i data-lucide="chevron-right" class="w-4 h-4 ml-1"></i>
+			<?php while ( $guides_query->have_posts() ) : $guides_query->the_post(); ?>
+			<?php $read_time = max( 1, (int) ceil( str_word_count( get_the_content() ) / 200 ) ); ?>
+			<div class="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-all flex flex-col justify-between overflow-hidden group">
+				<?php if ( has_post_thumbnail() ) : ?>
+				<a href="<?php the_permalink(); ?>" class="block aspect-video overflow-hidden">
+					<?php the_post_thumbnail( 'medium_large', array( 'class' => 'w-full h-full object-cover group-hover:scale-105 transition-transform duration-300' ) ); ?>
 				</a>
+				<?php else : ?>
+				<div class="aspect-video bg-gradient-to-br from-brand-50 to-emerald-100 flex items-center justify-center">
+					<i data-lucide="book-open" class="w-10 h-10 text-brand-400"></i>
+				</div>
+				<?php endif; ?>
+				<div class="p-6 flex flex-col flex-1">
+					<div class="flex items-center gap-2 text-[11px] font-semibold text-slate-400 mb-3">
+						<span class="text-brand-600 font-bold bg-brand-50 px-2 py-0.5 rounded uppercase">
+							<?php esc_html_e( 'Guide', 'peptide-dictionary' ); ?>
+						</span>
+						• <span><?php echo esc_html( $read_time ); ?> <?php esc_html_e( 'min read', 'peptide-dictionary' ); ?></span>
+					</div>
+					<h3 class="text-base font-bold text-slate-900 mb-2 group-hover:text-brand-600 transition-colors flex-1">
+						<a href="<?php the_permalink(); ?>"><?php the_title(); ?></a>
+					</h3>
+					<p class="text-xs text-slate-600 line-clamp-2 mb-5 leading-relaxed"><?php the_excerpt(); ?></p>
+					<a href="<?php the_permalink(); ?>" class="inline-flex items-center text-xs font-bold text-brand-600 hover:text-brand-700">
+						<?php esc_html_e( 'Read guide', 'peptide-dictionary' ); ?>
+						<i data-lucide="chevron-right" class="w-4 h-4 ml-1"></i>
+					</a>
+				</div>
 			</div>
-			<?php endforeach; ?>
+			<?php endwhile; wp_reset_postdata(); ?>
 		</div>
 
 	</div>
 </section>
+<?php endif; ?>
 
 
 <!-- ════════════════════════════════════════════════════════════════════════════

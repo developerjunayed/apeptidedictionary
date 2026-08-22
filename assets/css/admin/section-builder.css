@@ -834,3 +834,151 @@
 	max-width: 100%;
 }
 
+/* ── Flexible Blocks UI (Contents section type) ──────────────────────────── */
+
+.psb-flex-blocks-wrap {
+	margin-top: 14px;
+}
+
+.psb-flex-blocks-list {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	min-height: 20px;
+}
+
+.psb-flex-empty {
+	text-align: center;
+	color: #aaa;
+	padding: 24px;
+	border: 2px dashed #e0e0e0;
+	border-radius: 8px;
+	font-size: 12px;
+	margin: 0;
+}
+
+/* Individual flex block row */
+.psb-flex-block {
+	background: #fafafa;
+	border: 1px solid #d8dde3;
+	border-radius: 7px;
+	overflow: hidden;
+}
+
+.psb-flex-block-header {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 8px 10px;
+	background: #f3f4f6;
+	border-bottom: 1px solid #e4e7eb;
+	cursor: default;
+	user-select: none;
+}
+
+.psb-flex-block.is-collapsed .psb-flex-block-header {
+	border-bottom: none;
+}
+
+.psb-flex-block-drag {
+	color: #b0b8c4;
+	cursor: grab;
+	font-size: 16px;
+	width: 16px;
+	height: 16px;
+	line-height: 16px !important;
+	flex-shrink: 0;
+}
+.psb-flex-block-drag:active { cursor: grabbing; }
+
+.psb-flex-block-badge {
+	display: inline-flex;
+	align-items: center;
+	padding: 2px 8px;
+	border-radius: 30px;
+	font-size: 10px;
+	font-weight: 700;
+	letter-spacing: .03em;
+	color: #fff;
+	flex-shrink: 0;
+	text-transform: uppercase;
+}
+
+.psb-flex-block-preview {
+	flex: 1;
+	font-size: 12px;
+	color: #6b7280;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.psb-flex-block-actions {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	margin-left: auto;
+	flex-shrink: 0;
+}
+
+.psb-flex-toggle,
+.psb-flex-delete {
+	background: none;
+	border: none;
+	padding: 2px 4px;
+	cursor: pointer;
+	border-radius: 4px;
+	color: #6b7280;
+	line-height: 1;
+}
+
+.psb-flex-toggle:hover { background: #e5e7eb; color: #374151; }
+.psb-flex-delete:hover  { background: #fef2f2; color: #dc2626; }
+
+.psb-flex-block-body {
+	padding: 12px 14px 6px;
+}
+
+/* Add-block bar */
+.psb-flex-add-bar {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin-top: 10px;
+	padding-top: 10px;
+	border-top: 1px dashed #d1d5db;
+}
+
+.psb-flex-add-label {
+	font-size: 11px;
+	font-weight: 600;
+	color: #9ca3af;
+	text-transform: uppercase;
+	letter-spacing: .04em;
+	white-space: nowrap;
+}
+
+.psb-flex-type-btns {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 5px;
+}
+
+.psb-flex-add-type {
+	display: inline-flex;
+	align-items: center;
+	padding: 3px 10px;
+	font-size: 11px;
+	font-weight: 600;
+	border: 1.5px solid;
+	border-radius: 20px;
+	background: #fff;
+	cursor: pointer;
+	transition: background .15s, opacity .15s;
+}
+.psb-flex-add-type:hover {
+	opacity: .85;
+	background: #f9fafb;
+}
+

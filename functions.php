@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 /**
  * Peptide Dictionary functions and definitions
  *
@@ -275,4 +275,5 @@ require get_template_directory() . '/inc/setup/class-theme-pages.php';
  * Protocol request form AJAX handler + CPT registration.
  */
 require get_template_directory() . '/inc/ajax-protocol-request.php';
+require get_template_directory() . '/inc/shortcodes/shortcode-calculator.php';
 

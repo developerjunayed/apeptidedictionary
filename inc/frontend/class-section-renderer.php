@@ -160,7 +160,8 @@ class Peptide_Section_Renderer {
 	 */
 	public static function section_wrap_class( array $section, $classes = '' ) {
 		$classes = trim( (string) $classes );
-		$has_heading = ! empty( $section['title'] );
+		$has_heading = ! empty( $section['title'] )
+		               || ( isset( $section['blocks'] ) && is_array( $section['blocks'] ) && count( $section['blocks'] ) > 0 );
 
 		if ( $has_heading ) {
 			$classes .= ' scroll-mt-24';
@@ -185,11 +186,13 @@ class Peptide_Section_Renderer {
 			return;
 		}
 
-		// Explicit none / empty → no icon. Missing key → use fallback.
+		// Explicit 'none' → hide icon. Empty string → inherit fallback. Missing key → use fallback.
 		if ( array_key_exists( 'icon', $section ) ) {
 			$icon = trim( (string) $section['icon'] );
-			if ( '' === $icon || 'none' === $icon ) {
-				$icon = '';
+			if ( 'none' === $icon ) {
+				$icon = ''; // Intentionally hidden.
+			} elseif ( '' === $icon ) {
+				$icon = $fallback_icon; // Not set — fall back to the section type default.
 			} else {
 				$icon = sanitize_title( $icon );
 			}

@@ -244,6 +244,8 @@ function initPeptideCalculator( uid ) {
 		btn.addEventListener( 'click', function() {
 			var inp = q( '[data-field="water_ml"]' );
 			if ( inp ) { inp.value = btn.dataset.val; calculate(); }
+			qa( '.pd-calc-water-chip' ).forEach( function( b ) { b.classList.remove( 'active' ); } );
+			btn.classList.add( 'active' );
 		} );
 	} );
 
@@ -254,6 +256,8 @@ function initPeptideCalculator( uid ) {
 			if ( inp  ) inp.value  = btn.dataset.val;
 			if ( unit ) unit.value = btn.dataset.unit;
 			calculate();
+			qa( '.pd-calc-dose-chip' ).forEach( function( b ) { b.classList.remove( 'active' ); } );
+			btn.classList.add( 'active' );
 		} );
 	} );
 
@@ -268,6 +272,20 @@ function initPeptideCalculator( uid ) {
 		} );
 	} );
 
+	// Sync chip active state to match current input values.
+	function syncChipActive() {
+		var waterVal = q( '[data-field="water_ml"]' )    ? q( '[data-field="water_ml"]' ).value    : '';
+		var doseVal  = q( '[data-field="target_dose"]' ) ? q( '[data-field="target_dose"]' ).value  : '';
+		var doseUnit = q( '[data-field="dose_unit"]' )   ? q( '[data-field="dose_unit"]' ).value    : 'mcg';
+		qa( '.pd-calc-water-chip' ).forEach( function( b ) {
+			b.classList.toggle( 'active', b.dataset.val === waterVal );
+		} );
+		qa( '.pd-calc-dose-chip' ).forEach( function( b ) {
+			b.classList.toggle( 'active', b.dataset.val === doseVal && b.dataset.unit === doseUnit );
+		} );
+	}
+
 	// First run.
 	calculate();
+	syncChipActive();
 }

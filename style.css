@@ -1248,12 +1248,12 @@ textarea {
 .pd-callout a,
 .pd-callout a:link,
 .pd-callout a:visited {
-	color: #4a5568;
+	color: #3498db !important;
 	font-weight: 600;
-	text-decoration: none;
+	text-decoration: underline;
 }
 .pd-callout a:hover {
-	color: #3498db;
+	color: #2176ae !important;
 	text-decoration: underline;
 }
 .pd-callout ul,
@@ -1565,16 +1565,17 @@ h4.pd-section-title {
 }
 .pd-article-text p:last-child { margin-bottom: 0; }
 
+/* Rich text content from the editor — always secondary blue regardless of global rules. */
 .pd-article-text a,
 .pd-article-text a:link,
 .pd-article-text a:visited {
-	color: #3498db;
+	color: #3498db !important;
 	text-decoration: underline;
 	text-underline-offset: 2px;
 }
 .pd-article-text a:hover,
 .pd-article-text a:focus {
-	color: #2176ae;
+	color: #2176ae !important;
 }
 
 .pd-article-text strong,

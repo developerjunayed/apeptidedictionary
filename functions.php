@@ -74,10 +74,10 @@ function peptide_dictionary_setup() {
 		*/
 	add_theme_support( 'post-thumbnails' );
 
-	// This theme uses wp_nav_menu() in one location.
 	register_nav_menus(
 		array(
-			'main-menu' => esc_html__( 'Primary', 'peptide-dictionary' ),
+			'primary-nav' => esc_html__( 'Primary Navigation', 'peptide-dictionary' ),
+			'mobile-nav'  => esc_html__( 'Mobile Navigation', 'peptide-dictionary' ),
 		)
 	);
 
@@ -276,6 +276,7 @@ require get_template_directory() . '/inc/setup/class-theme-pages.php';
  */
 require get_template_directory() . '/inc/ajax-protocol-request.php';
 require get_template_directory() . '/inc/shortcodes/shortcode-calculator.php';
+require get_template_directory() . '/inc/frontend/class-primary-nav-walker.php';
 
 /**
  * Inject secondary-colour link styles into every TinyMCE visual-editor pane

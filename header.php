@@ -270,6 +270,21 @@ body.admin-bar #masthead {
 
                 <!-- Desktop Navigation -->
                 <nav class="hidden xl:flex items-center space-x-1 font-semibold text-slate-700 text-sm" aria-label="<?php esc_attr_e( 'Primary', 'peptide-dictionary' ); ?>">
+                    <?php
+                    wp_nav_menu( array(
+                        'theme_location' => 'primary-nav',
+                        'walker'         => new PD_Primary_Nav_Walker(),
+                        'container'      => false,
+                        'items_wrap'     => '%3$s',
+                        'depth'          => 2,
+                        'fallback_cb'    => array( 'PD_Primary_Nav_Walker', 'fallback_nav' ),
+                    ) );
+                    ?>
+                </nav>
+
+                <!-- Desktop Navigation LEGACY (kept for reference — unreachable) -->
+                <?php if ( false ) : // phpcs:ignore ?>
+                <nav class="hidden">
 
                     <!-- ── Peptide Library mega-menu ───────────────────── -->
                     <div class="relative" @mouseenter="activeMegaMenu = 'peptides'">
@@ -289,12 +304,12 @@ body.admin-bar #masthead {
                              style="display:none;">
                             <div class="grid grid-cols-3 gap-6">
 
-                                <!-- Col 1: Single Peptide Protocols -->
-                                <div>
-                                    <div class="text-xs font-extrabold uppercase tracking-wider text-brand-600 mb-3 flex items-center gap-1.5">
-                                        <i data-lucide="flask-conical" class="w-4 h-4"></i>
-                                        <?php esc_html_e( 'Single Peptides', 'peptide-dictionary' ); ?>
-                                    </div>
+                               <!-- Col 1: Single Peptide Protocols -->
+                               <div>
+                                   <div class="text-xs font-extrabold uppercase tracking-wider text-brand-600 mb-3 flex items-center gap-1.5 border-l-[3px] border-brand-500 pl-2">
+                                       <i data-lucide="flask-conical" class="w-4 h-4"></i>
+                                       <?php esc_html_e( 'Single Peptides', 'peptide-dictionary' ); ?>
+                                   </div>
                                     <div class="space-y-1">
                                         <?php
                                         $pd_singles = get_posts( array(
@@ -321,11 +336,11 @@ body.admin-bar #masthead {
                                     </div>
                                 </div>
 
-                                <!-- Col 2: Blends & Stacks -->
-                                <div>
-                                    <div class="text-xs font-extrabold uppercase tracking-wider text-brand-600 mb-3 flex items-center gap-1.5">
-                                        <i data-lucide="layers" class="w-4 h-4"></i>
-                                        <?php esc_html_e( 'Blends &amp; Stacks', 'peptide-dictionary' ); ?>
+                               <!-- Col 2: Blends & Stacks -->
+                               <div>
+                                   <div class="text-xs font-extrabold uppercase tracking-wider text-brand-600 mb-3 flex items-center gap-1.5 border-l-[3px] border-brand-500 pl-2">
+                                       <i data-lucide="layers" class="w-4 h-4"></i>
+                                       <?php esc_html_e( 'Blends &amp; Stacks', 'peptide-dictionary' ); ?>
                                     </div>
                                     <div class="space-y-1">
                                         <?php
@@ -358,8 +373,8 @@ body.admin-bar #masthead {
                                     </div>
                                 </div>
 
-                                <!-- Col 3: CTA card -->
-                                <div class="bg-gradient-to-br from-brand-50 to-brand-100/60 p-4 rounded-xl border border-brand-200/80 flex flex-col justify-between">
+                               <!-- Col 3: CTA card -->
+                               <div class="bg-gradient-to-br from-brand-50 to-brand-100/60 p-4 rounded-xl border border-brand-200/80 flex flex-col gap-3 self-start">
                                     <div>
                                         <div class="text-xs font-bold text-brand-900 mb-1">
                                             <?php esc_html_e( 'Need Specific Math?', 'peptide-dictionary' ); ?>
@@ -500,6 +515,7 @@ body.admin-bar #masthead {
                         <?php esc_html_e( 'FAQ', 'peptide-dictionary' ); ?>
                     </a>
                 </nav>
+                <?php endif; // end legacy fallback ?>
 
                 <!-- Right Actions -->
                 <div class="flex items-center gap-3">

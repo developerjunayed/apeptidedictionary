@@ -284,6 +284,12 @@ require get_template_directory() . '/inc/admin/class-mega-menu-admin.php';
 PD_Mega_Menu_Admin::init();
 
 /**
+ * Subscribers admin + shared email helpers (pd_send_mail, templates).
+ */
+require get_template_directory() . '/inc/admin/class-pd-subscribers.php';
+PD_Subscribers_Admin::init();
+
+/**
  * Inject secondary-colour link styles into every TinyMCE visual-editor pane
  * (used by the section builder rich-text fields and the Gutenberg classic block).
  */

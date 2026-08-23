@@ -30,11 +30,13 @@ FILES
 FIRST-TIME SETUP (run once after activating the theme)
 ------------------------------------------------------------------------
 
-  setup-blog-page.php — Creates the "Blog & Research" WordPress Posts page
-                        and sets it as page_for_posts so /blog/ works.
-                        Must be logged in as Administrator.
+  fix-front-page.php  — Lists all pages and lets you click to set the
+                        correct static front page (page_on_front). Run
+                        this if the homepage shows blog posts instead
+                        of the custom front page template. Must be
+                        logged in as Administrator.
 
-       http://peptidedictionary.local/wp-content/themes/peptide-dictionary/dummy-data/setup-blog-page.php
+       http://peptidedictionary.local/wp-content/themes/peptide-dictionary/dummy-data/fix-front-page.php
 
 ------------------------------------------------------------------------
 HOW TO RUN

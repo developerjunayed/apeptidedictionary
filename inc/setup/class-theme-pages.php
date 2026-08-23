@@ -128,25 +128,21 @@ class PD_Theme_Pages {
 			}
 		}
 
-		// Sync page_for_posts.
-		if ( $blog_id && (int) get_option( 'page_for_posts' ) !== $blog_id ) {
-			update_option( 'show_on_front', 'page' );
-			update_option( 'page_for_posts', $blog_id );
+		// Sync page_for_posts — only update when it actually differs.
+		if ( $blog_id && ! is_wp_error( $blog_id ) && (int) get_option( 'page_for_posts' ) !== (int) $blog_id ) {
+			update_option( 'page_for_posts', (int) $blog_id );
 			flush_rewrite_rules( false );
 		}
 
-		// Ensure page_on_front is set to a valid front page so WordPress shows
-		// front-page.php instead of home.php (the posts index).
+		// Only set show_on_front = 'page' when page_on_front is already pointing
+		// at a valid published page. NEVER set it when page_on_front is 0 — that
+		// would make WordPress show the blog (home.php) instead of the front page.
 		$front_id = (int) get_option( 'page_on_front' );
-		if ( ! $front_id || 'publish' !== get_post_status( $front_id ) ) {
-			$p = get_page_by_path( 'home' )
-				?: get_page_by_path( 'front-page' )
-				?: get_page_by_path( 'welcome' );
-			if ( $p ) {
-				update_option( 'page_on_front', $p->ID );
-				update_option( 'show_on_front', 'page' );
-			}
+		if ( $front_id && 'publish' === get_post_status( $front_id ) ) {
+			update_option( 'show_on_front', 'page' );
 		}
+		// If page_on_front is 0 or stale, don't touch show_on_front — let the
+		// admin set it via Settings > Reading. We never want to guess wrong.
 
 		set_transient( 'pd_blog_page_synced', 1, HOUR_IN_SECONDS );
 	}
@@ -622,23 +618,14 @@ BLOCK;
 
 			// Blog page: also sync WordPress page_for_posts on creation.
 			if ( 'blog' === $slug ) {
-				$current_pfp = (int) get_option( 'page_for_posts' );
-				if ( $current_pfp !== $page_id ) {
-					update_option( 'show_on_front', 'page' );
+				if ( (int) get_option( 'page_for_posts' ) !== $page_id ) {
 					update_option( 'page_for_posts', $page_id );
-				}
-				// Preserve page_on_front — only set it when missing or stale.
-				$front_id = (int) get_option( 'page_on_front' );
-				if ( ! $front_id || 'publish' !== get_post_status( $front_id ) ) {
-					$fp = get_page_by_path( 'home' )
-						?: get_page_by_path( 'front-page' )
-						?: get_page_by_path( 'welcome' );
-					if ( $fp ) {
-						update_option( 'page_on_front', $fp->ID );
+					// Only mark show_on_front = 'page' when page_on_front is valid.
+					$front_id = (int) get_option( 'page_on_front' );
+					if ( $front_id && 'publish' === get_post_status( $front_id ) ) {
 						update_option( 'show_on_front', 'page' );
 					}
 				}
-				// Clear sync transient so next request re-checks the front page.
 				delete_transient( 'pd_blog_page_synced' );
 			}
 		}

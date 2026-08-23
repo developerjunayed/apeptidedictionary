@@ -396,51 +396,54 @@ $type_labels = array(
 						<?php endif; ?>
 					</div>
 
-					<h3 class="text-xl font-bold text-gray-900 mb-3 group-hover:text-brand-600 transition-colors">
+			<h3 class="text-xl font-bold text-gray-900 mb-3 group-hover:text-brand-600 transition-colors">
+					<a href="<?php the_permalink(); ?>" class="hover:text-brand-600 transition-colors" style="color:inherit;text-decoration:none;">
 						<?php the_title(); ?>
-					</h3>
+					</a>
+				</h3>
 
-					<?php if ( ! empty( $tags ) ) : ?>
-					<div class="flex flex-wrap gap-1.5 mb-4">
-						<?php foreach ( $tags as $tag ) : ?>
-							<span class="px-2 py-0.5 rounded text-xs text-gray-600 bg-gray-100">
-								<?php echo esc_html( $tag ); ?>
-							</span>
+				<?php if ( ! empty( $tags ) ) : ?>
+				<div class="flex flex-wrap gap-1.5 mb-4">
+					<?php foreach ( $tags as $tag ) : ?>
+						<span class="px-2 py-0.5 rounded text-xs text-gray-600 bg-gray-100">
+							<?php echo esc_html( $tag ); ?>
+						</span>
+					<?php endforeach; ?>
+				</div>
+				<?php else : ?>
+				<div class="mb-4"></div>
+				<?php endif; ?>
+
+			<div class="space-y-2 text-xs text-gray-600 border-t border-emerald-100/60 pt-4 mb-4">
+				<?php if ( ! empty( $vial_variants ) ) : ?>
+				<div>
+					<span class="text-[10px] font-semibold uppercase tracking-wider text-gray-400 block mb-1.5"><?php esc_html_e( 'Available Sizes', 'peptide-dictionary' ); ?></span>
+					<div class="flex flex-wrap gap-1.5">
+						<?php foreach ( $vial_variants as $vv ) :
+							$vv_url = ( ! empty( $vv['post_id'] ) ) ? get_permalink( (int) $vv['post_id'] ) : get_permalink();
+							if ( ! $vv_url ) { $vv_url = get_permalink(); }
+						?>
+						<a href="<?php echo esc_url( $vv_url ); ?>"
+						   class="inline-flex items-center px-2.5 py-1 rounded-lg text-[11px] font-bold bg-brand-50 text-brand-700 border border-brand-200 hover:bg-brand-100 hover:border-brand-400 transition-all font-mono whitespace-nowrap">
+							<?php echo esc_html( $vv['label'] ); ?>
+						</a>
 						<?php endforeach; ?>
 					</div>
-					<?php else : ?>
-					<div class="mb-4"></div>
-					<?php endif; ?>
-
-				<div class="space-y-2 text-xs text-gray-600 border-t border-emerald-100/60 pt-4 mb-6">
-					<?php if ( ! empty( $vial_variants ) ) : ?>
-					<div>
-						<span class="text-gray-400 block mb-1"><?php esc_html_e( 'Vial Sizes:', 'peptide-dictionary' ); ?></span>
-						<div class="flex flex-wrap gap-1">
-							<?php foreach ( $vial_variants as $vv ) :
-								$vv_url = ( ! empty( $vv['post_id'] ) ) ? get_permalink( (int) $vv['post_id'] ) : get_permalink();
-								if ( ! $vv_url ) { $vv_url = get_permalink(); }
-							?>
-							<a href="<?php echo esc_url( $vv_url ); ?>"
-							   class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100 transition-colors font-mono whitespace-nowrap">
-								<?php echo esc_html( $vv['label'] ); ?>
-							</a>
-							<?php endforeach; ?>
-						</div>
-					</div>
-					<?php endif; ?>
-					<?php if ( get_the_excerpt() ) : ?>
-					<div class="text-gray-500 line-clamp-2"><?php the_excerpt(); ?></div>
-					<?php endif; ?>
 				</div>
-				</div>
+				<?php elseif ( get_the_excerpt() ) : ?>
+				<div class="text-gray-500 line-clamp-2"><?php the_excerpt(); ?></div>
+				<?php endif; ?>
+			</div>
+			</div>
 
-				<a href="<?php the_permalink(); ?>"
-				   style="color:#fff !important;"
-				   class="pd-protocol-card-btn w-full inline-flex items-center justify-center py-2.5 px-4 rounded-xl text-xs font-bold bg-brand-600 hover:bg-brand-700 border-0 transition-all duration-200 shadow-sm">
-					<?php esc_html_e( 'View Protocol Guide', 'peptide-dictionary' ); ?>
-					<i data-lucide="arrow-right" class="w-4 h-4 ml-1.5 group-hover:translate-x-1 transition-transform"></i>
-				</a>
+			<?php if ( empty( $vial_variants ) ) : ?>
+			<a href="<?php the_permalink(); ?>"
+			   style="color:#fff !important;"
+			   class="pd-protocol-card-btn w-full inline-flex items-center justify-center py-2.5 px-4 rounded-xl text-xs font-bold bg-brand-600 hover:bg-brand-700 border-0 transition-all duration-200 shadow-sm">
+				<?php esc_html_e( 'View Protocol', 'peptide-dictionary' ); ?>
+				<i data-lucide="arrow-right" class="w-4 h-4 ml-1.5 group-hover:translate-x-1 transition-transform"></i>
+			</a>
+			<?php endif; ?>
 
 			</div>
 			<?php endwhile; wp_reset_postdata(); ?>

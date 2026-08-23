@@ -1568,13 +1568,13 @@ h4.pd-section-title {
 .pd-article-text a,
 .pd-article-text a:link,
 .pd-article-text a:visited {
-	color: #4a5568;
+	color: #3498db;
 	text-decoration: underline;
 	text-underline-offset: 2px;
 }
 .pd-article-text a:hover,
 .pd-article-text a:focus {
-	color: #3498db;
+	color: #2176ae;
 }
 
 .pd-article-text strong,

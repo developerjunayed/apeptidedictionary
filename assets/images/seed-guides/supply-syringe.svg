@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="Insulin syringe">
+  <rect width="240" height="240" rx="24" fill="#f0fdf4"/>
+  <rect x="40" y="108" width="140" height="24" rx="6" fill="#fff" stroke="#307055" stroke-width="2.5"/>
+  <polygon points="20,120 40,112 40,128" fill="#94a3b8"/>
+  <line x1="8" y1="120" x2="20" y2="120" stroke="#64748b" stroke-width="2.5"/>
+  <rect x="180" y="100" width="8" height="40" rx="2" fill="#94a3b8"/>
+  <rect x="192" y="110" width="28" height="20" rx="3" fill="#cbd5e1"/>
+  <text x="120" y="200" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="14" font-weight="700" fill="#14532d">U-100 Syringe</text>
+</svg>

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="Alcohol swabs">
+  <rect width="240" height="240" rx="24" fill="#fefce8"/>
+  <rect x="70" y="70" width="100" height="80" rx="12" fill="#fff" stroke="#ca8a04" stroke-width="3"/>
+  <rect x="85" y="90" width="70" height="12" rx="3" fill="#fde68a"/>
+  <rect x="85" y="110" width="50" height="12" rx="3" fill="#fef3c7"/>
+  <text x="120" y="200" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="14" font-weight="700" fill="#713f12">Alcohol Swabs</text>
+</svg>

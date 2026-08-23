@@ -197,7 +197,7 @@ $wrap_class = Peptide_Section_Renderer::section_wrap_class( $section, 'pd-articl
 		</div><!-- /.pd-calc-grid -->
 
 		<!-- BOTTOM: Draw Results card -->
-		<div class="pd-calc-card" style="margin-top:1.25rem;">
+		<div class="pd-calc-card pd-calc-card--draw" style="margin-top:1.25rem;">
 
 			<div class="pd-calc-draw-header">
 				<span class="pd-calc-step-badge">3</span>

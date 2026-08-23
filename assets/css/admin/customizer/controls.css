@@ -1,0 +1,41 @@
+/* Peptide Dictionary — Customizer Repeat Control Styles */
+
+.pd-repeat-control { margin-top: 6px; }
+
+.pd-repeat-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px; }
+
+.pd-repeat-row {
+    display: flex; align-items: flex-start; gap: 6px;
+    background: #fff; border: 1px solid #ddd; border-radius: 6px; padding: 8px;
+}
+.pd-repeat-row.drag-over { border-color: #1a7340; background: #f0fdf4; }
+.pd-repeat-row.dragging  { opacity: .5; }
+
+.pd-repeat-drag {
+    cursor: grab; color: #aaa; font-size: 16px; padding: 4px 2px; line-height: 1; flex-shrink: 0;
+}
+.pd-repeat-drag:active { cursor: grabbing; }
+
+.pd-repeat-fields { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+
+.pd-repeat-field {
+    width: 100%; padding: 5px 8px; border: 1px solid #ddd; border-radius: 4px;
+    font-size: 12px; box-sizing: border-box; resize: vertical; background: #fafafa;
+}
+.pd-repeat-field:focus { outline: none; border-color: #1a7340; }
+
+.pd-repeat-delete {
+    background: none; border: none; cursor: pointer; color: #d63638;
+    padding: 4px; border-radius: 4px; font-size: 13px; flex-shrink: 0; line-height: 1;
+}
+.pd-repeat-delete:hover { background: #fef2f2; }
+
+.pd-repeat-add { margin-top: 4px; width: 100%; }
+
+/* Slider sources multicheck */
+.pd-source-check {
+    display: flex; align-items: flex-start; gap: 6px;
+    padding: 5px 6px; border-radius: 4px; cursor: pointer; font-size: 12px;
+}
+.pd-source-check:hover { background: #f0fdf4; }
+.pd-source-check input { margin-top: 2px; flex-shrink: 0; }

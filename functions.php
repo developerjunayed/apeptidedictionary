@@ -204,11 +204,6 @@ function peptide_dictionary_scripts() {
 add_action( 'wp_enqueue_scripts', 'peptide_dictionary_scripts' );
 
 /**
- * Implement the Custom Header feature.
- */
-require get_template_directory() . '/inc/custom-header/custom-header.php';
-
-/**
  * Custom template tags for this theme.
  */
 require get_template_directory() . '/inc/template/template-tags.php';
@@ -219,18 +214,13 @@ require get_template_directory() . '/inc/template/template-tags.php';
 require get_template_directory() . '/inc/template/template-functions.php';
 
 /**
- * Customizer additions.
- */
-require get_template_directory() . '/inc/customizer/customizer.php';
-
-/**
  * Load Jetpack compatibility file.
  */
 if ( defined( 'JETPACK__VERSION' ) ) {
 	require get_template_directory() . '/inc/integrations/jetpack.php';
 }
 
-// â”€â”€â”€ Peptide Dictionary feature files â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// --- Peptide Dictionary feature files ---
 
 /**
  * Custom Post Types: peptide, peptide_protocol, peptide_blend, peptide_stack.
@@ -279,14 +269,19 @@ require get_template_directory() . '/inc/setup/class-theme-pages.php';
  */
 require get_template_directory() . '/inc/ajax-protocol-request.php';
 require get_template_directory() . '/inc/shortcodes/shortcode-calculator.php';
+require get_template_directory() . '/inc/shortcodes/shortcode-blocks.php';
 require get_template_directory() . '/inc/frontend/class-primary-nav-walker.php';
 require get_template_directory() . '/inc/admin/class-mega-menu-admin.php';
 PD_Mega_Menu_Admin::init();
 
-/**
- * Subscribers admin + shared email helpers (pd_send_mail, templates).
- */
+require get_template_directory() . '/inc/customizer/class-pd-customizer.php';
+PD_Customizer::init();
+
+require get_template_directory() . '/inc/ajax/class-pd-subscribe.php';
+PD_Subscribe::init();
+
 require get_template_directory() . '/inc/admin/class-pd-subscribers.php';
+require get_template_directory() . '/inc/admin/class-pd-shortcode-guide.php';
 PD_Subscribers_Admin::init();
 
 /**

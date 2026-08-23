@@ -18,41 +18,10 @@ while ( have_posts() ) :
 	$raw_content  = get_the_content();
 	$pd_page_type = get_post_meta( get_the_ID(), '_pd_theme_page', true );
 	$is_calc_page = ( 'calculator' === $pd_page_type ) || is_page( 'calculator' );
+	$hero_icon    = $is_calc_page ? 'calculator' : 'file-text';
 
-	// Calculator: full width, no sidebar, no card wrapper.
-	if ( $is_calc_page ) :
-		$filtered = apply_filters( 'the_content', $raw_content );
-		?>
-
-		<!-- ── Calculator Hero ────────────────────────────────────────────── -->
-		<div class="bg-gradient-to-br from-slate-900 via-slate-800 to-brand-900 text-white py-14">
-			<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-				<div class="flex items-center gap-2 text-brand-300 text-xs font-bold uppercase tracking-widest mb-4">
-					<i data-lucide="calculator" class="w-4 h-4" aria-hidden="true"></i>
-					<?php bloginfo( 'name' ); ?>
-				</div>
-				<h1 class="text-3xl sm:text-4xl font-black tracking-tight text-white leading-tight mb-3">
-					<?php echo esc_html( $post_title ); ?>
-				</h1>
-				<?php if ( $updated ) : ?>
-				<p class="text-slate-400 text-sm">
-					<?php printf( esc_html__( 'Last updated: %s', 'peptide-dictionary' ), esc_html( $updated ) ); ?>
-				</p>
-				<?php endif; ?>
-			</div>
-		</div>
-
-		<!-- ── Calculator Body ────────────────────────────────────────────── -->
-		<div class="bg-white py-12">
-			<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-				<article id="post-<?php the_ID(); ?>" <?php post_class( 'pd-policy-body' ); ?>>
-					<?php echo $filtered; // Already kses-filtered on save. ?>
-				</article>
-			</div>
-		</div>
-
-	<?php
-	else :
+	// All pages use the same TOC layout (calc page gets TOC too, hero icon differs).
+	if ( true ) :
 		// Standard informational page (policy, terms, etc.)
 
 		// Process content and inject heading IDs.
@@ -83,8 +52,8 @@ while ( have_posts() ) :
 		<!-- ── Hero ──────────────────────────────────────────────────────── -->
 		<div class="bg-gradient-to-br from-slate-900 via-slate-800 to-brand-900 text-white py-14">
 			<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-				<div class="flex items-center gap-2 text-brand-300 text-xs font-bold uppercase tracking-widest mb-4">
-					<i data-lucide="file-text" class="w-4 h-4" aria-hidden="true"></i>
+		<div class="flex items-center gap-2 text-brand-300 text-xs font-bold uppercase tracking-widest mb-4">
+				<i data-lucide="<?php echo esc_attr( $hero_icon ); ?>" class="w-4 h-4" aria-hidden="true"></i>
 					<?php bloginfo( 'name' ); ?>
 				</div>
 				<h1 class="text-3xl sm:text-4xl font-black tracking-tight text-white leading-tight mb-3 max-w-3xl">

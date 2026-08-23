@@ -1,86 +1,64 @@
-========================================================================
-  PEPTIDE DICTIONARY — DUMMY DATA SEEDERS
-========================================================================
+Peptide Dictionary — Dummy Data
+================================
 
-These scripts insert sample content for local development and testing.
-They are SAFE to run multiple times — existing posts are skipped.
-DELETE all seeded posts before going live or use the WP admin to remove them.
+Use ONCE after activating the theme on a fresh local or staging/live site
+(logged in as Administrator). Sample research/educational content only.
 
-------------------------------------------------------------------------
-FILES
-------------------------------------------------------------------------
+════════════════════════════════════════════════════════════════
+ONE URL — seed everything (recommended first run)
+════════════════════════════════════════════════════════════════
 
-  seed-protocols.php   — Inserts 34 sample protocols across peptide_protocol,
-                         peptide_blend, and peptide_stack post types.
-                         Each includes: full HTML post content, vial size,
-                         protocol badges, dose/frequency/half-life (stored
-                         in _protocol_sections JSON — shows on archive cards),
-                         and peptide_category taxonomy assignment.
+  http://YOUR-DOMAIN/wp-content/themes/peptide-dictionary/dummy-data/seed-all.php
 
-                         Categories seeded:
-                           Tissue Repair, Growth Factors, Nootropic,
-                           Metabolic, Anti-Aging, Bioregulators,
-                           Anti-Inflammatory, Sexual Health
+Or from wp-admin (preferred on live):
 
-  seed-guides.php      — Inserts 3 blog posts in the "Guides" category.
-                         These appear in the "Essential Reconstitution
-                         Guides" homepage section.
+  Peptides → Settings → “Add dummy data”
 
-------------------------------------------------------------------------
-FIRST-TIME SETUP (run once after activating the theme)
-------------------------------------------------------------------------
+  After a successful import, the button hides for the current theme version
+  via option: __dummy_imported_current_version-{version}
+  (e.g. __dummy_imported_current_version-1.0.0).
+  Bumping the theme Version in style.css shows the button again.
 
-  fix-front-page.php  — Lists all pages and lets you click to set the
-                        correct static front page (page_on_front). Run
-                        this if the homepage shows blog posts instead
-                        of the custom front page template. Must be
-                        logged in as Administrator.
+What seed-all / Add dummy data runs (in order):
+  1. Theme managed pages (Calculator, Blog, policies, auth, …)
+  2. Protocols / blends / stacks + Calculator page body
+  3. Writer exemplars (full section demos)
+  4. Guides + Research blog posts
+  5. Reading settings (static Home front page + Blog posts page)
 
-       http://peptidedictionary.local/wp-content/themes/peptide-dictionary/dummy-data/fix-front-page.php
+Optional query flags (seed-all.php only):
+  ?update=1   Force-update existing protocols / exemplars
+  ?pages=1    Force-refresh managed theme page content
 
-------------------------------------------------------------------------
-HOW TO RUN
-------------------------------------------------------------------------
+WP-CLI (from WordPress root):
 
-OPTION A: Browser (easiest for Local by Flywheel / LocalWP)
-------------------------------------------------------------
-  1. Make sure you are logged in to WordPress as an Administrator.
-  2. Open your browser and visit:
+  wp eval-file wp-content/themes/peptide-dictionary/dummy-data/seed-all.php
 
-       http://peptidedictionary.local/wp-content/themes/peptide-dictionary/dummy-data/setup-blog-page.php
-       http://peptidedictionary.local/wp-content/themes/peptide-dictionary/dummy-data/seed-protocols.php
-       http://peptidedictionary.local/wp-content/themes/peptide-dictionary/dummy-data/seed-guides.php
+════════════════════════════════════════════════════════════════
+Individual scripts (if you only need one piece)
+════════════════════════════════════════════════════════════════
 
-     (Replace "peptidedictionary.local" with your local site domain.)
+seed-runner.php
+  Shared runner used by seed-all.php and the Settings button. Not run alone.
 
-  3. You will see a short success/skip report on screen.
+seed-protocols.php
+  Sample protocols (singles, blends, stacks) + Calculator page body.
 
-OPTION B: WP-CLI (if you have it installed)
---------------------------------------------
-  wp eval-file wp-content/themes/peptide-dictionary/dummy-data/seed-protocols.php
-  wp eval-file wp-content/themes/peptide-dictionary/dummy-data/seed-guides.php
+seed-exemplars.php
+  [Exemplar] Semaglutide Protocol + [Exemplar] BPC-157 Peptide
+  (every section type + visual guides). ?update=1 to refresh.
 
-  (Run from your WordPress root directory.)
+seed-guides.php
+  3 Guides posts + 6 Research posts for homepage / blog.
 
-------------------------------------------------------------------------
-HOMEPAGE SECTIONS THESE FEED
-------------------------------------------------------------------------
+update-calculator-page.php
+  Calculator page content only (no protocol changes).
 
-  seed-protocols.php  →  "Peptide Protocol Directory" section
-                          (shows latest 3 across all protocol types)
+Safe to re-run: existing titles are skipped (unless ?update=1).
+seed-protocols / seed-all always rewrite Calculator page content when run.
 
-  seed-guides.php     →  "Essential Reconstitution Guides" section
-                          (shows up to 3 posts from the "Guides" category)
-                          NOTE: Guide posts do NOT appear in "Latest
-                          Research Publications" — that section excludes
-                          the Guides category automatically.
-
-------------------------------------------------------------------------
-REMOVING DUMMY DATA
-------------------------------------------------------------------------
-
-  WordPress Admin → Posts → filter by category "Guides" → delete all
-  WordPress Admin → Protocols → select all → delete all
-  WordPress Admin → Blends → select all → delete all
-
-========================================================================
+Remove sample content later
+---------------------------
+Admin → Protocols / Blends / Stacks / Peptides → delete samples.
+Admin → Posts → delete Guides / Research samples (and Hello World).
+Optional: delete the dummy-data/ folder on production after first seed.

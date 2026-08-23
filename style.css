@@ -545,19 +545,43 @@ a:active:not(.text-white):not([class*="bg-brand"]):not([class*="bg-sky"]):not([c
 	color: #3498db;
 }
 
-/* Primary / solid CTA buttons keep white label in every state */
+/* Remove default browser dotted focus/active outline on links sitewide. */
+a,
+a:link,
+a:visited,
+a:hover,
+a:focus,
+a:focus-visible,
+a:active {
+	outline: none !important;
+	outline-offset: 0 !important;
+	-webkit-tap-highlight-color: transparent;
+}
+
+/* Primary / solid CTA buttons keep white label in every state.
+   Only solid brand shades — NOT light tints (bg-brand-50/100) used for nav active. */
 a.text-white,
 a.text-white:link,
 a.text-white:visited,
 a.text-white:hover,
 a.text-white:focus,
 a.text-white:active,
-a[class*="bg-brand"],
-a[class*="bg-brand"]:link,
-a[class*="bg-brand"]:visited,
-a[class*="bg-brand"]:hover,
-a[class*="bg-brand"]:focus,
-a[class*="bg-brand"]:active,
+a[class*="bg-brand-500"],
+a[class*="bg-brand-500"]:link,
+a[class*="bg-brand-500"]:visited,
+a[class*="bg-brand-500"]:hover,
+a[class*="bg-brand-500"]:focus,
+a[class*="bg-brand-500"]:active,
+a[class*="bg-brand-600"],
+a[class*="bg-brand-600"]:link,
+a[class*="bg-brand-600"]:visited,
+a[class*="bg-brand-600"]:hover,
+a[class*="bg-brand-600"]:focus,
+a[class*="bg-brand-600"]:active,
+a[class*="bg-brand-700"],
+a[class*="bg-brand-700"]:link,
+a[class*="bg-brand-700"]:visited,
+a[class*="bg-brand-700"]:hover,
 a[class*="bg-sky"],
 a[class*="bg-sky"]:link,
 a[class*="bg-sky"]:visited,
@@ -571,6 +595,32 @@ a[class*="bg-sky"]:hover,
 .pd-ref-btn:visited,
 .pd-ref-btn:hover {
 	color: #fff !important;
+}
+
+/* Header nav active pill — brand text on light tint only. */
+nav[aria-label="Primary"] a.bg-brand-50,
+nav[aria-label="Primary"] a.bg-brand-50:link,
+nav[aria-label="Primary"] a.bg-brand-50:visited,
+nav[aria-label="Primary"] a.bg-brand-50:hover,
+nav[aria-label="Primary"] a.bg-brand-50:focus,
+nav[aria-label="Primary"] a[aria-current="page"],
+nav[aria-label="Primary"] a[aria-current="page"]:link,
+nav[aria-label="Primary"] a[aria-current="page"]:visited {
+	color: #15803d !important;
+}
+
+/* Inactive top-level nav links + mega triggers: slate by default, brand on hover. */
+nav[aria-label="Primary"] > a:not(.bg-brand-50):not([aria-current="page"]),
+nav[aria-label="Primary"] > a:not(.bg-brand-50):not([aria-current="page"]):link,
+nav[aria-label="Primary"] > a:not(.bg-brand-50):not([aria-current="page"]):visited,
+nav[aria-label="Primary"] > div > button {
+	color: #334155 !important;
+}
+nav[aria-label="Primary"] > a:not(.bg-brand-50):not([aria-current="page"]):hover,
+nav[aria-label="Primary"] > a:not(.bg-brand-50):not([aria-current="page"]):focus,
+nav[aria-label="Primary"] > div > button:hover,
+nav[aria-label="Primary"] > div > button:focus {
+	color: #15803d !important;
 }
 
 /* Dark hero breadcrumbs — past routes must stay readable on slate-900 */
@@ -1300,7 +1350,9 @@ textarea {
 	margin-top: 0.25rem;
 	margin-bottom: 0.5rem;
 }
-
+.pd-section, .pd-article-section{
+	margin-top: 40px !important;
+}
 /* Section title with Lucide icon (reference card layout) */
 .pd-section-head {
 	margin-bottom: 1.125rem;
@@ -1578,6 +1630,34 @@ h4.pd-section-title {
 	color: #2176ae !important;
 }
 
+/* Gutenberg / editor content on pages and posts (entry-content fallback). */
+.entry-content a:not(.wp-block-button__link):not(.pd-solid-brand-btn):not(.pd-toc-link),
+.entry-content a:not(.wp-block-button__link):not(.pd-solid-brand-btn):not(.pd-toc-link):link,
+.entry-content a:not(.wp-block-button__link):not(.pd-solid-brand-btn):not(.pd-toc-link):visited {
+	color: #3498db !important;
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}
+.entry-content a:not(.wp-block-button__link):not(.pd-solid-brand-btn):hover,
+.entry-content a:not(.wp-block-button__link):not(.pd-solid-brand-btn):focus {
+	color: #2176ae !important;
+}
+.entry-content ol,
+.entry-content ol.wp-block-list {
+	list-style: decimal !important;
+	list-style-position: outside !important;
+	padding-left: 1.6rem;
+}
+.entry-content ul,
+.entry-content ul.wp-block-list {
+	list-style: disc !important;
+	list-style-position: outside !important;
+	padding-left: 1.6rem;
+}
+.entry-content li {
+	display: list-item !important;
+}
+
 .pd-article-text strong,
 .pd-article-text b   { color: #0f172a; font-weight: 700; }
 
@@ -1764,7 +1844,8 @@ a.pd-protocol-card-btn:focus {
  */
 
 /* Tab pill container */
-.page-template-page-auth .grid.grid-cols-2 {
+/* Auth tab switcher — scoped inside the auth card only, not footer grids */
+.page-template-page-auth .pd-auth-tabs {
 	display: grid !important;
 	grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
 	padding: 6px !important;
@@ -1775,7 +1856,7 @@ a.pd-protocol-card-btn:focus {
 }
 
 /* Tab buttons */
-.page-template-page-auth .grid.grid-cols-2 button {
+.page-template-page-auth .pd-auth-tabs button {
 	display: inline-flex !important;
 	align-items: center !important;
 	justify-content: center !important;
@@ -1909,6 +1990,77 @@ a.pd-protocol-card-btn:focus {
 	cursor: pointer !important;
 }
 
+/* ── Custom checkbox (auth forms) ───────────────────────────────────────── */
+.page-template-page-auth label.pd-check-label {
+	display: flex !important;
+	align-items: flex-start !important;
+	gap: 10px !important;
+	margin-bottom: 0 !important;
+	padding-top: 2px;
+	font-size: .75rem !important;
+	font-weight: 500 !important;
+	color: #475569 !important;
+	text-transform: none !important;
+	letter-spacing: normal !important;
+	line-height: 1.5 !important;
+	cursor: pointer !important;
+}
+
+/* Real input: visually hidden but still focusable & label-activatable */
+.pd-check-input {
+	position: absolute;
+	opacity: 0;
+	width: 1px;
+	height: 1px;
+	margin: 0;
+	pointer-events: none;
+}
+
+/* The visible box */
+.pd-check-box {
+	flex: 0 0 auto;
+	width: 17px;
+	height: 17px;
+	margin-top: 1px;
+	border: 2px solid #cbd5e1;
+	border-radius: 4px;
+	background: #fff;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	transition: background-color .15s, border-color .15s;
+}
+
+/* Checkmark hidden until checked */
+.pd-check-box svg {
+	width: 10px;
+	height: 10px;
+	stroke: #fff;
+	stroke-width: 3;
+	fill: none;
+	opacity: 0;
+	transition: opacity .12s;
+}
+
+.pd-check-input:checked + .pd-check-box {
+	background: #1a7a4e;
+	border-color: #1a7a4e;
+}
+.pd-check-input:checked + .pd-check-box svg {
+	opacity: 1;
+}
+.pd-check-input:focus-visible + .pd-check-box {
+	box-shadow: 0 0 0 3px rgba(26,122,78,.25);
+}
+
+/* Error state — unchecked after a submit attempt */
+.pd-check-box.pd-check-box--error {
+	border-color: #f87171;
+}
+.pd-check-label .pd-check-text--error {
+	color: #dc2626 !important;
+}
+
 /* Auth card and forms */
 .page-template-page-auth .space-y-4 > * + * {
 	margin-top: 1rem !important;
@@ -1966,17 +2118,36 @@ a.pd-protocol-card-btn:focus {
 	margin: 0 0 1.1rem;
 	color: #475569;
 }
+.pd-policy-body p.pd-calc-syringe-desc {
+	margin-top: 1.25rem !important;
+	margin-bottom: 0 !important;
+}
 .pd-policy-body ul,
-.pd-policy-body ol {
-	margin: 0 0 1.1rem 1.25rem;
-	padding: 0;
+.pd-policy-body ol,
+.pd-policy-body ul.wp-block-list,
+.pd-policy-body ol.wp-block-list {
+	margin: 0 0 1.25rem 0;
+	padding: 0 0 0 1.6rem;
 	color: #475569;
 }
+.pd-policy-body ul,
+.pd-policy-body ul.wp-block-list {
+	list-style: disc !important;
+	list-style-position: outside !important;
+}
+.pd-policy-body ol,
+.pd-policy-body ol.wp-block-list {
+	list-style: decimal !important;
+	list-style-position: outside !important;
+}
 .pd-policy-body li {
-	margin-bottom: .4rem;
+	margin-bottom: .65rem;
+	padding-left: .25rem;
+	display: list-item !important;
 }
 .pd-policy-body li::marker {
-	color: #307055;
+	color: #3498db;
+	font-weight: 700;
 }
 .pd-policy-body strong {
 	font-weight: 700;
@@ -1986,13 +2157,16 @@ a.pd-protocol-card-btn:focus {
 	font-style: italic;
 	color: #64748b;
 }
-.pd-policy-body a {
-	color: #307055;
+.pd-policy-body a,
+.pd-policy-body a:link,
+.pd-policy-body a:visited {
+	color: #3498db !important;
 	text-decoration: underline;
 	text-underline-offset: 2px;
 }
-.pd-policy-body a:hover {
-	color: #265a44;
+.pd-policy-body a:hover,
+.pd-policy-body a:focus {
+	color: #2176ae !important;
 }
 .pd-policy-body blockquote {
 	border-left: 3px solid #307055;
@@ -2359,6 +2533,19 @@ a.pd-protocol-card-btn:focus {
 }
 .footer-link:hover { color: #fff !important; }
 
+/* Strip list styles from WP nav menus rendered inside footer columns */
+.footer-links ul,
+.footer-links .menu {
+	list-style: none !important;
+	padding: 0 !important;
+	margin: 0 !important;
+}
+.footer-links li {
+	padding: 0 !important;
+	margin: 0 0 6px !important;
+}
+.footer-links li::before { display: none !important; }
+
 /* ── Mega-menu dropdown links ────────────────────────────────────────────────
    Root cause: Tailwind modifier classes like "hover:bg-brand-50" and
    "hover:text-brand-700" contain the substrings "bg-brand"/"text-brand-",
@@ -2414,4 +2601,155 @@ a.pd-protocol-card-btn:focus {
 .pd-card-title-link:focus {
 	color: #15803d !important;
 	text-decoration: none;
+}
+
+/* Post card thumbnail / placeholder */
+.pd-card-thumb {
+	display: block;
+	aspect-ratio: 16 / 9;
+	overflow: hidden;
+	background: #f1f5f9;
+}
+.pd-card-thumb img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+.pd-card-thumb-placeholder {
+	display: flex;
+	width: 100%;
+	height: 100%;
+	min-height: 100%;
+	align-items: center;
+	justify-content: center;
+	background: linear-gradient(135deg, #f1f5f9 0%, #ecfdf5 55%, #d1fae5 100%);
+}
+
+/* ── Homepage FAQ ───────────────────────────────────────────────────────── */
+.pd-faq-list {
+	display: flex;
+	flex-direction: column;
+	gap: 0.75rem;
+}
+.pd-faq-item {
+	background: #fff !important;
+	border: 1px solid #e2e8f0 !important;
+	border-radius: 12px !important;
+	box-shadow: none !important;
+	filter: none !important;
+	outline: none !important;
+}
+.pd-faq-item--open {
+	border-color: #bbf7d0 !important;
+}
+.pd-faq-q {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	width: 100%;
+	text-align: left;
+	padding: 1rem 1.15rem !important;
+	background: transparent !important;
+	border: 0 !important;
+	box-shadow: none !important;
+	cursor: pointer;
+}
+.pd-faq-num {
+	flex-shrink: 0;
+	width: 1.75rem;
+	height: 1.75rem;
+	border-radius: 9999px;
+	font-size: 11px;
+	font-weight: 700;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: #f1f5f9;
+	color: #64748b;
+}
+.pd-faq-num--open {
+	background: #1a7a4e !important;
+	color: #fff !important;
+}
+.pd-faq-q-text {
+	flex: 1;
+	font-size: 0.875rem;
+	font-weight: 600;
+	line-height: 1.4;
+}
+.pd-faq-chevron {
+	width: 1rem;
+	height: 1rem;
+	flex-shrink: 0;
+	transition: transform 0.2s;
+}
+.pd-faq-a {
+	padding: 0 1.15rem 1rem 3.15rem !important;
+}
+.pd-faq-a p {
+	margin: 0 !important;
+	font-size: 0.875rem;
+	line-height: 1.65;
+	color: #475569;
+	border-left: 2px solid #4ade80;
+	padding-left: 0.75rem;
+}
+
+/* ── Homepage subscribe form ────────────────────────────────────────────── */
+.pd-subscribe-row {
+	display: flex;
+	flex-direction: column;
+	gap: 0.75rem;
+	max-width: 36rem;
+	margin: 0 auto;
+}
+@media (min-width: 640px) {
+	.pd-subscribe-row {
+		flex-direction: row;
+		align-items: stretch;
+	}
+}
+.pd-subscribe-input,
+input.pd-subscribe-input[type="email"] {
+	flex: 1 1 auto;
+	min-width: 0;
+	width: 100%;
+	box-sizing: border-box;
+	background: #f8fafc !important;
+	border: 1px solid #e2e8f0 !important;
+	border-radius: 12px !important;
+	padding: 1rem 1.25rem !important;
+	padding-left: 1.25rem !important;
+	font-size: 0.9375rem !important;
+	line-height: 1.4 !important;
+	color: #1e293b !important;
+	box-shadow: none !important;
+}
+.pd-subscribe-input::placeholder {
+	color: #94a3b8 !important;
+}
+.pd-subscribe-input:focus {
+	outline: none !important;
+	border-color: #1a7a4e !important;
+	box-shadow: 0 0 0 3px rgba(26, 122, 78, 0.12) !important;
+}
+.pd-subscribe-btn {
+	flex-shrink: 0;
+	padding: 1rem 2rem !important;
+	background: #1a7a4e !important;
+	color: #fff !important;
+	font-weight: 700 !important;
+	font-size: 0.9375rem !important;
+	border: 0 !important;
+	border-radius: 12px !important;
+	cursor: pointer;
+	box-shadow: none !important;
+	transition: background 0.15s;
+}
+.pd-subscribe-btn:hover {
+	background: #15613c !important;
+}
+.pd-subscribe-btn:disabled {
+	opacity: 0.6;
+	cursor: not-allowed;
 }

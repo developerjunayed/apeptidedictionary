@@ -149,9 +149,9 @@ get_header();
                 <div>
                     <label class="pd-req-label" for="pr-pubmed">
                         <?php esc_html_e( 'PubMed IDs or DOIs', 'peptide-dictionary' ); ?>
-                        <span class="text-red-500 ml-0.5">*</span>
+                        <span style="font-weight:400;color:#94a3b8;font-size:11px;margin-left:4px;"><?php esc_html_e( '(optional)', 'peptide-dictionary' ); ?></span>
                     </label>
-                    <input type="text" id="pr-pubmed" name="pubmed_ids" required
+                    <input type="text" id="pr-pubmed" name="pubmed_ids"
                            placeholder="<?php esc_attr_e( 'e.g. PMID: 12345678, DOI: 10.1016/j.peptides.2020.01.001', 'peptide-dictionary' ); ?>"
                            :class="hasError('pubmed_ids') ? 'pd-req-input-err' : 'pd-req-input'">
                     <p class="text-[11px] text-slate-400 mt-1"><?php esc_html_e( 'Separate multiple references with commas.', 'peptide-dictionary' ); ?></p>

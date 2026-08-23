@@ -64,12 +64,13 @@ class PD_Primary_Nav_Walker extends Walker_Nav_Menu {
 	/* ── Render helpers ───────────────────────────────────────────────── */
 
 	public static function render_plain_link( $item, bool $is_current ): string {
-		$active = $is_current ? 'text-brand-600 bg-brand-50' : '';
+		$active = $is_current ? 'text-brand-600 bg-brand-50' : 'text-slate-700';
 		$label  = $item->label ?? $item->title ?? '';
 		return sprintf(
-			'<a href="%s" class="px-3.5 py-2.5 rounded-xl hover:text-brand-600 hover:bg-slate-100/70 transition-all text-sm font-semibold text-slate-700 %s">%s</a>',
+			'<a href="%s" class="px-3.5 py-2.5 rounded-xl hover:text-brand-600 hover:bg-slate-100/70 transition-all text-sm font-semibold %s"%s>%s</a>',
 			esc_url( $item->url ),
 			esc_attr( $active ),
+			$is_current ? ' aria-current="page"' : '',
 			esc_html( $label )
 		);
 	}

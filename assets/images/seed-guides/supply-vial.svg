@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="Peptide vial">
+  <rect width="240" height="240" rx="24" fill="#ecfdf5"/>
+  <rect x="90" y="55" width="60" height="100" rx="10" fill="#fff" stroke="#307055" stroke-width="3"/>
+  <rect x="100" y="45" width="40" height="18" rx="4" fill="#6aaa8e"/>
+  <circle cx="120" cy="115" r="14" fill="#eaf2ed" stroke="#307055"/>
+  <text x="120" y="200" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="14" font-weight="700" fill="#14532d">Peptide Vial</text>
+</svg>

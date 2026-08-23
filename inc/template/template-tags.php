@@ -163,3 +163,31 @@ if ( ! function_exists( 'wp_body_open' ) ) :
 	}
 endif;
 
+/**
+ * Renders a post card thumbnail, or a branded placeholder when none exists.
+ *
+ * @param string $size    Image size. Default medium_large.
+ * @param string $classes Extra CSS classes for the real thumbnail img.
+ * @param string $icon    Lucide icon name for the placeholder. Default image.
+ */
+function pd_post_card_thumbnail( string $size = 'medium_large', string $classes = '', string $icon = 'image' ): void {
+	$img_class = trim( 'w-full h-full object-cover ' . $classes );
+	?>
+	<a href="<?php the_permalink(); ?>"
+	   class="pd-card-thumb block aspect-video overflow-hidden bg-slate-100"
+	   tabindex="-1"
+	   aria-hidden="true">
+		<?php if ( has_post_thumbnail() ) : ?>
+			<?php the_post_thumbnail( $size, array( 'class' => $img_class ) ); ?>
+		<?php else : ?>
+			<span class="pd-card-thumb-placeholder flex h-full w-full items-center justify-center bg-gradient-to-br from-slate-100 via-brand-50 to-emerald-50">
+				<span class="flex flex-col items-center gap-2 text-brand-400/80">
+					<i data-lucide="<?php echo esc_attr( $icon ); ?>" class="w-10 h-10" aria-hidden="true"></i>
+					<span class="text-[10px] font-bold uppercase tracking-widest text-brand-500/70"><?php esc_html_e( 'No image', 'peptide-dictionary' ); ?></span>
+				</span>
+			</span>
+		<?php endif; ?>
+	</a>
+	<?php
+}
+

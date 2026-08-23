@@ -20,6 +20,8 @@ class Peptide_Settings {
 	public static function init() {
 		add_action( 'admin_menu', array( __CLASS__, 'register_menu' ) );
 		add_action( 'admin_init', array( __CLASS__, 'register_settings' ) );
+		add_action( 'admin_post_pd_import_dummy_data', array( __CLASS__, 'handle_import_dummy_data' ) );
+		add_action( 'admin_notices', array( __CLASS__, 'maybe_dummy_import_notice' ) );
 	}
 
 	public static function register_menu() {
@@ -168,6 +170,86 @@ class Peptide_Settings {
 		return $url;
 	}
 
+	/* ── Dummy data import ───────────────────────────────────────────────── */
+
+	/**
+	 * Admin-post handler: run full seed bundle once per theme version.
+	 */
+	public static function handle_import_dummy_data() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'Unauthorised.', 'peptide-dictionary' ) );
+		}
+		check_admin_referer( 'pd_import_dummy_data' );
+
+		require_once get_template_directory() . '/dummy-data/seed-runner.php';
+
+		// Already imported for this version — just redirect.
+		if ( pd_seed_dummy_already_imported() ) {
+			wp_safe_redirect(
+				add_query_arg(
+					array(
+						'page'              => self::PAGE_SLUG,
+						'pd_dummy_imported' => 'already',
+					),
+					admin_url( 'edit.php?post_type=peptide' )
+				)
+			);
+			exit;
+		}
+
+		// Suppress HTML noise in admin redirect flow.
+		ob_start();
+		pd_seed_run_all(
+			array(
+				'force_update' => false,
+				'force_pages'  => false,
+				'echo'         => true,
+			)
+		);
+		ob_end_clean();
+
+		pd_seed_mark_dummy_imported();
+
+		wp_safe_redirect(
+			add_query_arg(
+				array(
+					'page'              => self::PAGE_SLUG,
+					'pd_dummy_imported' => '1',
+				),
+				admin_url( 'edit.php?post_type=peptide' )
+			)
+		);
+		exit;
+	}
+
+	/**
+	 * Success notice after dummy import.
+	 */
+	public static function maybe_dummy_import_notice() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		if ( empty( $_GET['page'] ) || self::PAGE_SLUG !== $_GET['page'] ) {
+			return;
+		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		if ( empty( $_GET['pd_dummy_imported'] ) ) {
+			return;
+		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$flag = sanitize_text_field( wp_unslash( $_GET['pd_dummy_imported'] ) );
+		if ( '1' === $flag ) {
+			echo '<div class="notice notice-success is-dismissible"><p>';
+			esc_html_e( 'Dummy data imported successfully (protocols, exemplars, guides, calculator, and reading settings).', 'peptide-dictionary' );
+			echo '</p></div>';
+		} elseif ( 'already' === $flag ) {
+			echo '<div class="notice notice-info is-dismissible"><p>';
+			esc_html_e( 'Dummy data was already imported for this theme version.', 'peptide-dictionary' );
+			echo '</p></div>';
+		}
+	}
+
 	/* ── Field renderers ─────────────────────────────────────────────────── */
 
 	public static function render_editorial_policy_section_field() {
@@ -196,9 +278,61 @@ class Peptide_Settings {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			return;
 		}
+
+		require_once get_template_directory() . '/dummy-data/seed-runner.php';
+
+		$guide_url      = admin_url( 'edit.php?post_type=peptide&page=pd-shortcode-guide' );
+		$dummy_imported = pd_seed_dummy_already_imported();
+		$dummy_version  = pd_seed_theme_version();
+		$dummy_opt_key  = pd_seed_dummy_imported_option_key();
+		$import_url     = wp_nonce_url(
+			admin_url( 'admin-post.php?action=pd_import_dummy_data' ),
+			'pd_import_dummy_data'
+		);
 		?>
 		<div class="wrap">
-			<h1><?php esc_html_e( 'Peptide Settings', 'peptide-dictionary' ); ?></h1>
+			<h1 style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+				<?php esc_html_e( 'Peptide Settings', 'peptide-dictionary' ); ?>
+				<a href="<?php echo esc_url( $guide_url ); ?>"
+				   style="font-size:13px;font-weight:600;padding:6px 14px;background:#1a7a4e;color:#fff;border-radius:6px;text-decoration:none;display:inline-flex;align-items:center;gap:6px;">
+					<?php esc_html_e( 'Shortcode Reference', 'peptide-dictionary' ); ?>
+				</a>
+			</h1>
+
+			<?php if ( ! $dummy_imported ) : ?>
+			<div class="notice notice-info" style="padding:14px 16px;border-left-color:#1a7a4e;display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;">
+				<div>
+					<p style="margin:0 0 6px;font-size:14px;">
+						<strong><?php esc_html_e( 'First-time setup', 'peptide-dictionary' ); ?></strong>
+					</p>
+					<p style="margin:0;color:#475569;max-width:640px;">
+						<?php esc_html_e( 'Import sample protocols, writer exemplars, blog guides/articles, calculator page content, and reading settings. This button hides after a successful import for the current theme version.', 'peptide-dictionary' ); ?>
+					</p>
+				</div>
+				<p style="margin:0;">
+					<a href="<?php echo esc_url( $import_url ); ?>"
+					   class="button button-primary"
+					   style="background:#1a7a4e;border-color:#15613c;padding:6px 16px;height:auto;font-weight:600;"
+					   onclick="return confirm('<?php echo esc_js( __( 'Import all dummy data now? This may take a minute.', 'peptide-dictionary' ) ); ?>');">
+						<?php esc_html_e( 'Add dummy data', 'peptide-dictionary' ); ?>
+					</a>
+				</p>
+			</div>
+			<?php else : ?>
+			<div class="notice notice-success" style="padding:12px 16px;">
+				<p style="margin:0;color:#166534;">
+					<?php
+					printf(
+						/* translators: %s: theme version */
+						esc_html__( 'Dummy data already imported for theme v%s.', 'peptide-dictionary' ),
+						esc_html( $dummy_version )
+					);
+					?>
+					<code style="font-size:11px;margin-left:6px;"><?php echo esc_html( $dummy_opt_key ); ?></code>
+				</p>
+			</div>
+			<?php endif; ?>
+
 			<form method="post" action="options.php">
 				<?php
 				settings_fields( 'peptide_dictionary_settings_group' );

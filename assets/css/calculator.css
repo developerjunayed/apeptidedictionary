@@ -39,6 +39,11 @@
   justify-content: space-between;
 }
 
+/* Your Draw / syringe results — match reference cool wash */
+.pd-calc-card--draw {
+  background: linear-gradient(#fdfeff, #f6fafd);
+}
+
 /* ── Section header ───────────────────────────────────────────── */
 .pd-calc-header {
   display: flex;
@@ -168,7 +173,14 @@
 .pd-calc-syringe-btn.active .pd-calc-syr-size { color: var(--calc-blue); }
 .pd-calc-syr-sub  { font-size: .6875rem; font-weight: 600; color: var(--calc-muted); margin-top: .25rem; }
 .pd-calc-syringe-btn.active .pd-calc-syr-sub { color: #6aaa8e; }
-.pd-calc-syringe-desc { font-size: .75rem; color: var(--calc-muted); margin-top: .625rem; line-height: 1.5; }
+.pd-calc-syringe-desc {
+  font-size: .75rem;
+  color: var(--calc-muted);
+  line-height: 1.6;
+  margin-top: 1.25rem !important;
+  margin-bottom: 0 !important;
+  padding-top: .25rem;
+}
 
 /* ── Results / Draw card ──────────────────────────────────────── */
 .pd-calc-draw-header { display: flex; align-items: center; gap: .75rem; margin-bottom: 1.5rem; }

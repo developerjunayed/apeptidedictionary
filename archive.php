@@ -46,11 +46,7 @@ $archive_desc  = get_the_archive_description();
 			?>
 			<article id="post-<?php the_ID(); ?>" <?php post_class( 'bg-white rounded-2xl border border-slate-100 shadow-sm hover:shadow-md transition-shadow overflow-hidden flex flex-col' ); ?>>
 
-				<?php if ( has_post_thumbnail() ) : ?>
-				<a href="<?php the_permalink(); ?>" class="block aspect-video overflow-hidden bg-slate-100" tabindex="-1" aria-hidden="true">
-					<?php the_post_thumbnail( 'medium_large', array( 'class' => 'w-full h-full object-cover hover:scale-105 transition-transform duration-300' ) ); ?>
-				</a>
-				<?php endif; ?>
+				<?php pd_post_card_thumbnail( 'medium_large', 'hover:scale-105 transition-transform duration-300', 'book-open' ); ?>
 
 				<div class="p-6 flex flex-col flex-1">
 

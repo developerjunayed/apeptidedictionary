@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 280" role="img" aria-label="Reconstitution steps visual guide">
+  <rect width="960" height="280" rx="20" fill="#f8fafc"/>
+  <text x="32" y="42" font-family="Inter,Arial,sans-serif" font-size="18" font-weight="700" fill="#0f172a">Reconstitution visual guide</text>
+  <text x="32" y="66" font-family="Inter,Arial,sans-serif" font-size="12" fill="#64748b">Powder vial ’ BAC water ’ mixed solution ’ draw dose</text>
+
+  <!-- Step 1 -->
+  <rect x="40" y="100" width="180" height="140" rx="14" fill="#fff" stroke="#e2e8f0"/>
+  <circle cx="70" cy="130" r="14" fill="#307055"/>
+  <text x="70" y="135" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="12" font-weight="700" fill="#fff">1</text>
+  <rect x="95" y="145" width="70" height="55" rx="8" fill="#eaf2ed" stroke="#307055"/>
+  <text x="130" y="178" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="11" font-weight="700" fill="#307055">5 mg</text>
+  <text x="130" y="220" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="12" font-weight="600" fill="#0f172a">Lyophilized vial</text>
+  <text x="130" y="238" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="10" fill="#64748b">Bring to room temp</text>
+
+  <path d="M230 170 H270" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Step 2 -->
+  <rect x="280" y="100" width="180" height="140" rx="14" fill="#fff" stroke="#e2e8f0"/>
+  <circle cx="310" cy="130" r="14" fill="#307055"/>
+  <text x="310" y="135" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="12" font-weight="700" fill="#fff">2</text>
+  <rect x="330" y="148" width="40" height="50" rx="6" fill="#dbeafe" stroke="#3498db"/>
+  <rect x="380" y="155" width="55" height="36" rx="6" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="370" y="220" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="12" font-weight="600" fill="#0f172a">Add BAC water</text>
+  <text x="370" y="238" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="10" fill="#64748b">e.g. 2.0 mL slowly</text>
+
+  <path d="M470 170 H510" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Step 3 -->
+  <rect x="520" y="100" width="180" height="140" rx="14" fill="#fff" stroke="#e2e8f0"/>
+  <circle cx="550" cy="130" r="14" fill="#307055"/>
+  <text x="550" y="135" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="12" font-weight="700" fill="#fff">3</text>
+  <circle cx="610" cy="175" r="28" fill="#eaf2ed" stroke="#307055" stroke-width="2"/>
+  <path d="M595 175 Q610 155 625 175 Q610 195 595 175" fill="none" stroke="#307055" stroke-width="2"/>
+  <text x="610" y="220" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="12" font-weight="600" fill="#0f172a">Gently swirl</text>
+  <text x="610" y="238" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="10" fill="#64748b">Do not shake hard</text>
+
+  <path d="M710 170 H750" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Step 4 -->
+  <rect x="760" y="100" width="160" height="140" rx="14" fill="#fff" stroke="#e2e8f0"/>
+  <circle cx="790" cy="130" r="14" fill="#307055"/>
+  <text x="790" y="135" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="12" font-weight="700" fill="#fff">4</text>
+  <rect x="800" y="155" width="90" height="28" rx="6" fill="#f1f5f9" stroke="#64748b"/>
+  <rect x="815" y="160" width="35" height="18" fill="#6aaa8e" opacity=".55"/>
+  <text x="840" y="220" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="12" font-weight="600" fill="#0f172a">Draw dose</text>
+  <text x="840" y="238" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="10" fill="#64748b">U-100 units</text>
+
+  <defs>
+    <marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 Z" fill="#94a3b8"/>
+    </marker>
+  </defs>
+</svg>

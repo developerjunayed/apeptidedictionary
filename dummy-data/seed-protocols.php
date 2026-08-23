@@ -20,20 +20,27 @@
  * @package Peptide_Dictionary
  */
 
-require_once dirname( __DIR__, 4 ) . '/wp-load.php';
+if ( ! defined( 'ABSPATH' ) ) {
+	require_once dirname( __DIR__, 4 ) . '/wp-load.php';
+}
 
 if ( ! defined( 'ABSPATH' ) ) {
 	die( 'WordPress failed to load.' );
 }
 
-if ( ! defined( 'WP_CLI' ) && ! current_user_can( 'manage_options' ) ) {
-	wp_die( 'Unauthorised. Log in as an administrator first.' );
+// When included from seed-all.php, auth is already checked.
+if ( ! defined( 'PD_SEED_BUNDLE' ) ) {
+	if ( ! defined( 'WP_CLI' ) && ! current_user_can( 'manage_options' ) ) {
+		wp_die( 'Unauthorised. Log in as an administrator first.' );
+	}
 }
 
 // Load admin post helpers (post_exists is admin-only).
 require_once ABSPATH . 'wp-admin/includes/post.php';
 
-$force_update = isset( $_GET['update'] ) && '1' === $_GET['update'];
+if ( ! isset( $force_update ) ) {
+	$force_update = isset( $_GET['update'] ) && '1' === $_GET['update'];
+}
 
 // ─── Helper: ensure a peptide_category term exists ───────────────────────────
 function pd_seed_ensure_term( $name ) {
@@ -1061,6 +1068,172 @@ $protocols = array(
 		),
 	),
 
+	// ══ BATCH: original writeups (not scraped) — review before publish ═══════
+	// Missing-field notes live in each entry's `missing` array. Seeder inserts
+	// these as draft when `status` => 'draft' so incomplete rows stay unpublished.
+
+	array(
+		'title'    => 'Semaglutide (5 mg Vial) Protocol',
+		'type'     => 'peptide_protocol',
+		'category' => 'Metabolic / Fat Loss',
+		'vial'     => '5 mg',
+		'badges'   => 'Clinical Data, Popular',
+		'excerpt'  => 'GLP-1 receptor agonist studied for glycemic control and body-weight reduction; long half-life supports once-weekly research dosing.',
+		'status'   => 'publish',
+		'missing'  => array(),
+		'sections' => pd_seed_make_sections(
+			'<p>Semaglutide is a long-acting glucagon-like peptide-1 (GLP-1) receptor agonist. In clinical research it slows gastric emptying, increases satiety signalling, and improves insulin secretion in a glucose-dependent manner. Research protocols typically use once-weekly subcutaneous administration because of its extended half-life.</p><p>Research vials are commonly supplied as lyophilized powder (e.g. 5 mg). Exact titration schedules vary by study design; the table below reflects commonly discussed research starting ranges, not a prescription.</p>',
+			'0.25–1.0 mg', 'Once weekly', '~7 days', '5 mg', '2 mL',
+			array(
+				array( 'Phase', 'Dose', 'Draw (U-100 @ 2 mL)' ),
+				array( 'Start (Weeks 1–4)', '0.25 mg weekly', '10 Units' ),
+				array( 'Titrate (Weeks 5–8)', '0.5 mg weekly', '20 Units' ),
+				array( 'Maintenance (if tolerated)', '1.0 mg weekly', '40 Units' ),
+			),
+			'<p>Reconstitute 5 mg with 2 mL bacteriostatic water → 2.5 mg/mL (2,500 mcg/mL). On a U-100 syringe, 0.25 mg = 10 Units; 0.5 mg = 20 Units; 1.0 mg = 40 Units. Inject subcutaneously (abdomen, thigh, or upper arm). Allow the vial to reach room temperature before reconstitution.</p>',
+			'<p>Gastrointestinal effects are dose-related in published trials. Titrate slowly. Not for use outside approved clinical contexts where required by law. Research / educational use framing only.</p>',
+			array( 'Appetite reduction and caloric intake decrease in trials', 'Improved glycemic markers in type 2 diabetes studies', 'Clinically documented body-weight reduction with lifestyle support', 'Once-weekly schedule improves adherence vs daily GLP-1s' ),
+			array( 'Nausea, vomiting, diarrhea (often early in titration)', 'Constipation', 'Injection-site reactions', 'Rare risk signals for pancreatitis / gallbladder disease in labels — monitor study protocols carefully' ),
+			$storage_short_life, $storage_recon,
+			array(
+				array( 'name' => 'Wilding JPH et al. (2021)', 'info' => 'Once-Weekly Semaglutide in Adults with Overweight or Obesity (STEP 1)', 'link' => 'https://pubmed.ncbi.nlm.nih.gov/33567185/' ),
+				array( 'name' => 'Marso SP et al. (2016)', 'info' => 'Semaglutide and Cardiovascular Outcomes in Patients with Type 2 Diabetes (SUSTAIN-6)', 'link' => 'https://pubmed.ncbi.nlm.nih.gov/27633186/' ),
+			)
+		),
+	),
+
+	array(
+		'title'    => 'Tirzepatide (10 mg Vial) Protocol',
+		'type'     => 'peptide_protocol',
+		'category' => 'Metabolic / Fat Loss',
+		'vial'     => '10 mg',
+		'badges'   => 'Clinical Data, Popular',
+		'excerpt'  => 'Dual GIP/GLP-1 receptor agonist researched for type 2 diabetes and obesity; once-weekly SC titration in major trials.',
+		'status'   => 'publish',
+		'missing'  => array(
+			'Higher doses (7.5–15 mg) need a reconstitution volume matched to syringe capacity — review table before treating as final.',
+		),
+		'sections' => pd_seed_make_sections(
+			'<p>Tirzepatide is a dual agonist of glucose-dependent insulinotropic polypeptide (GIP) and GLP-1 receptors. Clinical programmes (SURPASS, SURMOUNT) report substantial HbA1c and body-weight changes versus placebo and some active comparators. Like other incretin mimetics, research use centres on slow weekly titration to limit gastrointestinal adverse effects.</p>',
+			'2.5–10 mg', 'Once weekly', '~5 days', '10 mg', '2 mL',
+			array(
+				array( 'Phase', 'Dose', 'Draw (U-100 @ 2 mL)' ),
+				array( 'Start (Weeks 1–4)', '2.5 mg weekly', '50 Units' ),
+				array( 'Step-up', '5 mg weekly', '100 Units (full barrel — or split / use larger reconstitution)' ),
+				array( 'Higher research steps', '7.5–10 mg weekly', 'See note — may need more BAC water or multi-draw' ),
+			),
+			'<p>Reconstitute 10 mg with 2 mL BAC water → 5 mg/mL. Then 2.5 mg = 50 Units; 5 mg = 100 Units on a U-100 1 mL syringe. For doses above 5 mg at this concentration, either increase BAC water volume (e.g. 4 mL → 2.5 mg/mL) so draws stay on-scale, or use a protocol-specific reconstitution table. Inject subcutaneously once weekly.</p>',
+			'<p>MISSING / REVIEW: Higher-dose draws (7.5–15 mg) need a reconstitution volume chosen for the syringe on hand — confirm vial size and water volume before publishing a single fixed table. This entry uses a common 10 mg / 2 mL starting frame.</p>',
+			array( 'Dual incretin signalling (GIP + GLP-1)', 'Large mean weight-loss magnitudes in SURMOUNT trials', 'Glycemic improvement in SURPASS type 2 diabetes programme', 'Once-weekly administration' ),
+			array( 'Nausea, diarrhea, vomiting, constipation', 'Decreased appetite', 'Injection-site reactions', 'Label warnings in approved products include thyroid C-cell tumor risk in rodents — follow local regulatory framing' ),
+			$storage_short_life, $storage_recon,
+			array(
+				array( 'name' => 'Jastreboff AM et al. (2022)', 'info' => 'Tirzepatide Once Weekly for the Treatment of Obesity (SURMOUNT-1)', 'link' => 'https://pubmed.ncbi.nlm.nih.gov/35658024/' ),
+				array( 'name' => 'Frias JP et al. (2021)', 'info' => 'Tirzepatide versus Semaglutide Once Weekly in Type 2 Diabetes (SURPASS-2)', 'link' => 'https://pubmed.ncbi.nlm.nih.gov/34170647/' ),
+			)
+		),
+	),
+
+	array(
+		'title'    => 'Melanotan II (10 mg Vial) Protocol',
+		'type'     => 'peptide_protocol',
+		'category' => 'Other / Specialty',
+		'vial'     => '10 mg',
+		'badges'   => 'Research Only',
+		'excerpt'  => 'Synthetic cyclic α-MSH analogue acting on melanocortin receptors; researched for pigmentation and sexual-arousal pathways.',
+		'status'   => 'draft',
+		'missing'  => array(
+			'Category "Other / Specialty" may need a real peptide_category term on your site — rename if you use different taxonomy.',
+			'No large modern RCTs comparable to GLP-1 obesity programmes; evidence quality is mixed / older — keep draft until editorial review.',
+			'Nasal vs SC routes differ widely in community reports; this seed covers SC only.',
+		),
+		'sections' => pd_seed_make_sections(
+			'<p>Melanotan II (MT-II) is a synthetic cyclic analogue of α-melanocyte-stimulating hormone. It binds melanocortin receptors (notably MC1R and MC4R) involved in melanogenesis and central pathways linked to sexual arousal. It is distinct from FDA-approved bremelanotide (PT-141), which was derived from related melanocortin research.</p><p>Because safety and quality of research-grade MT-II vary, this protocol is educational only and should remain unpublished until your team reviews sourcing and risk language.</p>',
+			'0.25–0.5 mg', 'Every other day (loading) → 1–2× weekly', '~30–60 min (acute effects)', '10 mg', '2 mL',
+			array(
+				array( 'Phase', 'Dose', 'Draw (U-100 @ 2 mL)' ),
+				array( 'Test dose', '0.1–0.25 mg', '2–5 Units' ),
+				array( 'Loading (often discussed)', '0.25–0.5 mg EOD', '5–10 Units' ),
+				array( 'Maintenance (often discussed)', '0.25–0.5 mg 1–2× / week', '5–10 Units' ),
+			),
+			'<p>Reconstitute 10 mg with 2 mL BAC water → 5 mg/mL (5,000 mcg/mL). Then 0.25 mg = 5 Units; 0.5 mg = 10 Units on a U-100 syringe. Administer subcutaneously. Start low — nausea and flushing are common at higher first doses.</p>',
+			'<p>MT-II is not an approved tanning or sexual-health drug in most jurisdictions. Melanoma risk counselling and UV exposure behaviour matter if pigmentation is the research endpoint. Educational / research framing only.</p>',
+			array( 'Melanogenesis / pigmentation pathways via MC1R', 'Melanocortin signalling relevant to arousal research (related to PT-141 lineage)', 'Short acute onset relative to weekly metabolic peptides' ),
+			array( 'Nausea and facial flushing (common)', 'Appetite suppression', 'Spontaneous erections / arousal effects', 'Possible freckling or mole darkening — dermatologic monitoring if studying pigmentation', 'Blood-pressure changes reported anecdotally' ),
+			$storage_short_life, $storage_recon,
+			array(
+				array( 'name' => 'Dorr RT et al. (1996)', 'info' => 'Evaluation of Melanotan-II, a superpotent cyclic melanotropic peptide in a pilot phase-I clinical study', 'link' => 'https://pubmed.ncbi.nlm.nih.gov/8773941/' ),
+			)
+		),
+	),
+
+	array(
+		'title'    => 'LL-37 (5 mg Vial) Protocol',
+		'type'     => 'peptide_protocol',
+		'category' => 'Immune / Inflammation',
+		'vial'     => '5 mg',
+		'badges'   => 'Peer-Reviewed',
+		'excerpt'  => 'Human cathelicidin-derived antimicrobial peptide researched for innate immunity, wound milieux, and inflammatory modulation.',
+		'status'   => 'draft',
+		'missing'  => array(
+			'Human systemic dosing is not standardized like GLP-1 labels — titration table is research-community convention; verify before publish.',
+			'Half-life in vivo is short / context-dependent — listed as approximate.',
+			'Category term may need creation if "Immune / Inflammation" is new.',
+		),
+		'sections' => pd_seed_make_sections(
+			'<p>LL-37 is the C-terminal peptide of human cathelicidin (hCAP18). It exhibits antimicrobial activity and modulates innate immune signalling, chemotaxis, and epithelial repair processes in preclinical and translational literature. Research interest includes topical and injectable contexts; this seed describes a common lyophilized-vial SC research frame only.</p>',
+			'50–100 mcg', 'Once daily', 'Short (minutes–hours; context-dependent)', '5 mg', '2 mL',
+			array(
+				array( 'Phase', 'Dose', 'Draw (U-100 @ 2 mL)' ),
+				array( 'Low research range', '50 mcg daily', '2 Units' ),
+				array( 'Common research range', '100 mcg daily', '4 Units' ),
+				array( 'Upper community reports', '200 mcg daily', '8 Units' ),
+			),
+			'<p>Reconstitute 5 mg with 2 mL BAC water → 2,500 mcg/mL. Then 50 mcg = 2 Units; 100 mcg = 4 Units. Inject subcutaneously with sterile technique. Some research designs use topical formulations instead — do not mix routes in one protocol page without a separate section.</p>',
+			'<p>LL-37 can be proinflammatory at high local concentrations in some models. Keep this entry draft until medical/editorial review of claims language.</p>',
+			array( 'Broad antimicrobial activity in vitro', 'Innate immune and chemotactic signalling', 'Interest in wound-healing and barrier research', 'Endogenous human peptide (translational relevance)' ),
+			array( 'Injection-site irritation', 'Flu-like symptoms reported in anecdotal injectable use', 'Theoretical inflammatory flare if overdosed locally', 'Limited long-term human injection safety datasets vs approved drugs' ),
+			$storage_short_life, $storage_recon,
+			array(
+				array( 'name' => 'Dürr UH et al. (2006)', 'info' => 'LL-37, the only human member of the cathelicidin family of antimicrobial peptides', 'link' => 'https://pubmed.ncbi.nlm.nih.gov/16737644/' ),
+				array( 'name' => 'Overhage J et al. (2008)', 'info' => 'Human host defense peptide LL-37 prevents bacterial biofilm formation', 'link' => 'https://pubmed.ncbi.nlm.nih.gov/18332127/' ),
+			)
+		),
+	),
+
+	array(
+		'title'    => 'DSIP (5 mg Vial) Protocol',
+		'type'     => 'peptide_protocol',
+		'category' => 'Sleep / Recovery',
+		'vial'     => '5 mg',
+		'badges'   => 'Research Only',
+		'excerpt'  => 'Delta sleep-inducing peptide — nonapeptide historically studied for sleep architecture and stress-related neuroendocrine effects.',
+		'status'   => 'draft',
+		'missing'  => array(
+			'Evidence base is older and heterogeneous; modern high-quality RCTs are limited — keep draft.',
+			'Sleep outcomes vary; do not claim clinical insomnia treatment without review.',
+			'Category "Sleep / Recovery" may be new on your taxonomy.',
+		),
+		'sections' => pd_seed_make_sections(
+			'<p>Delta sleep-inducing peptide (DSIP) is a nonapeptide first described in sleep research. Historical studies examined effects on sleep induction, sleep architecture, and stress-related endocrine markers. Mechanistic understanding remains incomplete compared with modern orexin or GABA-targeted drugs, so language on this page should stay cautious and research-oriented.</p>',
+			'100–300 mcg', 'Once nightly', '~15–30 min (acute research reports vary)', '5 mg', '2 mL',
+			array(
+				array( 'Phase', 'Dose', 'Draw (U-100 @ 2 mL)' ),
+				array( 'Start', '100 mcg nightly', '4 Units' ),
+				array( 'Common research range', '200 mcg nightly', '8 Units' ),
+				array( 'Upper discussed range', '300 mcg nightly', '12 Units' ),
+			),
+			'<p>Reconstitute 5 mg with 2 mL BAC water → 2,500 mcg/mL. Then 100 mcg = 4 Units; 200 mcg = 8 Units; 300 mcg = 12 Units. Administer subcutaneously in the evening in research protocols that study sleep endpoints.</p>',
+			'<p>Do not present DSIP as a proven insomnia therapy. Educational / research use only.</p>',
+			array( 'Historical association with delta-wave / sleep research', 'Interest in stress and neuroendocrine modulation', 'Short peptide with straightforward reconstitution math' ),
+			array( 'Headache or vivid dreams (anecdotal)', 'Daytime drowsiness if timed poorly', 'Limited contemporary safety characterisation', 'Variable response between individuals in older literature' ),
+			$storage_short_life, $storage_recon,
+			array(
+				array( 'name' => 'Graf MV & Kastin AJ (1984)', 'info' => 'Delta-sleep-inducing peptide (DSIP): a review', 'link' => 'https://pubmed.ncbi.nlm.nih.gov/6149547/' ),
+			)
+		),
+	),
+
 );
 
 // ─── Insert ───────────────────────────────────────────────────────────────────
@@ -1069,8 +1242,11 @@ $updated  = 0;
 $skipped  = 0;
 $failed   = 0;
 
+$missing_report = array();
+
 foreach ( $protocols as $p ) {
 	$existing_id = post_exists( $p['title'], '', '', $p['type'] );
+	$post_status = ! empty( $p['status'] ) ? $p['status'] : 'publish';
 
 	if ( $existing_id && ! $force_update ) {
 		$skipped++;
@@ -1084,12 +1260,13 @@ foreach ( $protocols as $p ) {
 			'ID'           => $pid,
 			'post_excerpt' => $p['excerpt'],
 			'post_content' => '',
+			'post_status'  => $post_status,
 		) );
 	} else {
 		$pid = wp_insert_post( array(
 			'post_title'   => $p['title'],
 			'post_type'    => $p['type'],
-			'post_status'  => 'publish',
+			'post_status'  => $post_status,
 			'post_excerpt' => $p['excerpt'],
 			'post_content' => '',
 		) );
@@ -1112,6 +1289,14 @@ foreach ( $protocols as $p ) {
 		}
 	}
 
+	if ( ! empty( $p['missing'] ) && is_array( $p['missing'] ) ) {
+		$missing_report[] = array(
+			'title'  => $p['title'],
+			'status' => $post_status,
+			'notes'  => $p['missing'],
+		);
+	}
+
 	if ( $existing_id ) { $updated++; } else { $inserted++; }
 }
 
@@ -1131,4 +1316,44 @@ echo "\nCategories:\n";
 $cats = array();
 foreach ( $protocols as $p ) { $cats[ $p['category'] ] = ( $cats[ $p['category'] ] ?? 0 ) + 1; }
 foreach ( $cats as $c => $n ) { printf( "  %-22s %d\n", $c . ':', $n ); }
+
+if ( $missing_report ) {
+	echo "\n── Missing / review notes (keep draft until cleared) ──\n";
+	foreach ( $missing_report as $row ) {
+		printf( "\n• %s [%s]\n", $row['title'], $row['status'] );
+		foreach ( $row['notes'] as $note ) {
+			printf( "    – %s\n", $note );
+		}
+	}
+}
 echo '</pre>';
+
+// ─── Seed: Calculator page content ───────────────────────────────────────────
+echo '<hr><h3>Calculator Page Content</h3>';
+
+require_once get_template_directory() . '/inc/setup/class-theme-pages.php';
+
+$calc_id = absint( ( get_option( 'peptide_dictionary_settings', [] ) )['calculator_page'] ?? 0 );
+if ( ! $calc_id ) {
+	$calc_page = get_page_by_path( 'calculator' );
+	$calc_id   = $calc_page ? $calc_page->ID : 0;
+}
+
+if ( ! $calc_id ) {
+	echo '<p style="color:orange;">⚠ Calculator page not found. Run <em>Peptide Settings → Theme Pages → Re-create missing pages</em> first, then re-run this seeder.</p>';
+} else {
+	$ref      = new ReflectionClass( 'PD_Theme_Pages' );
+	$method   = $ref->getMethod( 'pattern_calculator' );
+	$method->setAccessible( true );
+	$new_calc = $method->invoke( null );
+
+	kses_remove_filters();
+	$result = wp_update_post( [ 'ID' => $calc_id, 'post_content' => $new_calc ], true );
+	kses_init_filters();
+
+	if ( is_wp_error( $result ) ) {
+		echo '<p style="color:red;">✗ Failed to update calculator page: ' . esc_html( $result->get_error_message() ) . '</p>';
+	} else {
+		echo '<p style="color:green;">✅ Calculator page (ID ' . $calc_id . ') content updated — <a href="' . esc_url( get_permalink( $calc_id ) ) . '" target="_blank">View →</a></p>';
+	}
+}

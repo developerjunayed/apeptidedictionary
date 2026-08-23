@@ -10,6 +10,7 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
             <!-- Academic Disclaimer -->
+            <?php if ( (bool) pd_mod( 'pd_footer_disclaimer_show' ) ) : ?>
             <div id="disclaimer" class="bg-red-800/10 border border-amber-500/30 rounded-2xl p-6 mb-12 text-slate-300 leading-relaxed">
                 <div class="flex items-center space-x-2 text-amber-400 font-bold uppercase tracking-wider mb-2 text-xs">
                     <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -17,10 +18,9 @@
                     </svg>
                     <span><?php esc_html_e( 'Important Research &amp; Educational Disclaimer', 'peptide-dictionary' ); ?></span>
                 </div>
-                <p>
-                    <?php esc_html_e( 'All information, dosage schedules, reconstitution calculators, and guides provided on aPeptideDictionary are strictly for educational and laboratory research purposes. Statements made on this platform have not been evaluated by the Food and Drug Administration (FDA). None of these guides are intended to diagnose, treat, cure, or prevent any medical disease or health condition. Always consult a qualified physician or healthcare professional before making health decisions.', 'peptide-dictionary' ); ?>
-                </p>
+                <p><?php echo esc_html( pd_mod( 'pd_footer_disclaimer_text' ) ); ?></p>
             </div>
+            <?php endif; ?>
 
             <!-- Footer Columns -->
             <div class="grid grid-cols-2 md:grid-cols-5 gap-8 pb-12 border-b border-slate-800">
@@ -29,10 +29,14 @@
                 <div class="col-span-2 space-y-3">
                     <div class="flex items-center space-x-2 text-white font-black text-xl">
                         <div class="w-8 h-8 rounded-lg bg-brand-500 text-white flex items-center justify-center font-bold">P</div>
-                        <span>aPeptide<span class="text-brand-400">Dictionary</span></span>
+                        <span class="pd-footer-brand"><?php
+                            $brand_raw = pd_mod( 'pd_footer_brand' );
+                            // Allow the <span> tag only.
+                            echo wp_kses( $brand_raw, array( 'span' => array( 'class' => array() ) ) );
+                        ?></span>
                     </div>
-                    <p class="text-slate-400 text-xs leading-relaxed max-w-sm">
-                        <?php esc_html_e( 'Empowering researchers with transparent, evidence-backed peptide dosage protocols and accurate reconstitution chemistry.', 'peptide-dictionary' ); ?>
+                    <p class="pd-footer-tagline text-slate-400 text-xs leading-relaxed max-w-sm">
+                        <?php echo esc_html( pd_mod( 'pd_footer_tagline' ) ); ?>
                     </p>
                 </div>
 
@@ -108,9 +112,9 @@
 
             <!-- Copyright -->
             <div class="mt-12 pt-8 border-t border-slate-800 flex flex-col sm:flex-row justify-between items-center text-slate-500 text-xs gap-4">
-                <div>
+                <div class="pd-footer-copyright">
                     &copy; <?php echo esc_html( date( 'Y' ) ); ?>
-                    <?php esc_html_e( 'aPeptideDictionary Reference Portal. All rights reserved.', 'peptide-dictionary' ); ?>
+                    <?php echo esc_html( pd_mod( 'pd_footer_copyright' ) ); ?>
                 </div>
                 <div class="flex space-x-6">
                     <a href="<?php echo esc_url( get_privacy_policy_url() ?: home_url( '/privacy-policy/' ) ); ?>" class="hover:text-slate-300 transition-colors">

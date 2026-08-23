@@ -566,11 +566,11 @@ body.admin-bar #masthead {
                                         <i data-lucide="file-plus-2" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
                                         <?php esc_html_e( 'Request a Protocol', 'peptide-dictionary' ); ?>
                                     </a>
-                                    <?php if ( current_user_can( 'edit_posts' ) ) : ?>
+                                    <?php if ( current_user_can( 'manage_options' ) ) : ?>
                                     <a href="<?php echo esc_url( admin_url() ); ?>"
                                        class="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors">
-                                        <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
-                                        <?php esc_html_e( 'Dashboard', 'peptide-dictionary' ); ?>
+                                        <i data-lucide="settings" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+                                        <?php esc_html_e( 'Admin Panel', 'peptide-dictionary' ); ?>
                                     </a>
                                     <?php endif; ?>
                                 </div>

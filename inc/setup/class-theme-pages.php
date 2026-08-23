@@ -506,78 +506,205 @@ BLOCK;
 
 	private static function pattern_calculator() {
 		return <<<'BLOCK'
-<!-- wp:heading {"level":1} -->
-<h1 class="wp-block-heading">Peptide Reconstitution Calculator</h1>
+<!-- wp:heading {"level":2} -->
+<h2 class="wp-block-heading">Peptide Dosage &amp; Reconstitution Calculator</h2>
 <!-- /wp:heading -->
 
 <!-- wp:paragraph -->
-<p>Enter your vial size, the volume of bacteriostatic water you are adding, and your target dose. The calculator instantly shows the resulting concentration, exactly how far to draw the syringe plunger, and how many doses your vial contains — all for research reference only.</p>
+<p>Use this calculator to plan a research peptide protocol: work out the reconstitution concentration after adding bacteriostatic water, then convert any target dose into insulin-syringe units — with a to-scale syringe showing exactly where to draw on a 30-, 50-, or 100-unit barrel. For educational and research use only.</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:shortcode -->
 [peptide_calculator]
 <!-- /wp:shortcode -->
 
+<!-- wp:shortcode -->
+[pd_info label="In short:"]A peptide calculator converts a <strong>lyophilized peptide vial</strong> and a volume of <strong>bacteriostatic water</strong> into an exact reconstitution concentration, then calculates the <strong>syringe units</strong> needed for your desired dose. Enter the peptide amount, the water you plan to add, and your target dose — the calculator returns the draw volume in milliliters, the units to draw on an insulin syringe, and how many doses each vial holds.[/pd_info]
+<!-- /wp:shortcode -->
+
 <!-- wp:heading {"level":2} -->
-<h2 class="wp-block-heading">How to Use the Calculator</h2>
+<h2 class="wp-block-heading">What Is a Peptide Calculator?</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A peptide calculator is a tool that converts two inputs — the total amount of peptide in your vial and the volume of bacteriostatic water you add — into a precise draw measured in insulin-syringe units. Because research peptide vials arrive as a lyophilized (freeze-dried) powder rather than a ready-to-inject solution, every vial must be reconstituted before any dose can be measured, and the concentration of that solution depends entirely on how much water you add.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>This is where the calculator removes guesswork. Instead of working the conversion by hand each time, you enter the peptide amount, the water volume, and your desired dose, and the calculator returns exactly how much solution to draw. The same tool is also called a <em>peptide reconstitution calculator</em>, a <em>peptide mixing calculator</em>, or a <em>bac water calculator</em>, because reconstitution and dosage calculation are two halves of one problem: first you set a concentration, then you convert your dose into a volume you can actually measure on a syringe.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":2} -->
+<h2 class="wp-block-heading">How to Use the Peptide Calculator</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The calculator above is built around a simple two-step workflow. Follow these steps to calculate an accurate dose:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:shortcode -->
+[pd_steps]
+1. **Enter the peptide in your vial.** In the Reconstitution card, type the total amount of peptide printed on the vial label — for example, 5 mg or 10 mg. Adding water never changes this total; it only changes how concentrated the solution becomes.
+2. **Enter the bacteriostatic water.** Type the volume of bacteriostatic water you plan to add, in milliliters. The calculator instantly shows the resulting concentration in mg/mL and how much peptide sits in a single syringe unit.
+3. **Enter your desired dose.** In the Your Dose card, enter the dose from your research protocol and choose mcg or mg. Quick-select chips (100 mcg, 250 mcg, 500 mcg, 1 mg) fill common doses in one tap.
+4. **Choose your syringe size.** Select the 30-, 50-, or 100-unit insulin syringe you are using. The on-screen syringe redraws to match, and the calculator recommends a smaller barrel when it would measure your draw more precisely.
+5. **Read your draw.** The results panel shows the draw volume in milliliters, the exact units to draw, and how many doses the vial holds. The visual syringe fills to the correct line, and a note reports the nearest measurable mark so your dose lands where the numbers actually are. Use the Copy protocol summary button to save the full calculation.
+[/pd_steps]
+<!-- /wp:shortcode -->
+
+<!-- wp:paragraph -->
+<p>Because every field updates the result in real time, you can raise or lower the water volume and immediately see how it moves the draw — a fast way to find a concentration that places your dose neatly on a syringe mark.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":2} -->
+<h2 class="wp-block-heading">What Is Peptide Reconstitution?</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Peptide reconstitution is the process of dissolving a lyophilized peptide powder in a liquid to create a solution of known concentration. Manufacturers freeze-dry research peptides because removing water dramatically slows chemical degradation, allowing the dry powder to remain stable in storage far longer than a mixed solution would. The trade-off is that a lyophilized peptide cannot be measured or dosed until it is reconstituted.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>To reconstitute a peptide, sterile bacteriostatic water is added slowly to the vial and allowed to dissolve the powder without vigorous shaking. Once mixed, the peptide solution should be stored cold and protected from light, because reconstituted peptides are far less stable than their dry form and begin to degrade over days to weeks. The exact concentration of the finished solution — and therefore every dose you draw from it — is fixed the moment you decide how much water to add.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":2} -->
+<h2 class="wp-block-heading">How Much Bacteriostatic Water Should You Use?</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The volume of bacteriostatic water you add does not change the total amount of peptide in the vial — it only changes the concentration. A 5 mg vial contains 5 mg of peptide whether you add 1 mL or 3 mL of water; more water simply spreads that same 5 mg across a larger volume, so each syringe unit carries less peptide.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Bacteriostatic water contains 0.9% benzyl alcohol, a preservative that suppresses microbial growth and allows a vial to be drawn from repeatedly. In practice the choice of water volume is a balance: more water produces a larger, easier-to-measure draw per dose, which improves accuracy for small doses. Less water produces a higher concentration and a smaller draw, which helps when a dose would otherwise exceed your syringe's capacity. Common volumes are 1 mL, 2 mL, and 3 mL. The calculator lets you test any value in seconds so you can choose a concentration that fits both your dose and your syringe.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":2} -->
+<h2 class="wp-block-heading">Understanding Concentration: mcg, mg, and mL</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Concentration is the amount of peptide in each milliliter of solution, written as mg/mL or mcg/mL. It is the single value that connects your vial to your syringe, and it follows directly from the reconstitution math: <strong>concentration = peptide amount ÷ water volume</strong>. Adding 2 mL of bacteriostatic water to a 5 mg vial gives a concentration of 2.5 mg/mL.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Two conversions make the rest of the arithmetic straightforward. First, 1 mg equals 1,000 mcg, so doses written in micrograms and vials written in milligrams share one scale. Second, an insulin syringe on the U-100 scale holds 100 units in 1 mL, which means 1 unit equals 0.01 mL. Once you know how many milligrams sit in each milliliter, converting a desired dose into units is a matter of dividing the dose by the concentration. The peptide calculator performs every one of these conversions automatically.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":2} -->
+<h2 class="wp-block-heading">Reading the Syringe: Units, Draw Volume, and Barrel Size</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>An insulin syringe on the U-100 scale holds 100 units per milliliter, so the number of units to draw equals the draw volume in milliliters multiplied by 100. A 0.1 mL draw is 10 units; a 0.05 mL draw is 5 units. The calculator reports both the volume and the unit count, and the on-screen syringe fills to the matching line so you can see where the plunger should sit.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Barrel size is where accuracy is won or lost. Insulin syringes are sold in 30-unit (0.3 mL), 50-unit (0.5 mL), and 100-unit (1 mL) barrels, all on the same U-100 scale, so a given dose is the same unit number on every one. What differs is the spacing of the graduation marks: a 30-unit syringe is graduated every half unit, a 50-unit every unit, and a 100-unit every two units. Finer marks make a small draw easier to hit precisely. The calculator applies this principle to recommend the smallest barrel that comfortably fits your draw.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":2} -->
+<h2 class="wp-block-heading">Worked Example: Reconstituting a 5 mg Vial</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Suppose you have a 5 mg vial of a research peptide and you add 2 mL of bacteriostatic water. The concentration is 5 mg ÷ 2 mL = <strong>2.5 mg/mL</strong> (2,500 mcg/mL). Each insulin unit (0.01 mL) therefore contains 25 mcg of peptide.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>If your protocol calls for a 250 mcg dose, the draw volume is 250 ÷ 2,500 = 0.1 mL, which is <strong>10 units</strong> on the U-100 scale. The 5 mg vial holds 5,000 mcg ÷ 250 mcg = <strong>20 full doses</strong>. Reconstitute with 1 mL instead and the concentration doubles to 5 mg/mL — the same 250 mcg dose now draws to just 5 units. Use 3 mL and the concentration falls to ~1.67 mg/mL, pushing that same dose out to ~15 units. Nothing about the peptide changed — only the water volume — yet the number you read on the syringe moved substantially. This is exactly the relationship the calculator makes visible.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":2} -->
+<h2 class="wp-block-heading">Why Accurate Dosage Calculation Matters</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Accurate reconstitution and dosage calculation keep every draw from a vial consistent with the last. Because research peptides are dosed in micrograms and drawn in fractions of a milliliter, a small measurement slip represents a large percentage of the intended dose. A calculator that reports exact units, shows the nearest measurable mark, and steers you toward the right barrel size turns an error-prone hand calculation into a repeatable, precise dosage — the entire point of measuring carefully in a research setting.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":2} -->
+<h2 class="wp-block-heading">Frequently Asked Questions</h2>
+<!-- /wp:heading -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">How much bacteriostatic water should I add to a peptide vial?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>There is no single correct volume — the amount of water sets the concentration, not the dose. More water gives a larger, easier-to-measure draw; less water gives a higher concentration and a smaller draw. Enter your vial size and target dose into the calculator and adjust the water until the draw lands on a convenient syringe mark. Common choices are 1 mL, 2 mL, and 3 mL.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">How do I calculate a peptide dose in units?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Divide your desired dose by the solution's concentration to get the draw volume in milliliters, then multiply by 100 to get units on a U-100 insulin syringe. For example, a 250 mcg dose from a 2.5 mg/mL solution is 0.1 mL, or 10 units. The peptide calculator runs this conversion automatically as soon as you enter the dose.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">What syringe size is best for peptides?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Match the barrel to your draw. A 30-unit (0.3 mL) syringe has the finest marks and is most accurate for small doses; a 50-unit (0.5 mL) suits mid-range draws; a 100-unit (1 mL) fits the largest draws. All three use the same U-100 scale, so the unit number is identical — only the precision differs. The calculator recommends the smallest barrel that fits your dose.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">How long does a reconstituted peptide vial last?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Once reconstituted, a peptide solution is far less stable than the dry powder and should be kept refrigerated and away from light. Reconstituted research peptides are generally used within a few weeks, whereas lyophilized powder can remain stable in cold storage for many months. Always follow the storage guidance for your specific compound.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Can I use sterile water instead of bacteriostatic water?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Sterile water contains no preservative, so a vial reconstituted with it offers no protection against microbial growth once opened and is best suited to single-use. Bacteriostatic water contains 0.9% benzyl alcohol, which suppresses microbial growth and makes multi-dose use practical. The calculator's math is identical for either diluent.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">How do I convert mcg to mL?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>You cannot convert micrograms to milliliters without knowing the concentration, because micrograms measure mass and milliliters measure volume. Once the peptide is reconstituted, divide the dose in micrograms by the concentration in mcg/mL to get the volume in milliliters. This is exactly the calculation the peptide calculator performs for you.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:shortcode -->
+[pd_alert label="For research and educational use only."]This peptide calculator and the information above support laboratory and educational reference. Research peptides are not approved for human consumption. Always confirm every calculation independently and consult a qualified professional before making decisions.[/pd_alert]
+<!-- /wp:shortcode -->
+
+<!-- wp:shortcode -->
+[pd_links]
+book-open|/how-to-reconstitute/|How to Reconstitute Peptides
+syringe|/syringe-guide/|Syringe &amp; Measurement Guide
+snowflake|/peptide-storage-guide/|Peptide Storage Guide
+list|/protocols/|All Dosage Protocols
+table-2|/peptide-dosage-chart/|Peptide Dosage Chart
+[/pd_links]
+<!-- /wp:shortcode -->
+
+<!-- wp:heading {"level":2} -->
+<h2 class="wp-block-heading">References</h2>
 <!-- /wp:heading -->
 
 <!-- wp:list {"ordered":true} -->
 <ol class="wp-block-list">
-<li><strong>Enter the peptide vial amount</strong> — this is the milligram figure printed on the vial label (e.g. 2 mg, 5 mg, 10 mg).</li>
-<li><strong>Set the bacteriostatic water volume</strong> — the amount in mL you will inject into the vial to reconstitute. A common starting point is 1–2 mL per 5 mg vial.</li>
-<li><strong>Enter your target dose</strong> — in mcg or mg, as listed in the protocol you are following. Protocol pages on this site show the research-cited dose range.</li>
-<li><strong>Choose your syringe size</strong> — 30-, 50-, or 100-unit insulin syringes are supported. The calculator tells you which syringe gives a mark-landing draw.</li>
-<li><strong>Read the results</strong> — the animated syringe diagram shows the exact plunger position. The nearest-mark tip helps you adjust water volume for cleaner, reproducible draws.</li>
+<li>Lau, J. L., &amp; Dunn, M. K. (2018). Therapeutic peptides: Historical perspectives, current development trends, and future directions. <em>Bioorganic &amp; Medicinal Chemistry</em>, 26(10), 2700–2707. <a href="https://doi.org/10.1016/j.bmc.2017.06.052" target="_blank" rel="noopener noreferrer">https://doi.org/10.1016/j.bmc.2017.06.052</a></li>
+<li>Muttenthaler, M., King, G. F., Adams, D. J., &amp; Alewood, P. F. (2021). Trends in peptide drug discovery. <em>Nature Reviews Drug Discovery</em>, 20(4), 309–325. <a href="https://doi.org/10.1038/s41573-020-00135-8" target="_blank" rel="noopener noreferrer">https://doi.org/10.1038/s41573-020-00135-8</a></li>
+<li>Manning, M. C., Patel, K., &amp; Borchardt, R. T. (1989). Stability of protein pharmaceuticals. <em>Pharmaceutical Research</em>, 6(11), 903–918. <a href="https://doi.org/10.1023/A:1015929109894" target="_blank" rel="noopener noreferrer">https://doi.org/10.1023/A:1015929109894</a></li>
+<li>Stroppel, L., et al. (2023). Antimicrobial preservatives for protein and peptide formulations: An overview. <em>Pharmaceutics</em>, 15(2), 563. <a href="https://doi.org/10.3390/pharmaceutics15020563" target="_blank" rel="noopener noreferrer">https://doi.org/10.3390/pharmaceutics15020563</a></li>
+<li>Roy, S., Jung, R., Kerwin, B. A., Randolph, T. W., &amp; Carpenter, J. F. (2005). Effects of benzyl alcohol on aggregation of recombinant human interleukin-1-receptor antagonist in reconstituted lyophilized formulations. <em>Journal of Pharmaceutical Sciences</em>, 94(2), 382–396. <a href="https://doi.org/10.1002/jps.20258" target="_blank" rel="noopener noreferrer">https://doi.org/10.1002/jps.20258</a></li>
+<li>Jordan, M. A., et al. (2021). Development of guidelines for accurate measurement of small volume parenteral products using syringes. <em>Hospital Pharmacy</em>, 56(3), 165–171. <a href="https://doi.org/10.1177/0018578719873869" target="_blank" rel="noopener noreferrer">https://doi.org/10.1177/0018578719873869</a></li>
+<li>Gnanalingham, M. G., Newland, P., &amp; Smith, C. P. (1998). Accuracy and reproducibility of low dose insulin administration using pen-injectors and syringes. <em>Archives of Disease in Childhood</em>, 79(1), 59–62. <a href="https://doi.org/10.1136/adc.79.1.59" target="_blank" rel="noopener noreferrer">https://doi.org/10.1136/adc.79.1.59</a></li>
 </ol>
 <!-- /wp:list -->
-
-<!-- wp:heading {"level":2} -->
-<h2 class="wp-block-heading">Reconstitution Best Practices</h2>
-<!-- /wp:heading -->
-
-<!-- wp:paragraph -->
-<p>Proper reconstitution preserves peptide integrity and ensures consistent dosing across a vial. Follow these steps for every vial:</p>
-<!-- /wp:paragraph -->
-
-<!-- wp:list -->
-<ul class="wp-block-list">
-<li><strong>Inject bacteriostatic water slowly down the side</strong> of the vial — not directly onto the lyophilised powder. Direct force can break fragile peptide chains and reduce potency.</li>
-<li><strong>Swirl gently, never shake.</strong> Roll the vial between your palms until fully dissolved. Shaking introduces air bubbles and mechanical stress that degrade peptides.</li>
-<li><strong>Refrigerate immediately</strong> at 2–8 °C after mixing. Reconstituted peptides stored with bacteriostatic water are typically stable for 28–30 days. Freeze only un-reconstituted lyophilised vials.</li>
-<li><strong>Use a fresh syringe</strong> for every preparation. Repeated needle use causes micro-barbs that damage tissue and increase infection risk. 28–31 G insulin syringes (0.3 or 0.5 mL) are standard.</li>
-<li><strong>Label each vial</strong> with the peptide name, concentration (mg/mL), date mixed, and expiry date before refrigerating.</li>
-</ul>
-<!-- /wp:list -->
-
-<!-- wp:heading {"level":2} -->
-<h2 class="wp-block-heading">Understanding the Results</h2>
-<!-- /wp:heading -->
-
-<!-- wp:paragraph -->
-<p>The calculator outputs four key figures:</p>
-<!-- /wp:paragraph -->
-
-<!-- wp:list -->
-<ul class="wp-block-list">
-<li><strong>Concentration (mg/mL)</strong> — the amount of peptide per millilitre of solution after reconstitution. A 5 mg vial with 2 mL water = 2.5 mg/mL.</li>
-<li><strong>Draw To (units)</strong> — the syringe unit mark to draw to for your target dose. This is the primary output; it is what you physically read off the barrel.</li>
-<li><strong>Volume (mL)</strong> — the equivalent volume in millilitres. For reference and cross-checking with non-insulin syringes.</li>
-<li><strong>Doses per vial</strong> — how many full doses the reconstituted vial provides at your target dose.</li>
-</ul>
-<!-- /wp:list -->
-
-<!-- wp:paragraph -->
-<p>The <strong>syringe visualiser</strong> shows an animated insulin syringe with your draw position highlighted. If the dose does not land on a printed mark, the calculator suggests adjusting water volume or switching syringe size so every draw is precise and reproducible.</p>
-<!-- /wp:paragraph -->
-
-<!-- wp:heading {"level":2} -->
-<h2 class="wp-block-heading">Research Disclaimer</h2>
-<!-- /wp:heading -->
-
-<!-- wp:paragraph -->
-<p>All content on PeptideDictionary — including this calculator — is intended exclusively for laboratory and academic research reference. Peptides described on this platform are not approved by any regulatory body for human or veterinary use. Nothing on this site constitutes medical advice, diagnosis, or treatment. Always consult primary peer-reviewed literature and qualified professionals before conducting research involving bioactive compounds.</p>
-<!-- /wp:paragraph -->
 BLOCK;
 	}
 
@@ -876,6 +1003,14 @@ BLOCK;
 		}
 		if ( ! empty( $args['description'] ) ) {
 			echo '<p class="description">' . esc_html( $args['description'] ) . '</p>';
+		}
+		if ( 'calculator_page' === $key ) {
+			echo '<p class="description" style="margin-top:6px;">
+				' . esc_html__( 'Embed the calculator anywhere using the shortcode:', 'peptide-dictionary' ) . '
+				<code style="background:#f0f0f1;padding:2px 7px;border-radius:3px;font-size:13px;user-select:all;">[peptide_calculator]</code>
+				&nbsp;
+				<code style="background:#f0f0f1;padding:2px 7px;border-radius:3px;font-size:13px;color:#666;">[peptide_calculator default_mg="5" default_ml="2" default_dose="250"]</code>
+			</p>';
 		}
 	}
 

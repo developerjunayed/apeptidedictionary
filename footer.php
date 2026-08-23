@@ -37,22 +37,55 @@
                 </div>
 
                 <!-- Library -->
+                <?php
+                $pfp_id_f     = (int) get_option( 'page_for_posts' );
+                $blog_url_f   = $pfp_id_f > 0 ? get_permalink( $pfp_id_f ) : home_url( '/blog/' );
+                $library_html = sprintf(
+                    '<a href="%s" class="block text-slate-400 text-sm footer-link">%s</a>
+                     <a href="%s" class="block text-slate-400 text-sm footer-link">%s</a>
+                     <a href="%s" class="block text-slate-400 text-sm footer-link">%s</a>
+                     <a href="%s" class="block text-slate-400 text-sm footer-link">%s</a>',
+                    esc_url( get_post_type_archive_link( 'peptide_protocol' ) ?: home_url( '/protocols/' ) ),
+                    esc_html__( 'Single Peptides', 'peptide-dictionary' ),
+                    esc_url( get_post_type_archive_link( 'peptide_blend' ) ?: home_url( '/blends/' ) ),
+                    esc_html__( 'Peptide Blends', 'peptide-dictionary' ),
+                    esc_url( get_post_type_archive_link( 'peptide_stack' ) ?: home_url( '/stacks/' ) ),
+                    esc_html__( 'Peptide Stacks', 'peptide-dictionary' ),
+                    esc_url( PD_Theme_Pages::calculator_permalink() ),
+                    esc_html__( 'Reconstitution Math', 'peptide-dictionary' )
+                );
+                $research_html = sprintf(
+                    '<a href="%s" class="block text-slate-400 text-sm footer-link">%s</a>
+                     <a href="%s" class="block text-slate-400 text-sm footer-link">%s</a>
+                     <a href="%s" class="block text-slate-400 text-sm footer-link">%s</a>',
+                    esc_url( $blog_url_f ),
+                    esc_html__( 'Blog Archive', 'peptide-dictionary' ),
+                    esc_url( home_url( '/#guides' ) ),
+                    esc_html__( "Beginner's Guide", 'peptide-dictionary' ),
+                    esc_url( home_url( '/#calculator' ) ),
+                    esc_html__( 'Reconstitution Science', 'peptide-dictionary' )
+                );
+                $company_html = sprintf(
+                    '<a href="%s" class="block text-slate-400 text-sm footer-link">%s</a>
+                     <a href="%s" class="block text-slate-400 text-sm footer-link">%s</a>
+                     <a href="%s" class="block text-slate-400 text-sm footer-link">%s</a>
+                     <a href="%s" class="block text-slate-400 text-sm footer-link">%s</a>',
+                    esc_url( home_url( '/about/' ) ),
+                    esc_html__( 'About Us', 'peptide-dictionary' ),
+                    esc_url( PD_Theme_Pages::editorial_policy_permalink() ),
+                    esc_html__( 'Editorial Policy', 'peptide-dictionary' ),
+                    esc_url( PD_Theme_Pages::terms_permalink() ),
+                    esc_html__( 'Terms of Service', 'peptide-dictionary' ),
+                    esc_url( PD_Theme_Pages::research_policy_permalink() ),
+                    esc_html__( 'Research Policy', 'peptide-dictionary' )
+                );
+                ?>
+
                 <div class="space-y-2.5 footer-links">
                     <p class="text-slate-200 font-bold text-xs uppercase tracking-wider mb-4">
                         <?php esc_html_e( 'Library', 'peptide-dictionary' ); ?>
                     </p>
-                    <a href="<?php echo esc_url( get_post_type_archive_link( 'peptide_protocol' ) ); ?>" class="block text-slate-400 text-sm footer-link">
-                        <?php esc_html_e( 'Single Peptides', 'peptide-dictionary' ); ?>
-                    </a>
-                    <a href="<?php echo esc_url( get_post_type_archive_link( 'peptide_blend' ) ); ?>" class="block text-slate-400 text-sm footer-link">
-                        <?php esc_html_e( 'Peptide Blends', 'peptide-dictionary' ); ?>
-                    </a>
-                    <a href="<?php echo esc_url( get_post_type_archive_link( 'peptide_stack' ) ); ?>" class="block text-slate-400 text-sm footer-link">
-                        <?php esc_html_e( 'Peptide Stacks', 'peptide-dictionary' ); ?>
-                    </a>
-                    <a href="<?php echo esc_url( home_url( '/#calculator' ) ); ?>" class="block text-slate-400 text-sm footer-link">
-                        <?php esc_html_e( 'Reconstitution Math', 'peptide-dictionary' ); ?>
-                    </a>
+                    <?php pd_footer_nav( 'footer-library', $library_html ); ?>
                 </div>
 
                 <!-- Research -->
@@ -60,16 +93,7 @@
                     <p class="text-slate-200 font-bold text-xs uppercase tracking-wider mb-4">
                         <?php esc_html_e( 'Research', 'peptide-dictionary' ); ?>
                     </p>
-                    <?php $pfp_id_f = (int) get_option( 'page_for_posts' ); ?>
-                    <a href="<?php echo esc_url( $pfp_id_f > 0 ? get_permalink( $pfp_id_f ) : home_url( '/blog/' ) ); ?>" class="block text-slate-400 text-sm footer-link">
-                        <?php esc_html_e( 'Blog Archive', 'peptide-dictionary' ); ?>
-                    </a>
-                    <a href="<?php echo esc_url( home_url( '/#guides' ) ); ?>" class="block text-slate-400 text-sm footer-link">
-                        <?php esc_html_e( "Beginner's Guide", 'peptide-dictionary' ); ?>
-                    </a>
-                    <a href="<?php echo esc_url( home_url( '/#calculator' ) ); ?>" class="block text-slate-400 text-sm footer-link">
-                        <?php esc_html_e( 'Reconstitution Science', 'peptide-dictionary' ); ?>
-                    </a>
+                    <?php pd_footer_nav( 'footer-research', $research_html ); ?>
                 </div>
 
                 <!-- Company -->
@@ -77,20 +101,7 @@
                     <p class="text-slate-200 font-bold text-xs uppercase tracking-wider mb-4">
                         <?php esc_html_e( 'Company', 'peptide-dictionary' ); ?>
                     </p>
-                    <a href="<?php echo esc_url( home_url( '/about/' ) ); ?>" class="block text-slate-400 text-sm footer-link">
-                        <?php esc_html_e( 'About Us', 'peptide-dictionary' ); ?>
-                    </a>
-                    <a href="<?php echo esc_url( PD_Theme_Pages::editorial_policy_permalink() ); ?>" class="block text-slate-400 text-sm footer-link">
-                        <?php esc_html_e( 'Editorial Policy', 'peptide-dictionary' ); ?>
-                    </a>
-                    <?php if ( has_nav_menu( 'footer-menu' ) ) : ?>
-                        <?php wp_nav_menu( array(
-                            'theme_location' => 'footer-menu',
-                            'container'      => false,
-                            'items_wrap'     => '%3$s',
-                            'depth'          => 1,
-                        ) ); ?>
-                    <?php endif; ?>
+                    <?php pd_footer_nav( 'footer-company', $company_html ); ?>
                 </div>
 
             </div><!-- .grid -->

@@ -65,19 +65,21 @@ class PD_Primary_Nav_Walker extends Walker_Nav_Menu {
 
 	public static function render_plain_link( $item, bool $is_current ): string {
 		$active = $is_current ? 'text-brand-600 bg-brand-50' : '';
+		$label  = $item->label ?? $item->title ?? '';
 		return sprintf(
 			'<a href="%s" class="px-3.5 py-2.5 rounded-xl hover:text-brand-600 hover:bg-slate-100/70 transition-all text-sm font-semibold text-slate-700 %s">%s</a>',
 			esc_url( $item->url ),
 			esc_attr( $active ),
-			esc_html( $item->title )
+			esc_html( $label )
 		);
 	}
 
 	public static function render_cta_button( $item ): string {
+		$label = $item->label ?? $item->title ?? '';
 		return sprintf(
 			'<a href="%s" class="pd-solid-brand-btn flex items-center gap-2 px-5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-sm font-bold shadow-sm transition-all" style="color:#fff!important;">%s</a>',
 			esc_url( $item->url ),
-			esc_html( $item->title )
+			esc_html( $label )
 		);
 	}
 
@@ -85,9 +87,18 @@ class PD_Primary_Nav_Walker extends Walker_Nav_Menu {
 		$archive_url = get_post_type_archive_link( 'peptide_protocol' ) ?: home_url( '/protocols/' );
 		$blend_url   = get_post_type_archive_link( 'peptide_blend' )    ?: home_url( '/blends/' );
 
+		$col1_label = isset( $item->col1_label ) ? $item->col1_label : __( 'Single Peptides', 'peptide-dictionary' );
+		$col1_count = isset( $item->col1_count ) ? (int) $item->col1_count : 6;
+		$col2_label = isset( $item->col2_label ) ? $item->col2_label : __( 'Blends &amp; Stacks', 'peptide-dictionary' );
+		$col2_count = isset( $item->col2_count ) ? (int) $item->col2_count : 6;
+		$cta_title  = isset( $item->cta_title  ) ? $item->cta_title  : __( 'Need Specific Math?', 'peptide-dictionary' );
+		$cta_desc   = isset( $item->cta_desc   ) ? $item->cta_desc   : __( 'Calculate custom concentration ratios and volumetric draw in seconds.', 'peptide-dictionary' );
+		$cta_btn    = isset( $item->cta_btn    ) ? $item->cta_btn    : __( 'Open Calculator →', 'peptide-dictionary' );
+		$cta_url    = isset( $item->cta_url    ) ? $item->cta_url    : PD_Theme_Pages::calculator_permalink();
+
 		$singles = get_posts( array(
 			'post_type'        => 'peptide_protocol',
-			'posts_per_page'   => 6,
+			'posts_per_page'   => $col1_count,
 			'post_status'      => 'publish',
 			'orderby'          => 'title',
 			'order'            => 'ASC',
@@ -96,7 +107,7 @@ class PD_Primary_Nav_Walker extends Walker_Nav_Menu {
 
 		$blends = get_posts( array(
 			'post_type'        => array( 'peptide_blend', 'peptide_stack' ),
-			'posts_per_page'   => 6,
+			'posts_per_page'   => $col2_count,
 			'post_status'      => 'publish',
 			'orderby'          => 'title',
 			'order'            => 'ASC',
@@ -108,7 +119,7 @@ class PD_Primary_Nav_Walker extends Walker_Nav_Menu {
 		<div class="relative" @mouseenter="activeMegaMenu = 'peptides'">
 			<button class="flex items-center space-x-1.5 px-3.5 py-2.5 rounded-xl hover:text-brand-600 hover:bg-slate-100/70 transition-all border-0 bg-transparent cursor-pointer font-semibold text-sm text-slate-700"
 			        :class="activeMegaMenu === 'peptides' ? 'text-brand-600 bg-brand-50' : ''">
-				<a href="<?php echo esc_url( $item->url ?: $archive_url ); ?>" class="text-inherit no-underline"><?php echo esc_html( $item->title ); ?></a>
+				<a href="<?php echo esc_url( $item->url ?: $archive_url ); ?>" class="text-inherit no-underline"><?php echo esc_html( $item->label ?? $item->title ?? '' ); ?></a>
 				<i data-lucide="chevron-down" class="w-3.5 h-3.5 transition-transform shrink-0"
 				   :class="activeMegaMenu === 'peptides' ? 'rotate-180 text-brand-500' : ''"></i>
 			</button>
@@ -125,7 +136,7 @@ class PD_Primary_Nav_Walker extends Walker_Nav_Menu {
 					<div>
 						<div class="text-xs font-extrabold uppercase tracking-wider text-brand-600 mb-3 flex items-center gap-1.5 border-l-[3px] border-brand-500 pl-2">
 							<i data-lucide="flask-conical" class="w-4 h-4"></i>
-							<?php esc_html_e( 'Single Peptides', 'peptide-dictionary' ); ?>
+							<?php echo esc_html( $col1_label ); ?>
 						</div>
 						<div class="space-y-1">
 							<?php foreach ( (array) $singles as $sp ) :
@@ -146,7 +157,7 @@ class PD_Primary_Nav_Walker extends Walker_Nav_Menu {
 					<div>
 						<div class="text-xs font-extrabold uppercase tracking-wider text-brand-600 mb-3 flex items-center gap-1.5 border-l-[3px] border-brand-500 pl-2">
 							<i data-lucide="layers" class="w-4 h-4"></i>
-							<?php esc_html_e( 'Blends &amp; Stacks', 'peptide-dictionary' ); ?>
+							<?php echo esc_html( $col2_label ); ?>
 						</div>
 						<div class="space-y-1">
 							<?php if ( $blends ) :
@@ -173,15 +184,17 @@ class PD_Primary_Nav_Walker extends Walker_Nav_Menu {
 					<div class="bg-gradient-to-br from-brand-50 to-brand-100/60 p-4 rounded-xl border border-brand-200/80 flex flex-col gap-3 self-start">
 						<div>
 							<div class="text-xs font-bold text-brand-900 mb-1">
-								<?php esc_html_e( 'Need Specific Math?', 'peptide-dictionary' ); ?>
+								<?php echo esc_html( $cta_title ); ?>
 							</div>
+							<?php if ( $cta_desc ) : ?>
 							<p class="text-[11px] text-slate-600 leading-relaxed">
-								<?php esc_html_e( 'Calculate custom concentration ratios and volumetric draw in seconds.', 'peptide-dictionary' ); ?>
+								<?php echo esc_html( $cta_desc ); ?>
 							</p>
+							<?php endif; ?>
 						</div>
-						<a href="<?php echo esc_url( PD_Theme_Pages::calculator_permalink() ); ?>"
+						<a href="<?php echo esc_url( $cta_url ); ?>"
 						   class="pd-mega-cta w-full py-2 bg-brand-500 hover:bg-brand-600 text-white font-bold text-xs rounded-lg text-center shadow-sm transition-all block">
-							<?php esc_html_e( 'Open Calculator →', 'peptide-dictionary' ); ?>
+							<?php echo esc_html( $cta_btn ); ?>
 						</a>
 					</div>
 
@@ -197,32 +210,42 @@ class PD_Primary_Nav_Walker extends Walker_Nav_Menu {
 	}
 
 	/**
-	 * Fallback nav rendered when no menu is assigned to 'primary-nav'.
-	 * Produces the same output as the hardcoded nav was doing before.
-	 * Called by wp_nav_menu( 'fallback_cb' ).
+	 * Renders the nav from the custom Navigation Builder config.
+	 * Falls back to the hardcoded default if no config has been saved.
+	 * This replaces wp_nav_menu() — called directly in header.php.
 	 */
-	public static function fallback_nav(): void {
-		echo self::render_mega_peptides( (object) array(
-			'title' => __( 'Peptide Library', 'peptide-dictionary' ),
-			'url'   => get_post_type_archive_link( 'peptide_protocol' ) ?: home_url( '/protocols/' ),
-		) );
-		echo pd_render_blog_mega_menu( null );
-		$calc_url = PD_Theme_Pages::calculator_permalink();
-		printf(
-			'<a href="%s" class="px-3.5 py-2.5 rounded-xl hover:text-brand-600 hover:bg-slate-100/70 transition-all">%s</a>',
-			esc_url( $calc_url ),
-			esc_html__( 'Calculator', 'peptide-dictionary' )
-		);
-		printf(
-			'<a href="%s" class="px-3.5 py-2.5 rounded-xl hover:text-brand-600 hover:bg-slate-100/70 transition-all">%s</a>',
-			esc_url( home_url( '/#guides' ) ),
-			esc_html__( 'Reconstitution Guides', 'peptide-dictionary' )
-		);
-		printf(
-			'<a href="%s" class="px-3.5 py-2.5 rounded-xl hover:text-brand-600 hover:bg-slate-100/70 transition-all">%s</a>',
-			esc_url( home_url( '/#faq' ) ),
-			esc_html__( 'FAQ', 'peptide-dictionary' )
-		);
+	public static function render_from_config(): void {
+		if ( class_exists( 'PD_Mega_Menu_Admin' ) ) {
+			$items = PD_Mega_Menu_Admin::get_config();
+		} else {
+			$items = array();
+		}
+
+		$is_current_page_url = function( $url ) {
+			return trailingslashit( home_url( $_SERVER['REQUEST_URI'] ?? '' ) ) === trailingslashit( $url );
+		};
+
+		foreach ( $items as $item ) {
+			if ( empty( $item['enabled'] ) ) {
+				continue;
+			}
+			$obj        = (object) $item;
+			$is_current = $is_current_page_url( $item['url'] ?? '' );
+
+			switch ( $item['type'] ?? 'link' ) {
+				case 'mega-peptides':
+					echo self::render_mega_peptides( $obj );
+					break;
+				case 'mega-blog':
+					echo pd_render_blog_mega_menu( $obj );
+					break;
+				case 'cta-button':
+					echo self::render_cta_button( $obj );
+					break;
+				default:
+					echo self::render_plain_link( $obj, $is_current );
+			}
+		}
 	}
 }
 
@@ -232,19 +255,21 @@ class PD_Primary_Nav_Walker extends Walker_Nav_Menu {
  * @param object|null $item  WP nav menu item (or null for fallback).
  */
 function pd_render_blog_mega_menu( $item = null ): string {
-	$blog_url = get_permalink( (int) get_option( 'page_for_posts' ) ) ?: home_url( '/blog/' );
-	$label    = $item ? esc_html( $item->title ) : __( 'Blog', 'peptide-dictionary' );
-	$href     = ( $item && $item->url && $item->url !== '#' ) ? $item->url : $blog_url;
+	$blog_url    = get_permalink( (int) get_option( 'page_for_posts' ) ) ?: home_url( '/blog/' );
+	$label       = $item ? esc_html( $item->label ?? $item->title ?? 'Blog' ) : __( 'Blog', 'peptide-dictionary' );
+	$href        = ( $item && ! empty( $item->url ) && $item->url !== '#' ) ? $item->url : $blog_url;
+	$cat_count   = isset( $item->cat_count )   ? (int) $item->cat_count   : 6;
+	$posts_count = isset( $item->posts_count ) ? (int) $item->posts_count : 3;
 
 	$categories = get_categories( array(
-		'number'  => 6,
-		'orderby' => 'count',
-		'order'   => 'DESC',
+		'number'     => $cat_count,
+		'orderby'    => 'count',
+		'order'      => 'DESC',
 		'hide_empty' => true,
 	) );
 
 	$recent_posts = get_posts( array(
-		'posts_per_page' => 3,
+		'posts_per_page' => $posts_count,
 		'post_status'    => 'publish',
 		'orderby'        => 'date',
 		'order'          => 'DESC',
@@ -274,14 +299,15 @@ function pd_render_blog_mega_menu( $item = null ): string {
 					<div class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-3 border-l-[3px] border-brand-500 pl-2">
 						<?php esc_html_e( 'Topics', 'peptide-dictionary' ); ?>
 					</div>
-					<div class="space-y-1">
-						<?php foreach ( (array) $categories as $cat ) :
-							printf(
-								'<a href="%s" @click="activeMegaMenu = null" class="block p-2 rounded-lg hover:bg-brand-50 text-xs font-medium text-slate-700 hover:text-brand-700 transition-colors">%s</a>',
-								esc_url( get_category_link( $cat->term_id ) ),
-								esc_html( $cat->name )
-							);
-						endforeach; ?>
+				<div class="space-y-1">
+					<?php foreach ( (array) $categories as $cat ) :
+						printf(
+							'<a href="%s" @click="activeMegaMenu = null" class="flex items-center justify-between p-2 rounded-lg hover:bg-brand-50 text-xs font-medium text-slate-700 hover:text-brand-700 transition-colors"><span>%s</span><span class="text-[10px] font-bold bg-slate-100 text-slate-400 rounded-full px-1.5 py-0.5 ml-2">%d</span></a>',
+							esc_url( get_category_link( $cat->term_id ) ),
+							esc_html( $cat->name ),
+							(int) $cat->count
+						);
+					endforeach; ?>
 						<a href="<?php echo esc_url( $blog_url ); ?>" @click="activeMegaMenu = null"
 						   class="pd-mega-brand-link block p-2 rounded-lg hover:bg-brand-50 text-xs mt-1 flex items-center gap-1">
 							<?php esc_html_e( 'View All Articles →', 'peptide-dictionary' ); ?>
@@ -325,4 +351,54 @@ function pd_render_blog_mega_menu( $item = null ): string {
 	</div>
 	<?php
 	return ob_get_clean();
+}
+
+/**
+ * Footer Navigation Walker
+ *
+ * Outputs each menu item as a plain <a> block styled for the dark footer,
+ * without any <ul>/<li> wrappers.
+ */
+class PD_Footer_Nav_Walker extends Walker_Nav_Menu {
+
+	public function start_lvl( &$output, $depth = 0, $args = null ): void {}
+	public function end_lvl( &$output, $depth = 0, $args = null ): void {}
+
+	public function start_el( &$output, $item, $depth = 0, $args = null, $id = 0 ): void {
+		$url     = $item->url ?: '#';
+		$label   = $item->title;
+		$target  = ! empty( $item->target ) ? ' target="' . esc_attr( $item->target ) . '"' : '';
+		$rel     = ! empty( $item->xfn )    ? ' rel="' . esc_attr( $item->xfn ) . '"'       : '';
+		$current = in_array( 'current-menu-item', (array) $item->classes, true ) ? ' text-white' : '';
+
+		$output .= sprintf(
+			'<a href="%s"%s%s class="block text-slate-400 text-sm footer-link%s">%s</a>',
+			esc_url( $url ),
+			$target,
+			$rel,
+			$current,
+			esc_html( $label )
+		);
+	}
+
+	public function end_el( &$output, $item, $depth = 0, $args = null ): void {}
+}
+
+/**
+ * Helper: render a footer nav column.
+ * Falls back to $fallback_html if no menu is assigned to $location.
+ */
+function pd_footer_nav( string $location, string $fallback_html ): void {
+	if ( has_nav_menu( $location ) ) {
+		wp_nav_menu( array(
+			'theme_location' => $location,
+			'walker'         => new PD_Footer_Nav_Walker(),
+			'container'      => false,
+			'items_wrap'     => '%3$s',
+			'depth'          => 1,
+			'fallback_cb'    => false,
+		) );
+	} else {
+		echo $fallback_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+	}
 }

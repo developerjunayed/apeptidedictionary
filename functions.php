@@ -76,8 +76,11 @@ function peptide_dictionary_setup() {
 
 	register_nav_menus(
 		array(
-			'primary-nav' => esc_html__( 'Primary Navigation', 'peptide-dictionary' ),
-			'mobile-nav'  => esc_html__( 'Mobile Navigation', 'peptide-dictionary' ),
+			'primary-nav'      => esc_html__( 'Primary Navigation', 'peptide-dictionary' ),
+			'mobile-nav'       => esc_html__( 'Mobile Navigation', 'peptide-dictionary' ),
+			'footer-library'   => esc_html__( 'Footer — Library', 'peptide-dictionary' ),
+			'footer-research'  => esc_html__( 'Footer — Research', 'peptide-dictionary' ),
+			'footer-company'   => esc_html__( 'Footer — Company', 'peptide-dictionary' ),
 		)
 	);
 
@@ -277,6 +280,8 @@ require get_template_directory() . '/inc/setup/class-theme-pages.php';
 require get_template_directory() . '/inc/ajax-protocol-request.php';
 require get_template_directory() . '/inc/shortcodes/shortcode-calculator.php';
 require get_template_directory() . '/inc/frontend/class-primary-nav-walker.php';
+require get_template_directory() . '/inc/admin/class-mega-menu-admin.php';
+PD_Mega_Menu_Admin::init();
 
 /**
  * Inject secondary-colour link styles into every TinyMCE visual-editor pane

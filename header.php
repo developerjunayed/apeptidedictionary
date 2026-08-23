@@ -268,18 +268,9 @@ body.admin-bar #masthead {
                     <?php endif; ?>
                 </a>
 
-                <!-- Desktop Navigation -->
+                <!-- Desktop Navigation — driven by Appearance → Navigation builder -->
                 <nav class="hidden xl:flex items-center space-x-1 font-semibold text-slate-700 text-sm" aria-label="<?php esc_attr_e( 'Primary', 'peptide-dictionary' ); ?>">
-                    <?php
-                    wp_nav_menu( array(
-                        'theme_location' => 'primary-nav',
-                        'walker'         => new PD_Primary_Nav_Walker(),
-                        'container'      => false,
-                        'items_wrap'     => '%3$s',
-                        'depth'          => 2,
-                        'fallback_cb'    => array( 'PD_Primary_Nav_Walker', 'fallback_nav' ),
-                    ) );
-                    ?>
+                    <?php PD_Primary_Nav_Walker::render_from_config(); ?>
                 </nav>
 
                 <!-- Desktop Navigation LEGACY (kept for reference — unreachable) -->

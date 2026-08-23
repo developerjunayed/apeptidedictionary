@@ -16,15 +16,28 @@ while ( have_posts() ) :
 
 	$post_id    = get_the_ID();
 
-	// Parse vial sizes — stored as JSON array; plain string for backward compat.
-	$vial_raw   = get_post_meta( $post_id, '_vial_size', true );
+	// Parse vial size variants — new format: [{label, post_id}, ...].
+	// Falls back to legacy _vial_size key for backward compat.
+	$vial_raw = get_post_meta( $post_id, '_vial_sizes', true );
+	if ( empty( $vial_raw ) ) {
+		$vial_raw = get_post_meta( $post_id, '_vial_size', true );
+	}
 	$vial_sizes = array();
 	if ( ! empty( $vial_raw ) ) {
 		$decoded = json_decode( $vial_raw, true );
 		if ( is_array( $decoded ) ) {
-			$vial_sizes = array_values( array_filter( array_map( 'strval', $decoded ) ) );
-		} else {
-			$vial_sizes = array( trim( (string) $vial_raw ) );
+			foreach ( $decoded as $item ) {
+				if ( is_array( $item ) && isset( $item['label'] ) ) {
+					$vial_sizes[] = array(
+						'label'   => (string) $item['label'],
+						'post_id' => absint( $item['post_id'] ?? 0 ),
+					);
+				} elseif ( is_string( $item ) && $item !== '' ) {
+					$vial_sizes[] = array( 'label' => trim( $item ), 'post_id' => 0 );
+				}
+			}
+		} elseif ( is_string( $vial_raw ) && $vial_raw !== '' ) {
+			$vial_sizes[] = array( 'label' => trim( $vial_raw ), 'post_id' => 0 );
 		}
 	}
 
@@ -102,14 +115,24 @@ while ( have_posts() ) :
 				<?php echo esc_html( $reading_mins ); ?> min read
 			</span>
 
-		<?php if ( $vial_sizes ) : ?>
-		<?php foreach ( $vial_sizes as $vs_item ) : ?>
-		<span class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-sky-600 text-white border border-sky-500">
-			<i data-lucide="flask-conical" class="w-3.5 h-3.5" aria-hidden="true"></i>
-			<?php echo esc_html( $vs_item ); ?>
-		</span>
-		<?php endforeach; ?>
-		<?php endif; ?>
+	<?php if ( $vial_sizes ) : ?>
+	<?php foreach ( $vial_sizes as $vs_item ) :
+		$vs_url = ( ! empty( $vs_item['post_id'] ) ) ? get_permalink( (int) $vs_item['post_id'] ) : false;
+	?>
+	<?php if ( $vs_url ) : ?>
+	<a href="<?php echo esc_url( $vs_url ); ?>"
+	   class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-sky-600 hover:bg-sky-500 text-white border border-sky-500 transition-colors">
+		<i data-lucide="flask-conical" class="w-3.5 h-3.5" aria-hidden="true"></i>
+		<?php echo esc_html( $vs_item['label'] ); ?>
+	</a>
+	<?php else : ?>
+	<span class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-sky-600 text-white border border-sky-500">
+		<i data-lucide="flask-conical" class="w-3.5 h-3.5" aria-hidden="true"></i>
+		<?php echo esc_html( $vs_item['label'] ); ?>
+	</span>
+	<?php endif; ?>
+	<?php endforeach; ?>
+	<?php endif; ?>
 
 			<?php foreach ( $badges as $badge ) : ?>
 			<span class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-brand-600 text-white border border-brand-500">

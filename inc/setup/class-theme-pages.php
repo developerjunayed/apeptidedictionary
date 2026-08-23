@@ -135,6 +135,19 @@ class PD_Theme_Pages {
 			flush_rewrite_rules( false );
 		}
 
+		// Ensure page_on_front is set to a valid front page so WordPress shows
+		// front-page.php instead of home.php (the posts index).
+		$front_id = (int) get_option( 'page_on_front' );
+		if ( ! $front_id || 'publish' !== get_post_status( $front_id ) ) {
+			$p = get_page_by_path( 'home' )
+				?: get_page_by_path( 'front-page' )
+				?: get_page_by_path( 'welcome' );
+			if ( $p ) {
+				update_option( 'page_on_front', $p->ID );
+				update_option( 'show_on_front', 'page' );
+			}
+		}
+
 		set_transient( 'pd_blog_page_synced', 1, HOUR_IN_SECONDS );
 	}
 
@@ -614,6 +627,19 @@ BLOCK;
 					update_option( 'show_on_front', 'page' );
 					update_option( 'page_for_posts', $page_id );
 				}
+				// Preserve page_on_front — only set it when missing or stale.
+				$front_id = (int) get_option( 'page_on_front' );
+				if ( ! $front_id || 'publish' !== get_post_status( $front_id ) ) {
+					$fp = get_page_by_path( 'home' )
+						?: get_page_by_path( 'front-page' )
+						?: get_page_by_path( 'welcome' );
+					if ( $fp ) {
+						update_option( 'page_on_front', $fp->ID );
+						update_option( 'show_on_front', 'page' );
+					}
+				}
+				// Clear sync transient so next request re-checks the front page.
+				delete_transient( 'pd_blog_page_synced' );
 			}
 		}
 

@@ -195,7 +195,20 @@ while ( have_posts() ) :
 					<?php foreach ( $linked as $proto ) :
 						$pt       = $proto->post_type;
 						$pt_label = $pt_labels[ $pt ] ?? ucfirst( $pt );
-						$vial     = get_post_meta( $proto->ID, '_vial_size', true );
+						$vial_raw_sp = get_post_meta( $proto->ID, '_vial_sizes', true );
+					if ( empty( $vial_raw_sp ) ) {
+						$vial_raw_sp = get_post_meta( $proto->ID, '_vial_size', true );
+					}
+					$vial = '';
+					if ( ! empty( $vial_raw_sp ) ) {
+						$vial_dec = json_decode( $vial_raw_sp, true );
+						if ( is_array( $vial_dec ) && ! empty( $vial_dec ) ) {
+							$first_v = reset( $vial_dec );
+							$vial    = is_array( $first_v ) ? (string) ( $first_v['label'] ?? '' ) : trim( (string) $first_v );
+						} elseif ( is_string( $vial_raw_sp ) ) {
+							$vial = trim( $vial_raw_sp );
+						}
+					}
 					?>
 					<a href="<?php echo esc_url( get_permalink( $proto ) ); ?>"
 					   class="group flex items-center gap-3 p-4 rounded-xl border border-slate-200 hover:border-brand-300 hover:shadow-sm bg-white transition-all">

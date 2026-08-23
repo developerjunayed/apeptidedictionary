@@ -154,15 +154,30 @@ function pd_archive_collect_posts( WP_Query $query ) {
 		$pid        = get_the_ID();
 		$post_type  = get_post_type();
 
-		// Parse vial sizes — stored as JSON array; plain-string for backward compat.
-		$vial_raw   = get_post_meta( $pid, '_vial_size', true );
+		// Parse vial size variants — new format: [{label, post_id}, ...].
+		// Falls back to legacy _vial_size key for backward compat.
+		$vial_raw = get_post_meta( $pid, '_vial_sizes', true );
+		if ( empty( $vial_raw ) ) {
+			$vial_raw = get_post_meta( $pid, '_vial_size', true );
+		}
 		$vial_sizes = array();
 		if ( ! empty( $vial_raw ) ) {
 			$decoded = json_decode( $vial_raw, true );
 			if ( is_array( $decoded ) ) {
-				$vial_sizes = array_values( array_filter( array_map( 'strval', $decoded ) ) );
-			} else {
-				$vial_sizes = array( trim( (string) $vial_raw ) );
+				foreach ( $decoded as $item ) {
+					if ( is_array( $item ) && isset( $item['label'] ) ) {
+						// New format.
+						$vial_sizes[] = array(
+							'label'   => (string) $item['label'],
+							'post_id' => absint( $item['post_id'] ?? 0 ),
+						);
+					} elseif ( is_string( $item ) && $item !== '' ) {
+						// Legacy plain-string format.
+						$vial_sizes[] = array( 'label' => trim( $item ), 'post_id' => 0 );
+					}
+				}
+			} elseif ( is_string( $vial_raw ) && $vial_raw !== '' ) {
+				$vial_sizes[] = array( 'label' => trim( $vial_raw ), 'post_id' => 0 );
 			}
 		}
 
@@ -183,7 +198,7 @@ function pd_archive_collect_posts( WP_Query $query ) {
 			'permalink'  => get_permalink(),
 			'type_label' => $type_label,
 			'cat_label'  => $cat_label,
-			'vial_size'  => $vial_sizes ? implode( ', ', $vial_sizes ) : '',
+			'vial_size'  => $vial_sizes ? implode( ', ', array_column( $vial_sizes, 'label' ) ) : '',
 			'vial_sizes' => $vial_sizes,
 			'badges'     => $badges,
 			'featured'   => ! empty( $badges ),
@@ -268,23 +283,28 @@ function pd_archive_render_grid( array $posts ) {
 				</h2>
 
 				<div class="grid grid-cols-2 gap-2 bg-slate-50 p-3 rounded-xl border border-slate-100 text-xs mb-4 mt-4">
-					<div>
-						<span class="text-[10px] uppercase text-slate-400 font-bold block mb-0.5">Vial Size</span>
-						<?php if ( ! empty( $p['vial_sizes'] ) ) : ?>
-						<div class="flex flex-wrap gap-1">
-							<?php foreach ( $p['vial_sizes'] as $size ) :
-								$size_slug = strtolower( preg_replace( '/\s+/', '', $size ) );
-							?>
-							<a href="<?php echo esc_url( add_query_arg( 'vial', $size_slug, $p['permalink'] ) ); ?>"
-							   class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100 transition-colors font-mono whitespace-nowrap">
-								<?php echo esc_html( $size ); ?>
-							</a>
-							<?php endforeach; ?>
-						</div>
-						<?php else : ?>
-						<span class="font-mono font-bold text-slate-800">—</span>
-						<?php endif; ?>
+				<div>
+					<span class="text-[10px] uppercase text-slate-400 font-bold block mb-0.5">Vial Size</span>
+					<?php if ( ! empty( $p['vial_sizes'] ) ) : ?>
+					<div class="flex flex-wrap gap-1">
+						<?php foreach ( $p['vial_sizes'] as $variant ) :
+							$btn_url = ( ! empty( $variant['post_id'] ) )
+								? get_permalink( (int) $variant['post_id'] )
+								: $p['permalink'];
+							if ( ! $btn_url ) {
+								$btn_url = $p['permalink'];
+							}
+						?>
+						<a href="<?php echo esc_url( $btn_url ); ?>"
+						   class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100 transition-colors font-mono whitespace-nowrap">
+							<?php echo esc_html( $variant['label'] ); ?>
+						</a>
+						<?php endforeach; ?>
 					</div>
+					<?php else : ?>
+					<span class="font-mono font-bold text-slate-800">—</span>
+					<?php endif; ?>
+				</div>
 					<div>
 						<span class="text-[10px] uppercase text-slate-400 font-bold block">Frequency</span>
 						<span class="font-medium text-slate-700"><?php echo esc_html( $p['frequency'] ?: '—' ); ?></span>
@@ -351,22 +371,27 @@ function pd_archive_render_table( array $posts ) {
 				</span>
 				<span class="text-[10px] text-slate-400"><?php echo esc_html( $p['type_label'] ); ?></span>
 			</td>
-			<td class="p-4">
-			<?php if ( ! empty( $p['vial_sizes'] ) ) : ?>
-			<div class="flex flex-wrap gap-1">
-				<?php foreach ( $p['vial_sizes'] as $size ) :
-					$size_slug = strtolower( preg_replace( '/\s+/', '', $size ) );
-				?>
-				<a href="<?php echo esc_url( add_query_arg( 'vial', $size_slug, $p['permalink'] ) ); ?>"
-				   class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100 transition-colors font-mono whitespace-nowrap">
-					<?php echo esc_html( $size ); ?>
-				</a>
-				<?php endforeach; ?>
-			</div>
-			<?php else : ?>
-			<span class="font-mono font-bold text-slate-800">—</span>
-			<?php endif; ?>
-		</td>
+		<td class="p-4">
+		<?php if ( ! empty( $p['vial_sizes'] ) ) : ?>
+		<div class="flex flex-wrap gap-1">
+			<?php foreach ( $p['vial_sizes'] as $variant ) :
+				$btn_url = ( ! empty( $variant['post_id'] ) )
+					? get_permalink( (int) $variant['post_id'] )
+					: $p['permalink'];
+				if ( ! $btn_url ) {
+					$btn_url = $p['permalink'];
+				}
+			?>
+			<a href="<?php echo esc_url( $btn_url ); ?>"
+			   class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100 transition-colors font-mono whitespace-nowrap">
+				<?php echo esc_html( $variant['label'] ); ?>
+			</a>
+			<?php endforeach; ?>
+		</div>
+		<?php else : ?>
+		<span class="font-mono font-bold text-slate-800">—</span>
+		<?php endif; ?>
+	</td>
 			<td class="p-4 font-mono font-bold text-slate-800"><?php echo esc_html( $p['dose'] ?: '—' ); ?></td>
 			<td class="p-4 text-slate-600 font-medium"><?php echo esc_html( $p['frequency'] ?: '—' ); ?></td>
 			<td class="p-4 font-mono text-slate-600"><?php echo esc_html( $p['half_life'] ?: '—' ); ?></td>

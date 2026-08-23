@@ -106,6 +106,20 @@ class Peptide_Settings {
 			flush_rewrite_rules( false );
 		}
 
+		// Preserve page_on_front — only set when missing or pointing to a deleted page.
+		$front_id = (int) get_option( 'page_on_front' );
+		if ( ! $front_id || 'publish' !== get_post_status( $front_id ) ) {
+			$fp = get_page_by_path( 'home' )
+				?: get_page_by_path( 'front-page' )
+				?: get_page_by_path( 'welcome' );
+			if ( $fp ) {
+				update_option( 'page_on_front', $fp->ID );
+				update_option( 'show_on_front', 'page' );
+			}
+		}
+		// Clear the blog-sync transient so the next request re-validates the front page.
+		delete_transient( 'pd_blog_page_synced' );
+
 		$out['editorial_policy_section'] = isset( $input['editorial_policy_section'] )
 			? sanitize_title( wp_unslash( $input['editorial_policy_section'] ) )
 			: 'updates-and-corrections';

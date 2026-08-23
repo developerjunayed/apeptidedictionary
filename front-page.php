@@ -354,13 +354,33 @@ $type_labels = array(
 
 			<?php while ( $protocol_query->have_posts() ) : $protocol_query->the_post(); ?>
 			<?php
-				$ptype       = get_post_type();
-				$type_info   = $type_labels[ $ptype ] ?? array( 'label' => ucfirst( str_replace( 'peptide_', '', $ptype ) ), 'filter' => 'single' );
-				$type_label  = $type_info['label'];
-				$badges_raw  = get_post_meta( get_the_ID(), '_protocol_badges', true );
-				$tags        = $badges_raw ? array_map( 'trim', explode( ',', $badges_raw ) ) : array();
-				$vial_size   = get_post_meta( get_the_ID(), '_vial_size', true );
-				$is_featured = get_post_meta( get_the_ID(), '_is_featured', true );
+			$ptype       = get_post_type();
+			$type_info   = $type_labels[ $ptype ] ?? array( 'label' => ucfirst( str_replace( 'peptide_', '', $ptype ) ), 'filter' => 'single' );
+			$type_label  = $type_info['label'];
+			$badges_raw  = get_post_meta( get_the_ID(), '_protocol_badges', true );
+			$tags        = $badges_raw ? array_map( 'trim', explode( ',', $badges_raw ) ) : array();
+			$is_featured = get_post_meta( get_the_ID(), '_is_featured', true );
+
+			// Parse vial size variants (new format: [{label, post_id}, ...]).
+			$vial_raw_fp = get_post_meta( get_the_ID(), '_vial_sizes', true );
+			if ( empty( $vial_raw_fp ) ) {
+				$vial_raw_fp = get_post_meta( get_the_ID(), '_vial_size', true );
+			}
+			$vial_variants = array();
+			if ( ! empty( $vial_raw_fp ) ) {
+				$decoded_fp = json_decode( $vial_raw_fp, true );
+				if ( is_array( $decoded_fp ) ) {
+					foreach ( $decoded_fp as $vi ) {
+						if ( is_array( $vi ) && isset( $vi['label'] ) ) {
+							$vial_variants[] = array( 'label' => (string) $vi['label'], 'post_id' => absint( $vi['post_id'] ?? 0 ) );
+						} elseif ( is_string( $vi ) && $vi !== '' ) {
+							$vial_variants[] = array( 'label' => trim( $vi ), 'post_id' => 0 );
+						}
+					}
+				} elseif ( is_string( $vial_raw_fp ) && $vial_raw_fp !== '' ) {
+					$vial_variants[] = array( 'label' => trim( $vial_raw_fp ), 'post_id' => 0 );
+				}
+			}
 			?>
 			<div class="bg-white rounded-2xl border border-emerald-100 p-6 shadow-sm hover:shadow-md hover:border-brand-600/30 transition-all flex flex-col justify-between group">
 
@@ -392,17 +412,27 @@ $type_labels = array(
 					<div class="mb-4"></div>
 					<?php endif; ?>
 
-					<div class="space-y-2 text-xs text-gray-600 border-t border-emerald-100/60 pt-4 mb-6">
-						<?php if ( $vial_size ) : ?>
-						<div class="flex justify-between">
-							<span class="text-gray-400"><?php esc_html_e( 'Vial Sizes:', 'peptide-dictionary' ); ?></span>
-							<span class="font-semibold text-gray-800"><?php echo esc_html( $vial_size ); ?></span>
+				<div class="space-y-2 text-xs text-gray-600 border-t border-emerald-100/60 pt-4 mb-6">
+					<?php if ( ! empty( $vial_variants ) ) : ?>
+					<div>
+						<span class="text-gray-400 block mb-1"><?php esc_html_e( 'Vial Sizes:', 'peptide-dictionary' ); ?></span>
+						<div class="flex flex-wrap gap-1">
+							<?php foreach ( $vial_variants as $vv ) :
+								$vv_url = ( ! empty( $vv['post_id'] ) ) ? get_permalink( (int) $vv['post_id'] ) : get_permalink();
+								if ( ! $vv_url ) { $vv_url = get_permalink(); }
+							?>
+							<a href="<?php echo esc_url( $vv_url ); ?>"
+							   class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100 transition-colors font-mono whitespace-nowrap">
+								<?php echo esc_html( $vv['label'] ); ?>
+							</a>
+							<?php endforeach; ?>
 						</div>
-						<?php endif; ?>
-						<?php if ( get_the_excerpt() ) : ?>
-						<div class="text-gray-500 line-clamp-2"><?php the_excerpt(); ?></div>
-						<?php endif; ?>
 					</div>
+					<?php endif; ?>
+					<?php if ( get_the_excerpt() ) : ?>
+					<div class="text-gray-500 line-clamp-2"><?php the_excerpt(); ?></div>
+					<?php endif; ?>
+				</div>
 				</div>
 
 				<a href="<?php the_permalink(); ?>"

@@ -147,6 +147,11 @@ class PD_Theme_Pages {
 			if ( $home_pages ) {
 				$front_id = $home_pages[0];
 				update_option( 'page_on_front', $front_id );
+				// Also persist into theme opts so the settings dropdown shows correctly.
+				if ( ! isset( $opts['home_page'] ) || absint( $opts['home_page'] ) !== $front_id ) {
+					$opts['home_page'] = $front_id;
+					update_option( Peptide_Settings::OPTION_KEY, $opts );
+				}
 			}
 		}
 
@@ -175,11 +180,10 @@ class PD_Theme_Pages {
 		return array(
 
 			// Static front page — WordPress uses front-page.php for this.
-			// No template meta, no content. Only purpose: give page_on_front an ID.
 			'home' => array(
 				'title'       => __( 'Home', 'peptide-dictionary' ),
 				'template'    => '',
-				'setting_key' => '',  // Not a settings field — synced via page_on_front.
+				'setting_key' => 'home_page',
 				'label'       => __( 'Homepage', 'peptide-dictionary' ),
 				'description' => __( 'Static front page. WordPress uses front-page.php to render it.', 'peptide-dictionary' ),
 				'content'     => '',

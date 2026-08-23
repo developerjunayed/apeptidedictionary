@@ -93,8 +93,14 @@ class Peptide_Settings {
 		}
 
 		// Theme page IDs — managed via PD_Theme_Pages dropdowns.
-		foreach ( array( 'editorial_policy_page', 'auth_page', 'request_protocol_page', 'terms_page', 'research_policy_page', 'calculator_page', 'blog_page' ) as $key ) {
+		foreach ( array( 'home_page', 'editorial_policy_page', 'auth_page', 'request_protocol_page', 'terms_page', 'research_policy_page', 'calculator_page', 'blog_page' ) as $key ) {
 			$out[ $key ] = isset( $input[ $key ] ) ? absint( $input[ $key ] ) : 0;
+		}
+
+		// Sync home_page → WordPress page_on_front.
+		$home_page_id = $out['home_page'];
+		if ( $home_page_id > 0 && (int) get_option( 'page_on_front' ) !== $home_page_id ) {
+			update_option( 'page_on_front', $home_page_id );
 		}
 
 		// Sync blog_page → WordPress page_for_posts so /blog/ resolves correctly.
@@ -103,14 +109,16 @@ class Peptide_Settings {
 			update_option( 'page_for_posts', $blog_page_id );
 			flush_rewrite_rules( false );
 		}
-		// Only flip show_on_front when page_on_front already points at a valid page.
-		// Never set it to 'page' when page_on_front = 0 — that makes WP show the
-		// blog index instead of the static front page.
-		$front_id = (int) get_option( 'page_on_front' );
-		if ( $blog_page_id > 0 && $front_id && 'publish' === get_post_status( $front_id ) ) {
+
+		// Set show_on_front = 'page' once both a front page and a posts page are set.
+		if ( $home_page_id > 0 && $blog_page_id > 0
+			&& 'publish' === get_post_status( $home_page_id )
+			&& 'publish' === get_post_status( $blog_page_id )
+		) {
 			update_option( 'show_on_front', 'page' );
 		}
-		// Clear the blog-sync transient so the next request re-validates the page.
+
+		// Clear the blog-sync transient so the next request re-validates.
 		delete_transient( 'pd_blog_page_synced' );
 
 		$out['editorial_policy_section'] = isset( $input['editorial_policy_section'] )

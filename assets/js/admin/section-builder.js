@@ -558,12 +558,16 @@
 				</div>`;
 			}
 
-			case 'text':
-				return `<div class="psb-field">
-					<label for="${esc( id )}">${esc( field.label )}</label>
-					<input type="text" id="${esc( id )}" data-key="${esc( field.key )}"
-					       value="${esc( val )}" placeholder="${esc( field.placeholder || '' )}">
-				</div>`;
+		case 'text': {
+			const hint = field.description
+				? `<p class="psb-field-hint">${esc( field.description )}</p>` : '';
+			return `<div class="psb-field">
+				<label for="${esc( id )}">${esc( field.label )}</label>
+				<input type="text" id="${esc( id )}" data-key="${esc( field.key )}"
+				       value="${esc( val )}" placeholder="${esc( field.placeholder || '' )}">
+				${hint}
+			</div>`;
+		}
 
 			case 'icon_picker': {
 				// '' = No icon. Missing value falls back to field default.
@@ -592,21 +596,24 @@
 					? `<i data-lucide="${esc( cur )}" aria-hidden="true"></i>`
 					: `<span class="psb-icon-none-mark" aria-hidden="true">âˆ…</span>`;
 				const nameLabel = cur || noneLabel;
-				return `<div class="psb-field psb-icon-picker" data-key="${esc( field.key )}" data-type="icon_picker">
-					<label>${esc( field.label )}</label>
-					<div class="psb-icon-picker-current">
-						<button type="button" class="psb-icon-picker-toggle" title="${esc( i18n.chooseIcon || 'Choose icon' )}">
-							<span class="psb-icon-picker-preview${cur ? '' : ' is-none'}">${previewHTML}</span>
-							<span class="psb-icon-picker-name">${esc( nameLabel )}</span>
-							<span class="dashicons dashicons-arrow-down-alt2" aria-hidden="true"></span>
-						</button>
-						<input type="hidden" data-key="${esc( field.key )}" value="${esc( cur )}">
-					</div>
-					<div class="psb-icon-picker-panel" hidden>
-						<input type="search" class="psb-icon-picker-search" placeholder="${esc( i18n.searchIcons || 'Search icons...' )}" autocomplete="off">
-						<div class="psb-icon-picker-grid">${noneBtn}${grid}</div>
-					</div>
-				</div>`;
+			const iconHint = field.description
+				? `<p class="psb-field-hint">${esc( field.description )}</p>` : '';
+			return `<div class="psb-field psb-icon-picker" data-key="${esc( field.key )}" data-type="icon_picker">
+				<label>${esc( field.label )}</label>
+				<div class="psb-icon-picker-current">
+					<button type="button" class="psb-icon-picker-toggle" title="${esc( i18n.chooseIcon || 'Choose icon' )}">
+						<span class="psb-icon-picker-preview${cur ? '' : ' is-none'}">${previewHTML}</span>
+						<span class="psb-icon-picker-name">${esc( nameLabel )}</span>
+						<span class="dashicons dashicons-arrow-down-alt2" aria-hidden="true"></span>
+					</button>
+					<input type="hidden" data-key="${esc( field.key )}" value="${esc( cur )}">
+				</div>
+				<div class="psb-icon-picker-panel" hidden>
+					<input type="search" class="psb-icon-picker-search" placeholder="${esc( i18n.searchIcons || 'Search icons...' )}" autocomplete="off">
+					<div class="psb-icon-picker-grid">${noneBtn}${grid}</div>
+				</div>
+				${iconHint}
+			</div>`;
 			}
 
 			// Plain multi-line â€” for structured data ("Label|URL" etc.).

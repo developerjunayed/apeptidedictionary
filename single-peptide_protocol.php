@@ -15,7 +15,19 @@ while ( have_posts() ) :
 	the_post();
 
 	$post_id    = get_the_ID();
-	$vial_size  = get_post_meta( $post_id, '_vial_size', true );
+
+	// Parse vial sizes — stored as JSON array; plain string for backward compat.
+	$vial_raw   = get_post_meta( $post_id, '_vial_size', true );
+	$vial_sizes = array();
+	if ( ! empty( $vial_raw ) ) {
+		$decoded = json_decode( $vial_raw, true );
+		if ( is_array( $decoded ) ) {
+			$vial_sizes = array_values( array_filter( array_map( 'strval', $decoded ) ) );
+		} else {
+			$vial_sizes = array( trim( (string) $vial_raw ) );
+		}
+	}
+
 	$badges_raw = get_post_meta( $post_id, '_protocol_badges', true );
 	$badges     = $badges_raw ? array_filter( array_map( 'trim', explode( ',', $badges_raw ) ) ) : array();
 
@@ -90,12 +102,14 @@ while ( have_posts() ) :
 				<?php echo esc_html( $reading_mins ); ?> min read
 			</span>
 
-			<?php if ( $vial_size ) : ?>
-			<span class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-sky-600 text-white border border-sky-500">
-				<i data-lucide="flask-conical" class="w-3.5 h-3.5" aria-hidden="true"></i>
-				<?php echo esc_html( $vial_size ); ?>
-			</span>
-			<?php endif; ?>
+		<?php if ( $vial_sizes ) : ?>
+		<?php foreach ( $vial_sizes as $vs_item ) : ?>
+		<span class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-sky-600 text-white border border-sky-500">
+			<i data-lucide="flask-conical" class="w-3.5 h-3.5" aria-hidden="true"></i>
+			<?php echo esc_html( $vs_item ); ?>
+		</span>
+		<?php endforeach; ?>
+		<?php endif; ?>
 
 			<?php foreach ( $badges as $badge ) : ?>
 			<span class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-brand-600 text-white border border-brand-500">
@@ -187,4 +201,37 @@ function peptideTocTracker() {
 
 <?php
 endwhile;
+
+// Inline script: if ?vial=Xmg is in the URL, pre-fill the calculator's
+// peptide_mg field after the calculator initialises on DOMContentLoaded.
+?>
+<script>
+(function() {
+	var params = new URLSearchParams( window.location.search );
+	var vialParam = params.get( 'vial' );
+	if ( ! vialParam ) return;
+	// Strip everything except digits and decimal point to get the mg number.
+	var mg = parseFloat( vialParam.replace( /[^0-9.]/g, '' ) );
+	if ( ! mg || mg <= 0 ) return;
+	function prefillCalc() {
+		document.querySelectorAll( '[data-field="peptide_mg"]' ).forEach( function( inp ) {
+			if ( inp.value !== String( mg ) ) {
+				inp.value = mg;
+				inp.dispatchEvent( new Event( 'input', { bubbles: true } ) );
+				inp.dispatchEvent( new Event( 'change', { bubbles: true } ) );
+			}
+		} );
+	}
+	if ( document.readyState === 'loading' ) {
+		document.addEventListener( 'DOMContentLoaded', function() {
+			// Small delay ensures initPeptideCalculator() has already run first.
+			setTimeout( prefillCalc, 150 );
+		} );
+	} else {
+		setTimeout( prefillCalc, 150 );
+	}
+})();
+</script>
+<?php
 get_footer();
+

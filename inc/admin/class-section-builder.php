@@ -156,10 +156,30 @@ class Peptide_Section_Builder {
 
 	// ─── Protocol Details Meta Box ───────────────────────────────────────────────
 
+	/**
+	 * Parse stored _vial_size into an array of strings.
+	 * Handles backward-compat: if stored value is a plain string, wrap in array.
+	 *
+	 * @param int $post_id
+	 * @return string[]
+	 */
+	public static function parse_vial_sizes( $post_id ) {
+		$raw = get_post_meta( $post_id, self::META_VIAL_SIZE, true );
+		if ( empty( $raw ) ) {
+			return array();
+		}
+		$decoded = json_decode( $raw, true );
+		if ( is_array( $decoded ) ) {
+			return array_values( array_filter( array_map( 'strval', $decoded ) ) );
+		}
+		// Plain string — backward compat.
+		return array( trim( (string) $raw ) );
+	}
+
 	public static function render_details_meta_box( $post ) {
 		wp_nonce_field( 'peptide_protocol_details', 'peptide_details_nonce' );
 
-		$vial_size  = get_post_meta( $post->ID, self::META_VIAL_SIZE, true );
+		$vial_sizes = self::parse_vial_sizes( $post->ID );
 		$badges     = get_post_meta( $post->ID, self::META_BADGES, true );
 		$linked_raw = get_post_meta( $post->ID, self::META_LINKED_PEPTIDES, true );
 		$linked_ids = is_array( $linked_raw ) ? $linked_raw : array();
@@ -184,16 +204,66 @@ class Peptide_Section_Builder {
 			.pd-peptide-checkboxes { display:flex; flex-direction:column; gap:6px; max-height:200px; overflow-y:auto; border:1px solid #ddd; border-radius:4px; padding:8px; background:#fafafa; }
 			.pd-peptide-checkboxes label { font-weight:normal !important; text-transform:none !important; display:flex; align-items:center; gap:6px; cursor:pointer; }
 			.pd-field-full { grid-column:1/-1; }
+			/* Vial size repeater */
+			.pd-vial-repeater { display:flex; flex-direction:column; gap:6px; }
+			.pd-vial-row { display:flex; align-items:center; gap:6px; }
+			.pd-vial-row input[type=text] { flex:1; width:auto !important; }
+			.pd-vial-remove { color:#b00; border-color:#b00 !important; background:#fff8f8 !important; font-weight:700; padding:4px 10px !important; line-height:1.4; }
+			.pd-vial-remove:hover { background:#ffe8e8 !important; }
+			.pd-vial-add-btn { margin-top:4px; }
 		</style>
 
+		<script>
+		(function() {
+			function addVialRow( val ) {
+				var repeater = document.getElementById( 'pd-vial-repeater' );
+				if ( ! repeater ) return;
+				var row = document.createElement( 'div' );
+				row.className = 'pd-vial-row';
+				var inp = document.createElement( 'input' );
+				inp.type = 'text';
+				inp.name = 'pd_vial_sizes[]';
+				inp.value = val || '';
+				inp.placeholder = 'e.g. 5 mg';
+				inp.style.flex = '1';
+				var btn = document.createElement( 'button' );
+				btn.type = 'button';
+				btn.className = 'button pd-vial-remove';
+				btn.innerHTML = '&times;';
+				btn.addEventListener( 'click', function() { row.remove(); } );
+				row.appendChild( inp );
+				row.appendChild( btn );
+				repeater.appendChild( row );
+				inp.focus();
+			}
+			document.addEventListener( 'DOMContentLoaded', function() {
+				document.querySelectorAll( '.pd-vial-remove' ).forEach( function( btn ) {
+					btn.addEventListener( 'click', function() {
+						btn.closest( '.pd-vial-row' ).remove();
+					} );
+				} );
+				var addBtn = document.getElementById( 'pd-vial-add' );
+				if ( addBtn ) {
+					addBtn.addEventListener( 'click', function() { addVialRow( '' ); } );
+				}
+			} );
+		})();
+		</script>
+
 		<div class="pd-details-grid">
-			<?php if ( ! $is_blend_or_stack ) : ?>
 			<div class="pd-field">
-				<label for="pd_vial_size"><?php esc_html_e( 'Vial Size', 'peptide-dictionary' ); ?></label>
-				<input type="text" id="pd_vial_size" name="pd_vial_size" value="<?php echo esc_attr( $vial_size ); ?>" placeholder="e.g. 5 mg, 10 mg, 30 mg">
-				<span class="description"><?php esc_html_e( 'Shown in page title and breadcrumbs.', 'peptide-dictionary' ); ?></span>
+				<label><?php esc_html_e( 'Vial Sizes', 'peptide-dictionary' ); ?></label>
+				<div id="pd-vial-repeater" class="pd-vial-repeater">
+					<?php foreach ( $vial_sizes as $size ) : ?>
+					<div class="pd-vial-row">
+						<input type="text" name="pd_vial_sizes[]" value="<?php echo esc_attr( $size ); ?>" placeholder="e.g. 5 mg">
+						<button type="button" class="button pd-vial-remove">&times;</button>
+					</div>
+					<?php endforeach; ?>
+				</div>
+				<button type="button" id="pd-vial-add" class="button pd-vial-add-btn">+ Add Size</button>
+				<span class="description"><?php esc_html_e( 'Available vial sizes (e.g. "5 mg", "10 mg"). Each becomes a clickable button on the archive.', 'peptide-dictionary' ); ?></span>
 			</div>
-			<?php endif; ?>
 
 			<div class="pd-field">
 				<label for="pd_badges"><?php esc_html_e( 'Badge Tags', 'peptide-dictionary' ); ?></label>
@@ -386,8 +456,16 @@ class Peptide_Section_Builder {
 		     isset( $_POST['peptide_details_nonce'] ) &&
 		     wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['peptide_details_nonce'] ) ), 'peptide_protocol_details' )
 		) {
-			if ( isset( $_POST['pd_vial_size'] ) ) {
-				update_post_meta( $post_id, self::META_VIAL_SIZE, sanitize_text_field( wp_unslash( $_POST['pd_vial_size'] ) ) );
+			// Vial sizes — stored as JSON array.
+			if ( isset( $_POST['pd_vial_sizes'] ) ) {
+				$sizes = array_values( array_filter( array_map(
+					function ( $s ) { return sanitize_text_field( wp_unslash( $s ) ); },
+					(array) $_POST['pd_vial_sizes']
+				) ) );
+				update_post_meta( $post_id, self::META_VIAL_SIZE, wp_json_encode( $sizes ) );
+			} else {
+				// All rows removed — save empty array.
+				update_post_meta( $post_id, self::META_VIAL_SIZE, wp_json_encode( array() ) );
 			}
 			if ( isset( $_POST['pd_badges'] ) ) {
 				update_post_meta( $post_id, self::META_BADGES, sanitize_text_field( wp_unslash( $_POST['pd_badges'] ) ) );

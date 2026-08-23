@@ -61,11 +61,11 @@ $archive_desc  = get_the_archive_description();
 					</a>
 					<?php endif; ?>
 
-					<h2 class="text-lg font-bold text-slate-900 leading-snug mb-2">
-						<a href="<?php the_permalink(); ?>" class="hover:text-brand-700 transition-colors">
-							<?php the_title(); ?>
-						</a>
-					</h2>
+				<h2 class="text-lg font-bold text-slate-900 leading-snug mb-2">
+					<a href="<?php the_permalink(); ?>" class="pd-card-title-link transition-colors">
+						<?php the_title(); ?>
+					</a>
+				</h2>
 
 					<p class="text-slate-500 text-sm leading-relaxed mb-4 flex-1">
 						<?php echo esc_html( wp_trim_words( get_the_excerpt() ?: strip_tags( get_the_content() ), 20, '...' ) ); ?>

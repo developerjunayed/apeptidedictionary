@@ -266,8 +266,8 @@
 }
 /* TinyMCE wraps the textarea inside a .wp-editor-wrap div */
 .psb-field--rich .wp-editor-wrap {
-	border: 1px solid #ddd;
-	border-radius: 5px;
+	border: none;
+	border-radius: 0;
 	overflow: visible;
 }
 .psb-field--rich .wp-editor-wrap .mce-tinymce,
@@ -296,7 +296,7 @@
 /* Quicktags bar (Text / Visual switcher row) */
 .psb-field--rich .wp-editor-tabs {
 	background: #f7faf9;
-	border-top: 1px solid #e3ede8;
+	border-top: none;
 }
 .psb-field--rich .wp-switch-editor {
 	font-size: 11px !important;
@@ -982,3 +982,12 @@
 	background: #f9fafb;
 }
 
+
+/* Field hint / optional description text */
+.psb-field-hint {
+	margin: 4px 0 0;
+	font-size: 11px;
+	color: #8c9bb5;
+	font-style: italic;
+	line-height: 1.4;
+}

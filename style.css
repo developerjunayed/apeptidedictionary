@@ -2402,3 +2402,15 @@ a.pd-protocol-card-btn:focus {
 .pd-mega-dropdown .pd-mega-cta:focus {
 	color: #fff !important;
 }
+/* Post/guide card title links */
+.pd-card-title-link,
+.pd-card-title-link:link,
+.pd-card-title-link:visited {
+	color: inherit;
+	text-decoration: none;
+}
+.pd-card-title-link:hover,
+.pd-card-title-link:focus {
+	color: #15803d !important;
+	text-decoration: none;
+}

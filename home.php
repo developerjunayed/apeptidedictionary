@@ -62,7 +62,7 @@ $post_count = wp_count_posts()->publish;
 					<?php endif; ?>
 
 					<h2 class="text-lg font-bold text-slate-900 leading-snug mb-2">
-						<a href="<?php the_permalink(); ?>" class="hover:text-brand-700 transition-colors">
+						<a href="<?php the_permalink(); ?>" class="pd-card-title-link transition-colors">
 							<?php the_title(); ?>
 						</a>
 					</h2>

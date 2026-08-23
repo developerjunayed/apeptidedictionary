@@ -138,12 +138,13 @@ if ( is_wp_error( $all_categories ) ) {
 				</div>
 			</div>
 
-			<!-- Bottom row: filter pills + result count -->
-			<div class="pt-3 border-t border-slate-100 flex flex-wrap gap-2 items-center justify-between">
+		<!-- Filter rows: Category + Type in separate labeled rows -->
+		<div class="pt-3 border-t border-slate-100 space-y-2.5">
 
-				<div class="flex flex-wrap gap-1.5" role="group" aria-label="Filters">
-
-					<!-- Category pills -->
+			<!-- Row 1: Category filters -->
+			<div class="flex flex-wrap items-center gap-2">
+				<span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 shrink-0 w-full sm:w-auto sm:mr-1">Filter by Category:</span>
+				<div class="flex flex-wrap gap-1.5" role="group" aria-label="Category filters">
 					<button @click="category = 'all'; resetAndFetch()"
 					        :class="category === 'all' ? 'bg-brand-500 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'"
 					        class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all">
@@ -156,22 +157,27 @@ if ( is_wp_error( $all_categories ) ) {
 						<?php echo esc_html( $cat->name ); ?>
 					</button>
 					<?php endforeach; ?>
+				</div>
+			</div>
 
-					<span class="w-px bg-slate-200 mx-1 self-stretch hidden sm:block" aria-hidden="true"></span>
-
-					<!-- Type pills -->
-					<button @click="type = 'all'; resetAndFetch()"
-					        :class="type === 'all' ? 'bg-slate-800 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'"
-					        class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all">
-						All Types
-					</button>
-					<?php foreach ( $type_labels as $type_slug => $type_label ) : ?>
-					<button @click="type = '<?php echo esc_js( $type_slug ); ?>'; resetAndFetch()"
-					        :class="type === '<?php echo esc_js( $type_slug ); ?>' ? 'bg-slate-800 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'"
-					        class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all">
-						<?php echo esc_html( $type_label ); ?>
-					</button>
-					<?php endforeach; ?>
+			<!-- Row 2: Type filters + result count + clear -->
+			<div class="flex flex-wrap items-center justify-between gap-2">
+				<div class="flex flex-wrap items-center gap-2">
+					<span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 shrink-0 w-full sm:w-auto sm:mr-1">Filter by Type:</span>
+					<div class="flex flex-wrap gap-1.5" role="group" aria-label="Type filters">
+						<button @click="type = 'all'; resetAndFetch()"
+						        :class="type === 'all' ? 'bg-slate-800 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'"
+						        class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all">
+							All Types
+						</button>
+						<?php foreach ( $type_labels as $type_slug => $type_label ) : ?>
+						<button @click="type = '<?php echo esc_js( $type_slug ); ?>'; resetAndFetch()"
+						        :class="type === '<?php echo esc_js( $type_slug ); ?>' ? 'bg-slate-800 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'"
+						        class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all">
+							<?php echo esc_html( $type_label ); ?>
+						</button>
+						<?php endforeach; ?>
+					</div>
 
 					<!-- Clear all -->
 					<button x-show="search || category !== 'all' || type !== 'all'"
@@ -195,6 +201,8 @@ if ( is_wp_error( $all_categories ) ) {
 					<span x-show="isLoading" class="animate-pulse">Loading…</span>
 				</div>
 			</div>
+
+		</div>
 		</div>
 
 	</div>

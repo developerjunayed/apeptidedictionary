@@ -153,7 +153,19 @@ function pd_archive_collect_posts( WP_Query $query ) {
 		$query->the_post();
 		$pid        = get_the_ID();
 		$post_type  = get_post_type();
-		$vial_size  = get_post_meta( $pid, '_vial_size', true );
+
+		// Parse vial sizes — stored as JSON array; plain-string for backward compat.
+		$vial_raw   = get_post_meta( $pid, '_vial_size', true );
+		$vial_sizes = array();
+		if ( ! empty( $vial_raw ) ) {
+			$decoded = json_decode( $vial_raw, true );
+			if ( is_array( $decoded ) ) {
+				$vial_sizes = array_values( array_filter( array_map( 'strval', $decoded ) ) );
+			} else {
+				$vial_sizes = array( trim( (string) $vial_raw ) );
+			}
+		}
+
 		$badges_raw = get_post_meta( $pid, '_protocol_badges', true );
 		$badges     = $badges_raw
 			? array_values( array_filter( array_map( 'trim', explode( ',', $badges_raw ) ) ) )
@@ -171,7 +183,8 @@ function pd_archive_collect_posts( WP_Query $query ) {
 			'permalink'  => get_permalink(),
 			'type_label' => $type_label,
 			'cat_label'  => $cat_label,
-			'vial_size'  => $vial_size ?: '',
+			'vial_size'  => $vial_sizes ? implode( ', ', $vial_sizes ) : '',
+			'vial_sizes' => $vial_sizes,
 			'badges'     => $badges,
 			'featured'   => ! empty( $badges ),
 			'dose'       => $dosage['dose']       ?? '',
@@ -227,7 +240,7 @@ function pd_archive_render_grid( array $posts ) {
 	if ( empty( $posts ) ) {
 		return '';
 	}
-	$home = home_url( '/#calculator' );
+	$calc_url = PD_Theme_Pages::calculator_permalink();
 	ob_start();
 	foreach ( $posts as $p ) :
 		$cat = $p['cat_label'] ?: $p['type_label'];
@@ -256,8 +269,21 @@ function pd_archive_render_grid( array $posts ) {
 
 				<div class="grid grid-cols-2 gap-2 bg-slate-50 p-3 rounded-xl border border-slate-100 text-xs mb-4 mt-4">
 					<div>
-						<span class="text-[10px] uppercase text-slate-400 font-bold block">Vial Size</span>
-						<span class="font-mono font-bold text-slate-800"><?php echo esc_html( $p['vial_size'] ?: '—' ); ?></span>
+						<span class="text-[10px] uppercase text-slate-400 font-bold block mb-0.5">Vial Size</span>
+						<?php if ( ! empty( $p['vial_sizes'] ) ) : ?>
+						<div class="flex flex-wrap gap-1">
+							<?php foreach ( $p['vial_sizes'] as $size ) :
+								$size_slug = strtolower( preg_replace( '/\s+/', '', $size ) );
+							?>
+							<a href="<?php echo esc_url( add_query_arg( 'vial', $size_slug, $p['permalink'] ) ); ?>"
+							   class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100 transition-colors font-mono whitespace-nowrap">
+								<?php echo esc_html( $size ); ?>
+							</a>
+							<?php endforeach; ?>
+						</div>
+						<?php else : ?>
+						<span class="font-mono font-bold text-slate-800">—</span>
+						<?php endif; ?>
 					</div>
 					<div>
 						<span class="text-[10px] uppercase text-slate-400 font-bold block">Frequency</span>
@@ -290,10 +316,10 @@ function pd_archive_render_grid( array $posts ) {
 					<i data-lucide="link-2" class="w-3.5 h-3.5 mr-1.5" aria-hidden="true"></i>
 					View Protocol
 				</a>
-				<a href="<?php echo esc_url( $home ); ?>"
+				<a href="<?php echo esc_url( $calc_url ); ?>"
 				   class="flex-1 py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold rounded-xl transition-all shadow-sm flex items-center justify-center">
 					<i data-lucide="calculator" class="w-3.5 h-3.5 mr-1.5" aria-hidden="true"></i>
-					Calc Math
+					Calculator
 				</a>
 			</div>
 		</div>
@@ -325,7 +351,22 @@ function pd_archive_render_table( array $posts ) {
 				</span>
 				<span class="text-[10px] text-slate-400"><?php echo esc_html( $p['type_label'] ); ?></span>
 			</td>
-			<td class="p-4 font-mono font-bold text-slate-800"><?php echo esc_html( $p['vial_size'] ?: '—' ); ?></td>
+			<td class="p-4">
+			<?php if ( ! empty( $p['vial_sizes'] ) ) : ?>
+			<div class="flex flex-wrap gap-1">
+				<?php foreach ( $p['vial_sizes'] as $size ) :
+					$size_slug = strtolower( preg_replace( '/\s+/', '', $size ) );
+				?>
+				<a href="<?php echo esc_url( add_query_arg( 'vial', $size_slug, $p['permalink'] ) ); ?>"
+				   class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100 transition-colors font-mono whitespace-nowrap">
+					<?php echo esc_html( $size ); ?>
+				</a>
+				<?php endforeach; ?>
+			</div>
+			<?php else : ?>
+			<span class="font-mono font-bold text-slate-800">—</span>
+			<?php endif; ?>
+		</td>
 			<td class="p-4 font-mono font-bold text-slate-800"><?php echo esc_html( $p['dose'] ?: '—' ); ?></td>
 			<td class="p-4 text-slate-600 font-medium"><?php echo esc_html( $p['frequency'] ?: '—' ); ?></td>
 			<td class="p-4 font-mono text-slate-600"><?php echo esc_html( $p['half_life'] ?: '—' ); ?></td>

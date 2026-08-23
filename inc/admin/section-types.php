@@ -26,10 +26,11 @@ function peptide_toc_field() {
 /** Shared Lucide icon picker for section titles. */
 function peptide_icon_field( $default = 'file-text' ) {
 	return array(
-		'key'     => 'icon',
-		'label'   => 'Section Icon',
-		'type'    => 'icon_picker',
-		'default' => $default,
+		'key'         => 'icon',
+		'label'       => 'Section Icon',
+		'type'        => 'icon_picker',
+		'default'     => $default,
+		'description' => 'Optional — leave as-is to use the default icon, or set to "none" to hide the icon entirely.',
 	);
 }
 
@@ -60,14 +61,15 @@ function peptide_get_section_types() {
 			'context'     => 'all',
 			'description' => 'Flexible content builder — compose titles, descriptions, lists, alerts, and images as individual blocks.',
 			'fields'      => array(
-				array(
-					'key'         => 'title',
-					'label'       => 'Section Title',
-					'type'        => 'text',
-					'placeholder' => 'e.g. How It Works',
-				),
-				peptide_toc_field(),
-				peptide_icon_field( 'file-text' ),
+			array(
+				'key'         => 'title',
+				'label'       => 'Section Title',
+				'type'        => 'text',
+				'placeholder' => 'e.g. How It Works',
+				'description' => 'Optional — if left blank the section heading and icon are hidden on the frontend.',
+			),
+			peptide_toc_field(),
+			peptide_icon_field( 'file-text' ),
 				// Signals section-builder.js to render the dynamic blocks UI.
 				array(
 					'key'  => 'blocks',

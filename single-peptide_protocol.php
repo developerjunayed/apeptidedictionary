@@ -115,18 +115,27 @@ while ( have_posts() ) :
 				<?php echo esc_html( $reading_mins ); ?> min read
 			</span>
 
+	<?php if ( $linked_name && $linked_url ) : ?>
+	<a href="<?php echo esc_url( $linked_url ); ?>"
+	   class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-secondary-600 hover:bg-secondary-500 text-white border border-secondary-500 transition-colors"
+	   style="background:#2176ae;border-color:#1a5f8a;color:#fff!important;" title="<?php esc_attr_e( 'Linked Peptide', 'peptide-dictionary' ); ?>">
+		<i data-lucide="link-2" class="w-3.5 h-3.5" aria-hidden="true"></i>
+		<?php echo esc_html( $linked_name ); ?>
+	</a>
+	<?php endif; ?>
+
 	<?php if ( $vial_sizes ) : ?>
 	<?php foreach ( $vial_sizes as $vs_item ) :
 		$vs_url = ( ! empty( $vs_item['post_id'] ) ) ? get_permalink( (int) $vs_item['post_id'] ) : false;
 	?>
 	<?php if ( $vs_url ) : ?>
 	<a href="<?php echo esc_url( $vs_url ); ?>"
-	   class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-sky-600 hover:bg-sky-500 text-white border border-sky-500 transition-colors">
+	   class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-brand-600 hover:bg-brand-700 text-white border border-brand-500 transition-colors" style="color:#fff!important;">
 		<i data-lucide="flask-conical" class="w-3.5 h-3.5" aria-hidden="true"></i>
 		<?php echo esc_html( $vs_item['label'] ); ?>
 	</a>
 	<?php else : ?>
-	<span class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-sky-600 text-white border border-sky-500">
+	<span class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-brand-600 text-white border border-brand-500" style="color:#fff!important;">
 		<i data-lucide="flask-conical" class="w-3.5 h-3.5" aria-hidden="true"></i>
 		<?php echo esc_html( $vs_item['label'] ); ?>
 	</span>

@@ -277,3 +277,12 @@ require get_template_directory() . '/inc/setup/class-theme-pages.php';
 require get_template_directory() . '/inc/ajax-protocol-request.php';
 require get_template_directory() . '/inc/shortcodes/shortcode-calculator.php';
 
+/**
+ * Inject secondary-colour link styles into every TinyMCE visual-editor pane
+ * (used by the section builder rich-text fields and the Gutenberg classic block).
+ */
+add_filter( 'mce_css', function ( $css ) {
+	$editor_css = get_template_directory_uri() . '/assets/css/admin/tinymce-content.css';
+	return $css ? $css . ',' . $editor_css : $editor_css;
+} );
+

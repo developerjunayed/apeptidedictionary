@@ -1,0 +1,24 @@
+/*
+ * Styles injected into every TinyMCE visual-editor content pane.
+ * Keeps the link colour consistent with the theme's secondary colour.
+ */
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 14px;
+    color: #1e293b;
+    line-height: 1.6;
+}
+
+a,
+a:link,
+a:visited {
+    color: #3498db;
+    text-decoration: underline;
+}
+
+a:hover,
+a:focus {
+    color: #2176ae;
+    text-decoration: underline;
+}

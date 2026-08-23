@@ -414,26 +414,38 @@ $type_labels = array(
 				<div class="mb-4"></div>
 				<?php endif; ?>
 
-			<div class="space-y-2 text-xs text-gray-600 border-t border-emerald-100/60 pt-4 mb-4">
-				<?php if ( ! empty( $vial_variants ) ) : ?>
-				<div>
-					<span class="text-[10px] font-semibold uppercase tracking-wider text-gray-400 block mb-1.5"><?php esc_html_e( 'Available Sizes', 'peptide-dictionary' ); ?></span>
-					<div class="flex flex-wrap gap-1.5">
-						<?php foreach ( $vial_variants as $vv ) :
-							$vv_url = ( ! empty( $vv['post_id'] ) ) ? get_permalink( (int) $vv['post_id'] ) : get_permalink();
-							if ( ! $vv_url ) { $vv_url = get_permalink(); }
-						?>
-						<a href="<?php echo esc_url( $vv_url ); ?>"
-						   class="inline-flex items-center px-2.5 py-1 rounded-lg text-[11px] font-bold bg-brand-50 text-brand-700 border border-brand-200 hover:bg-brand-100 hover:border-brand-400 transition-all font-mono whitespace-nowrap">
-							<?php echo esc_html( $vv['label'] ); ?>
-						</a>
-						<?php endforeach; ?>
-					</div>
-				</div>
-				<?php elseif ( get_the_excerpt() ) : ?>
-				<div class="text-gray-500 line-clamp-2"><?php the_excerpt(); ?></div>
-				<?php endif; ?>
+		<div class="space-y-2 text-xs text-gray-600 border-t border-emerald-100/60 pt-4 mb-4">
+			<?php
+			// Show the first vial label as plain-text info (compact).
+			$first_vial_label = ! empty( $vial_variants ) ? $vial_variants[0]['label'] : '';
+			if ( $first_vial_label ) :
+			?>
+			<div class="flex items-center gap-3 text-[11px]">
+				<span class="uppercase tracking-wider text-gray-400 font-semibold">Vial</span>
+				<span class="font-mono font-bold text-slate-700"><?php echo esc_html( $first_vial_label ); ?></span>
 			</div>
+			<?php endif; ?>
+
+			<?php if ( ! empty( $vial_variants ) ) : ?>
+			<div>
+				<span class="text-[10px] font-semibold uppercase tracking-wider text-gray-400 block mb-1.5"><?php esc_html_e( 'Available Sizes', 'peptide-dictionary' ); ?></span>
+				<div class="flex flex-wrap gap-1.5">
+					<?php foreach ( $vial_variants as $vv ) :
+						$vv_url = ( ! empty( $vv['post_id'] ) ) ? get_permalink( (int) $vv['post_id'] ) : get_permalink();
+						if ( ! $vv_url ) { $vv_url = get_permalink(); }
+					?>
+					<a href="<?php echo esc_url( $vv_url ); ?>"
+					   class="inline-flex items-center px-2.5 py-1 rounded-lg text-[11px] font-bold bg-brand-600 hover:bg-brand-700 text-white border-0 transition-all font-mono whitespace-nowrap shadow-sm"
+					   style="color:#fff!important;">
+						<?php echo esc_html( $vv['label'] ); ?>
+					</a>
+					<?php endforeach; ?>
+				</div>
+			</div>
+			<?php elseif ( get_the_excerpt() ) : ?>
+			<div class="text-gray-500 line-clamp-2"><?php the_excerpt(); ?></div>
+			<?php endif; ?>
+		</div>
 			</div>
 
 			<?php if ( empty( $vial_variants ) ) : ?>

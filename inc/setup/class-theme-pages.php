@@ -134,15 +134,29 @@ class PD_Theme_Pages {
 			flush_rewrite_rules( false );
 		}
 
-		// Only set show_on_front = 'page' when page_on_front is already pointing
-		// at a valid published page. NEVER set it when page_on_front is 0 — that
-		// would make WordPress show the blog (home.php) instead of the front page.
+		// Ensure page_on_front points at the managed "home" page.
 		$front_id = (int) get_option( 'page_on_front' );
-		if ( $front_id && 'publish' === get_post_status( $front_id ) ) {
+		if ( ! $front_id || 'publish' !== get_post_status( $front_id ) ) {
+			$home_pages = get_posts( array(
+				'name'           => 'home',
+				'post_type'      => 'page',
+				'post_status'    => 'publish',
+				'posts_per_page' => 1,
+				'fields'         => 'ids',
+			) );
+			if ( $home_pages ) {
+				$front_id = $home_pages[0];
+				update_option( 'page_on_front', $front_id );
+			}
+		}
+
+		// Set show_on_front = 'page' only when both IDs resolve to published pages.
+		if ( $blog_id && $front_id
+			&& 'publish' === get_post_status( (int) $blog_id )
+			&& 'publish' === get_post_status( (int) $front_id )
+		) {
 			update_option( 'show_on_front', 'page' );
 		}
-		// If page_on_front is 0 or stale, don't touch show_on_front — let the
-		// admin set it via Settings > Reading. We never want to guess wrong.
 
 		set_transient( 'pd_blog_page_synced', 1, HOUR_IN_SECONDS );
 	}
@@ -159,6 +173,17 @@ class PD_Theme_Pages {
 	 */
 	public static function definitions() {
 		return array(
+
+			// Static front page — WordPress uses front-page.php for this.
+			// No template meta, no content. Only purpose: give page_on_front an ID.
+			'home' => array(
+				'title'       => __( 'Home', 'peptide-dictionary' ),
+				'template'    => '',
+				'setting_key' => '',  // Not a settings field — synced via page_on_front.
+				'label'       => __( 'Homepage', 'peptide-dictionary' ),
+				'description' => __( 'Static front page. WordPress uses front-page.php to render it.', 'peptide-dictionary' ),
+				'content'     => '',
+			),
 
 			// Custom page template — no block content needed.
 			'auth' => array(
@@ -616,15 +641,18 @@ BLOCK;
 				$opts[ $def['setting_key'] ] = $page_id;
 			}
 
-			// Blog page: also sync WordPress page_for_posts on creation.
-			if ( 'blog' === $slug ) {
-				if ( (int) get_option( 'page_for_posts' ) !== $page_id ) {
-					update_option( 'page_for_posts', $page_id );
-					// Only mark show_on_front = 'page' when page_on_front is valid.
-					$front_id = (int) get_option( 'page_on_front' );
-					if ( $front_id && 'publish' === get_post_status( $front_id ) ) {
-						update_option( 'show_on_front', 'page' );
-					}
+			// Blog page: sync page_for_posts.
+			if ( 'blog' === $slug && (int) get_option( 'page_for_posts' ) !== $page_id ) {
+				update_option( 'page_for_posts', $page_id );
+				delete_transient( 'pd_blog_page_synced' );
+			}
+
+			// Home page: sync page_on_front + show_on_front.
+			if ( 'home' === $slug ) {
+				update_option( 'page_on_front', $page_id );
+				$pfp = (int) get_option( 'page_for_posts' );
+				if ( $pfp && 'publish' === get_post_status( $pfp ) ) {
+					update_option( 'show_on_front', 'page' );
 				}
 				delete_transient( 'pd_blog_page_synced' );
 			}

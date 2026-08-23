@@ -282,29 +282,29 @@ function pd_archive_render_grid( array $posts ) {
 					<?php echo esc_html( $p['title'] ); ?>
 				</h2>
 
-				<div class="grid grid-cols-2 gap-2 bg-slate-50 p-3 rounded-xl border border-slate-100 text-xs mb-4 mt-4">
-				<div>
-					<span class="text-[10px] uppercase text-slate-400 font-bold block mb-0.5">Vial Size</span>
-					<?php if ( ! empty( $p['vial_sizes'] ) ) : ?>
-					<div class="flex flex-wrap gap-1">
-						<?php foreach ( $p['vial_sizes'] as $variant ) :
-							$btn_url = ( ! empty( $variant['post_id'] ) )
-								? get_permalink( (int) $variant['post_id'] )
-								: $p['permalink'];
-							if ( ! $btn_url ) {
-								$btn_url = $p['permalink'];
-							}
-						?>
-						<a href="<?php echo esc_url( $btn_url ); ?>"
-						   class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100 transition-colors font-mono whitespace-nowrap">
-							<?php echo esc_html( $variant['label'] ); ?>
-						</a>
-						<?php endforeach; ?>
-					</div>
-					<?php else : ?>
-					<span class="font-mono font-bold text-slate-800">—</span>
-					<?php endif; ?>
+			<div class="grid grid-cols-2 gap-2 bg-slate-50 p-3 rounded-xl border border-slate-100 text-xs mb-4 mt-4">
+			<div>
+				<span class="text-[10px] uppercase text-slate-400 font-bold block mb-0.5">Vial Size</span>
+				<?php if ( ! empty( $p['vial_sizes'] ) ) : ?>
+				<div class="flex flex-wrap gap-1">
+					<?php foreach ( $p['vial_sizes'] as $variant ) :
+						$btn_url = ( ! empty( $variant['post_id'] ) )
+							? get_permalink( (int) $variant['post_id'] )
+							: $p['permalink'];
+						if ( ! $btn_url ) {
+							$btn_url = $p['permalink'];
+						}
+					?>
+					<a href="<?php echo esc_url( $btn_url ); ?>"
+					   class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-brand-50 text-brand-700 border border-brand-200 hover:bg-brand-100 hover:border-brand-400 transition-colors font-mono whitespace-nowrap">
+						<?php echo esc_html( $variant['label'] ); ?>
+					</a>
+					<?php endforeach; ?>
 				</div>
+				<?php else : ?>
+				<span class="font-mono font-bold text-slate-800">—</span>
+				<?php endif; ?>
+			</div>
 					<div>
 						<span class="text-[10px] uppercase text-slate-400 font-bold block">Frequency</span>
 						<span class="font-medium text-slate-700"><?php echo esc_html( $p['frequency'] ?: '—' ); ?></span>
@@ -330,18 +330,32 @@ function pd_archive_render_grid( array $posts ) {
 				<?php endif; ?>
 			</div>
 
-			<div class="pt-4 border-t border-slate-100 flex items-center space-x-2">
-				<a href="<?php echo esc_url( $p['permalink'] ); ?>"
-				   class="flex-1 py-2.5 px-3 bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold rounded-xl transition-all flex items-center justify-center">
-					<i data-lucide="link-2" class="w-3.5 h-3.5 mr-1.5" aria-hidden="true"></i>
-					View Protocol
-				</a>
-				<a href="<?php echo esc_url( $calc_url ); ?>"
-				   class="flex-1 py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold rounded-xl transition-all shadow-sm flex items-center justify-center">
-					<i data-lucide="calculator" class="w-3.5 h-3.5 mr-1.5" aria-hidden="true"></i>
-					Calculator
-				</a>
+		<div class="pt-4 border-t border-slate-100">
+			<?php if ( ! empty( $p['vial_sizes'] ) ) : ?>
+			<div>
+				<span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block mb-1.5">Available Sizes</span>
+				<div class="flex flex-wrap gap-1.5">
+					<?php foreach ( $p['vial_sizes'] as $variant ) :
+						$card_url = ( ! empty( $variant['post_id'] ) )
+							? get_permalink( (int) $variant['post_id'] )
+							: $p['permalink'];
+						if ( ! $card_url ) { $card_url = $p['permalink']; }
+					?>
+					<a href="<?php echo esc_url( $card_url ); ?>"
+					   class="inline-flex items-center px-3 py-1.5 rounded-lg text-[11px] font-bold bg-brand-50 text-brand-700 border border-brand-200 hover:bg-brand-100 hover:border-brand-400 transition-all font-mono whitespace-nowrap">
+						<?php echo esc_html( $variant['label'] ); ?>
+					</a>
+					<?php endforeach; ?>
+				</div>
 			</div>
+			<?php else : ?>
+			<a href="<?php echo esc_url( $p['permalink'] ); ?>"
+			   class="w-full py-2.5 px-3 bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold rounded-xl transition-all flex items-center justify-center" style="color:#fff!important;">
+				<i data-lucide="link-2" class="w-3.5 h-3.5 mr-1.5" aria-hidden="true"></i>
+				View Protocol
+			</a>
+			<?php endif; ?>
+		</div>
 		</div>
 		<?php
 	endforeach;
@@ -372,25 +386,25 @@ function pd_archive_render_table( array $posts ) {
 				<span class="text-[10px] text-slate-400"><?php echo esc_html( $p['type_label'] ); ?></span>
 			</td>
 		<td class="p-4">
-		<?php if ( ! empty( $p['vial_sizes'] ) ) : ?>
-		<div class="flex flex-wrap gap-1">
-			<?php foreach ( $p['vial_sizes'] as $variant ) :
-				$btn_url = ( ! empty( $variant['post_id'] ) )
-					? get_permalink( (int) $variant['post_id'] )
-					: $p['permalink'];
-				if ( ! $btn_url ) {
-					$btn_url = $p['permalink'];
-				}
-			?>
-			<a href="<?php echo esc_url( $btn_url ); ?>"
-			   class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100 transition-colors font-mono whitespace-nowrap">
-				<?php echo esc_html( $variant['label'] ); ?>
-			</a>
-			<?php endforeach; ?>
-		</div>
-		<?php else : ?>
-		<span class="font-mono font-bold text-slate-800">—</span>
-		<?php endif; ?>
+	<?php if ( ! empty( $p['vial_sizes'] ) ) : ?>
+	<div class="flex flex-wrap gap-1">
+		<?php foreach ( $p['vial_sizes'] as $variant ) :
+			$btn_url = ( ! empty( $variant['post_id'] ) )
+				? get_permalink( (int) $variant['post_id'] )
+				: $p['permalink'];
+			if ( ! $btn_url ) {
+				$btn_url = $p['permalink'];
+			}
+		?>
+		<a href="<?php echo esc_url( $btn_url ); ?>"
+		   class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-brand-50 text-brand-700 border border-brand-200 hover:bg-brand-100 hover:border-brand-400 transition-colors font-mono whitespace-nowrap">
+			<?php echo esc_html( $variant['label'] ); ?>
+		</a>
+		<?php endforeach; ?>
+	</div>
+	<?php else : ?>
+	<span class="font-mono font-bold text-slate-800">—</span>
+	<?php endif; ?>
 	</td>
 			<td class="p-4 font-mono font-bold text-slate-800"><?php echo esc_html( $p['dose'] ?: '—' ); ?></td>
 			<td class="p-4 text-slate-600 font-medium"><?php echo esc_html( $p['frequency'] ?: '—' ); ?></td>

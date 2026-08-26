@@ -1,22 +1,16 @@
-﻿/*!
+﻿/**
 Theme Name: Peptide Dictionary
-Theme URI: http://underscores.me/
-Author: Underscores.me
-Author URI: http://underscores.me/
-Description: Description
+Theme URI: https://devjoo.com/peptide-dictionary/
+Author: Devjoo
+Author URI: https://devjoo.com/
+Description: A lightweight, high-performance WordPress theme designed specifically for peptide research databases, dosage protocols, and scientific archives. Features clean, structured content layouts, seamless Custom Post Type integration, and fully responsive typography optimized for readability and fast page load times.
 Version: 1.0.0
-Tested up to: 5.4
-Requires PHP: 5.6
+Tested up to: 6.6
+Requires PHP: 7.4
 License: GNU General Public License v2 or later
 License URI: LICENSE
 Text Domain: peptide-dictionary
-Tags: custom-background, custom-logo, custom-menu, featured-images, threaded-comments, translation-ready
-
-This theme, like WordPress, is licensed under the GPL.
-Use it to make something cool, have fun, and share what you've learned.
-
-Peptide Dictionary is based on Underscores https://underscores.me/, (C) 2012-2020 Automattic, Inc.
-Underscores is distributed under the terms of the GNU GPL v2 or later.
+Tags: dosage protocols, peptide research, scientific archives, custom post types, responsive design, fast loading, clean layouts
 
 Normalizing styles have been helped along thanks to the fine work of
 Nicolas Gallagher and Jonathan Neal https://necolas.github.io/normalize.css/

@@ -139,11 +139,11 @@ if ( is_wp_error( $all_categories ) ) {
 			</div>
 
 		<!-- Filter rows: Category + Type in separate labeled rows -->
-		<div class="pt-3 border-t border-slate-100 space-y-2.5">
+		<div class="pt-3 border-t border-slate-100 space-y-3">
 
 			<!-- Row 1: Category filters -->
-			<div class="flex flex-wrap items-center gap-2">
-				<span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 shrink-0 w-full sm:w-auto sm:mr-1">Filter by Category:</span>
+			<div class="space-y-1.5">
+				<span class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Filter by Category:</span>
 				<div class="flex flex-wrap gap-1.5" role="group" aria-label="Category filters">
 					<button @click="category = 'all'; resetAndFetch()"
 					        :class="category === 'all' ? 'bg-brand-500 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'"
@@ -160,24 +160,36 @@ if ( is_wp_error( $all_categories ) ) {
 				</div>
 			</div>
 
-			<!-- Row 2: Type filters + result count + clear -->
-			<div class="flex flex-wrap items-center justify-between gap-2">
-				<div class="flex flex-wrap items-center gap-2">
-					<span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 shrink-0 w-full sm:w-auto sm:mr-1">Filter by Type:</span>
-					<div class="flex flex-wrap gap-1.5" role="group" aria-label="Type filters">
-						<button @click="type = 'all'; resetAndFetch()"
-						        :class="type === 'all' ? 'bg-slate-800 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'"
-						        class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all">
-							All Types
-						</button>
-						<?php foreach ( $type_labels as $type_slug => $type_label ) : ?>
-						<button @click="type = '<?php echo esc_js( $type_slug ); ?>'; resetAndFetch()"
-						        :class="type === '<?php echo esc_js( $type_slug ); ?>' ? 'bg-slate-800 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'"
-						        class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all">
-							<?php echo esc_html( $type_label ); ?>
-						</button>
-						<?php endforeach; ?>
+			<!-- Row 2: Type filters -->
+			<div class="space-y-1.5">
+				<div class="flex flex-wrap items-center justify-between gap-2">
+					<span class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Filter by Type:</span>
+					<!-- Result count -->
+					<div class="text-xs font-medium text-slate-500 shrink-0">
+						<span x-show="!isLoading && found > 0">
+							Showing
+							<strong class="text-slate-900 font-mono" x-text="pageStart + '–' + pageEnd"></strong>
+							of
+							<strong class="text-slate-900 font-mono" x-text="found"></strong>
+							entries
+						</span>
+						<span x-show="!isLoading && found === 0">No results</span>
+						<span x-show="isLoading" class="animate-pulse">Loading…</span>
 					</div>
+				</div>
+				<div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Type filters">
+					<button @click="type = 'all'; resetAndFetch()"
+					        :class="type === 'all' ? 'bg-slate-800 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'"
+					        class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all">
+						All Types
+					</button>
+					<?php foreach ( $type_labels as $type_slug => $type_label ) : ?>
+					<button @click="type = '<?php echo esc_js( $type_slug ); ?>'; resetAndFetch()"
+					        :class="type === '<?php echo esc_js( $type_slug ); ?>' ? 'bg-slate-800 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'"
+					        class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all">
+						<?php echo esc_html( $type_label ); ?>
+					</button>
+					<?php endforeach; ?>
 
 					<!-- Clear all -->
 					<button x-show="search || category !== 'all' || type !== 'all'"
@@ -186,19 +198,6 @@ if ( is_wp_error( $all_categories ) ) {
 						<i data-lucide="x" class="w-3 h-3" aria-hidden="true"></i>
 						Clear
 					</button>
-				</div>
-
-				<!-- Result count -->
-				<div class="text-xs font-medium text-slate-500 shrink-0">
-					<span x-show="!isLoading && found > 0">
-						Showing
-						<strong class="text-slate-900 font-mono" x-text="pageStart + '–' + pageEnd"></strong>
-						of
-						<strong class="text-slate-900 font-mono" x-text="found"></strong>
-						entries
-					</span>
-					<span x-show="!isLoading && found === 0">No results</span>
-					<span x-show="isLoading" class="animate-pulse">Loading…</span>
 				</div>
 			</div>
 
@@ -352,7 +351,46 @@ function peptideArchive() {
 		},
 
 		init() {
+			const params = new URLSearchParams( window.location.search );
+			const allowedTypes = [ 'peptide_protocol', 'peptide_blend', 'peptide_stack' ];
+			const urlType = params.get( 'type' );
+			const urlCat  = params.get( 'category' );
+			const urlSort = params.get( 'sort' );
+			const urlQ    = params.get( 's' ) || params.get( 'q' ) || params.get( 'search' );
+
+			if ( urlType && allowedTypes.includes( urlType ) ) {
+				this.type = urlType;
+			}
+			if ( urlCat ) {
+				this.category = urlCat;
+			}
+			if ( urlSort && [ 'name', 'featured', 'newest', 'type' ].includes( urlSort ) ) {
+				this.sort = urlSort;
+			}
+			if ( urlQ ) {
+				this.search = urlQ;
+			}
+
 			this.fetch();
+		},
+
+		syncUrl() {
+			const params = new URLSearchParams();
+			if ( this.search ) {
+				params.set( 'search', this.search );
+			}
+			if ( this.category && this.category !== 'all' ) {
+				params.set( 'category', this.category );
+			}
+			if ( this.type && this.type !== 'all' ) {
+				params.set( 'type', this.type );
+			}
+			if ( this.sort && this.sort !== 'name' ) {
+				params.set( 'sort', this.sort );
+			}
+			const qs = params.toString();
+			const next = window.location.pathname + ( qs ? '?' + qs : '' );
+			window.history.replaceState( {}, '', next );
 		},
 
 		setView( mode ) {
@@ -364,6 +402,7 @@ function peptideArchive() {
 
 		resetAndFetch() {
 			this.page = 1;
+			this.syncUrl();
 			this.fetch();
 		},
 

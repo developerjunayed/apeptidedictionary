@@ -192,19 +192,27 @@ function pd_archive_collect_posts( WP_Query $query ) {
 		$type_label = $type_labels[ $post_type ] ?? 'Protocol';
 		$dosage     = pd_archive_extract_dosage( $pid );
 
+		$vial_parts = function_exists( 'pd_split_vial_variants' )
+			? pd_split_vial_variants( $vial_sizes )
+			: array(
+				'composition' => $vial_sizes[0]['label'] ?? '',
+				'sizes'       => $vial_sizes,
+			);
+
 		$posts_data[] = array(
-			'id'         => $pid,
-			'title'      => get_the_title(),
-			'permalink'  => get_permalink(),
-			'type_label' => $type_label,
-			'cat_label'  => $cat_label,
-			'vial_size'  => $vial_sizes ? implode( ', ', array_column( $vial_sizes, 'label' ) ) : '',
-			'vial_sizes' => $vial_sizes,
-			'badges'     => $badges,
-			'featured'   => ! empty( $badges ),
-			'dose'       => $dosage['dose']       ?? '',
-			'frequency'  => $dosage['frequency']  ?? '',
-			'half_life'  => $dosage['half_life']  ?? '',
+			'id'          => $pid,
+			'title'       => get_the_title(),
+			'permalink'   => get_permalink(),
+			'type_label'  => $type_label,
+			'cat_label'   => $cat_label,
+			'vial_size'   => $vial_parts['composition'] ?: ( $vial_sizes ? implode( ', ', array_column( $vial_sizes, 'label' ) ) : '' ),
+			'vial_sizes'  => $vial_parts['sizes'],
+			'vial_parts'  => $vial_parts,
+			'badges'      => $badges,
+			'featured'    => ! empty( $badges ),
+			'dose'        => $dosage['dose']       ?? '',
+			'frequency'   => $dosage['frequency']  ?? '',
+			'half_life'   => $dosage['half_life']  ?? '',
 		);
 	}
 
@@ -279,14 +287,23 @@ function pd_archive_render_grid( array $posts ) {
 				</div>
 
 				<h2 class="text-lg font-bold text-slate-900 group-hover:text-brand-600 transition-colors mb-0.5 leading-snug">
-					<?php echo esc_html( $p['title'] ); ?>
+					<a href="<?php echo esc_url( $p['permalink'] ); ?>" class="hover:text-brand-600 transition-colors" style="color:inherit;text-decoration:none;">
+						<?php echo esc_html( $p['title'] ); ?>
+					</a>
 				</h2>
 
 			<div class="grid grid-cols-2 gap-2 bg-slate-50 p-3 rounded-xl border border-slate-100 text-xs mb-4 mt-4">
 			<div>
-				<span class="text-[10px] uppercase text-slate-400 font-bold block mb-0.5">Vial Size</span>
-				<span class="font-mono font-bold text-slate-800">
-					<?php echo ! empty( $p['vial_size'] ) ? esc_html( $p['vial_size'] ) : '—'; ?>
+				<span class="text-[10px] uppercase text-slate-400 font-bold block mb-0.5">
+					<?php
+					$comp = $p['vial_parts']['composition'] ?? ( $p['vial_size'] ?? '' );
+					echo ( $comp && function_exists( 'pd_vial_label_is_size' ) && ! pd_vial_label_is_size( $comp ) )
+						? esc_html__( 'Composition', 'peptide-dictionary' )
+						: esc_html__( 'Vial Size', 'peptide-dictionary' );
+					?>
+				</span>
+				<span class="font-mono font-bold text-slate-800 leading-snug">
+					<?php echo $comp ? esc_html( $comp ) : '—'; ?>
 				</span>
 			</div>
 					<div>
@@ -315,19 +332,22 @@ function pd_archive_render_grid( array $posts ) {
 			</div>
 
 		<div class="pt-4 border-t border-slate-100">
-			<?php if ( ! empty( $p['vial_sizes'] ) ) : ?>
+			<?php
+			$size_pills = $p['vial_parts']['sizes'] ?? ( $p['vial_sizes'] ?? array() );
+			if ( count( $size_pills ) > 1 ) :
+			?>
 			<div>
 				<span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block mb-1.5">Available Sizes</span>
 				<div class="flex flex-wrap gap-1.5">
-					<?php foreach ( $p['vial_sizes'] as $variant ) :
+					<?php foreach ( $size_pills as $variant ) :
 						$card_url = ( ! empty( $variant['post_id'] ) )
 							? get_permalink( (int) $variant['post_id'] )
 							: $p['permalink'];
 						if ( ! $card_url ) { $card_url = $p['permalink']; }
 					?>
 					<a href="<?php echo esc_url( $card_url ); ?>"
-					   class="inline-flex items-center px-3 py-1.5 rounded-lg text-[11px] font-bold bg-brand-600 hover:bg-brand-700 text-white border-0 transition-all font-mono whitespace-nowrap shadow-sm"
-					   style="color:#fff!important;">
+					   class="pd-size-pill inline-flex items-center max-w-full px-3 py-1.5 rounded-lg text-[11px] font-bold bg-brand-600 hover:bg-brand-700 text-white border-0 transition-all font-mono shadow-sm"
+					   style="color:#fff!important;white-space:normal!important;word-break:break-word;">
 						<?php echo esc_html( $variant['label'] ); ?>
 					</a>
 					<?php endforeach; ?>
@@ -371,9 +391,13 @@ function pd_archive_render_table( array $posts ) {
 				<span class="text-[10px] text-slate-400"><?php echo esc_html( $p['type_label'] ); ?></span>
 			</td>
 		<td class="p-4">
-	<?php if ( ! empty( $p['vial_sizes'] ) ) : ?>
+	<?php
+	$size_pills = $p['vial_parts']['sizes'] ?? ( $p['vial_sizes'] ?? array() );
+	$comp       = $p['vial_parts']['composition'] ?? '';
+	if ( count( $size_pills ) > 1 ) :
+	?>
 	<div class="flex flex-wrap gap-1">
-		<?php foreach ( $p['vial_sizes'] as $variant ) :
+		<?php foreach ( $size_pills as $variant ) :
 			$btn_url = ( ! empty( $variant['post_id'] ) )
 				? get_permalink( (int) $variant['post_id'] )
 				: $p['permalink'];
@@ -382,12 +406,16 @@ function pd_archive_render_table( array $posts ) {
 			}
 		?>
 		<a href="<?php echo esc_url( $btn_url ); ?>"
-		   class="inline-flex items-center px-2 py-1 rounded-md text-[10px] font-bold bg-brand-600 hover:bg-brand-700 text-white border-0 transition-colors font-mono whitespace-nowrap shadow-sm"
-		   style="color:#fff!important;">
+		   class="pd-size-pill inline-flex items-center max-w-full px-2 py-1 rounded-md text-[10px] font-bold bg-brand-600 hover:bg-brand-700 text-white border-0 transition-colors font-mono shadow-sm"
+		   style="color:#fff!important;white-space:normal!important;word-break:break-word;">
 			<?php echo esc_html( $variant['label'] ); ?>
 		</a>
 		<?php endforeach; ?>
 	</div>
+	<?php elseif ( count( $size_pills ) === 1 ) : ?>
+	<span class="font-mono font-bold text-slate-800"><?php echo esc_html( $size_pills[0]['label'] ); ?></span>
+	<?php elseif ( $comp ) : ?>
+	<span class="font-mono font-bold text-slate-800 text-xs leading-snug"><?php echo esc_html( $comp ); ?></span>
 	<?php else : ?>
 	<span class="font-mono font-bold text-slate-800">—</span>
 	<?php endif; ?>

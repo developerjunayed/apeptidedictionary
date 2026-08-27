@@ -442,10 +442,10 @@ class Peptide_Section_Builder {
 			'post_type'      => array( 'peptide_protocol', 'peptide_blend', 'peptide_stack' ),
 			'posts_per_page' => -1,
 			'post_status'    => 'publish',
-			'meta_query'     => array(
+			'meta_query'     => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
 				array(
 					'key'     => self::META_LINKED_PEPTIDES,
-					'value'   => $post->ID,
+					'value'   => sprintf( 'i:%d;', (int) $post->ID ),
 					'compare' => 'LIKE',
 				),
 			),

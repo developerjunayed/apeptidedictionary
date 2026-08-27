@@ -1,12 +1,12 @@
 <?php
 /**
- * Archive: Blend Protocols — redirects to the unified protocol archive.
+ * Archive: Blend Protocols — redirects to the unified protocol archive filtered by Blend.
  *
  * @package Peptide_Dictionary
  */
-$redirect = get_post_type_archive_link( 'peptide_protocol' );
-if ( $redirect ) {
-	wp_redirect( $redirect, 301 );
+$base = get_post_type_archive_link( 'peptide_protocol' );
+if ( $base ) {
+	wp_safe_redirect( add_query_arg( 'type', 'peptide_blend', $base ), 301 );
 	exit;
 }
 // Fallback: load the unified archive template.

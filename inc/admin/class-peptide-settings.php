@@ -328,7 +328,6 @@ class Peptide_Settings {
 						esc_html( $dummy_version )
 					);
 					?>
-					<code style="font-size:11px;margin-left:6px;"><?php echo esc_html( $dummy_opt_key ); ?></code>
 				</p>
 			</div>
 			<?php endif; ?>

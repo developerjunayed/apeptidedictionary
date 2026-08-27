@@ -31,16 +31,24 @@ while ( have_posts() ) :
 	// Taxonomy terms.
 	$terms = get_the_terms( $post_id, 'peptide_category' );
 
-	// Linked protocols.
-	$linked = get_posts( array(
-		'post_type'   => array( 'peptide_protocol', 'peptide_blend', 'peptide_stack' ),
-		'meta_key'    => '_linked_peptides',
-		'meta_value'  => $post_id,
-		'numberposts' => 12,
-		'orderby'     => 'title',
-		'order'       => 'ASC',
-		'post_status' => 'publish',
-	) );
+	// Linked protocols (protocols that selected this peptide in Linked Peptides).
+	// Meta is a serialized int array — exact meta_value match never finds it.
+	$linked = get_posts(
+		array(
+			'post_type'      => array( 'peptide_protocol', 'peptide_blend', 'peptide_stack' ),
+			'posts_per_page' => 12,
+			'orderby'        => 'title',
+			'order'          => 'ASC',
+			'post_status'    => 'publish',
+			'meta_query'     => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
+				array(
+					'key'     => '_linked_peptides',
+					'value'   => sprintf( 'i:%d;', (int) $post_id ),
+					'compare' => 'LIKE',
+				),
+			),
+		)
+	);
 	$pt_labels = array(
 		'peptide_protocol' => 'Single Protocol',
 		'peptide_blend'    => 'Blend',

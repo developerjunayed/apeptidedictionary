@@ -178,7 +178,7 @@ class Peptide_CPTs {
 				'label'               => __( 'Protocol', 'peptide-dictionary' ),
 				'description'         => __( 'Single-peptide dosage protocols (one peptide, one vial size)', 'peptide-dictionary' ),
 				'labels'              => $labels,
-				'supports'            => array( 'title', 'revisions', 'page-attributes' ),
+				'supports'            => array( 'title', 'thumbnail', 'excerpt', 'revisions', 'page-attributes' ),
 				'taxonomies'          => array( 'peptide_category' ),
 				'hierarchical'        => false,
 				'public'              => true,

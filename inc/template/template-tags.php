@@ -191,3 +191,71 @@ function pd_post_card_thumbnail( string $size = 'medium_large', string $classes 
 	<?php
 }
 
+/**
+ * Whether a vial meta label looks like a short size (e.g. "5 mg") vs a stack composition.
+ *
+ * Composition strings like "AOD 5mg + Tesamorelin 2mg + …" should not be rendered as size pills.
+ *
+ * @param string $label Raw vial / size label.
+ */
+function pd_vial_label_is_size( string $label ): bool {
+	$label = trim( $label );
+	if ( '' === $label ) {
+		return false;
+	}
+	if ( strlen( $label ) > 28 ) {
+		return false;
+	}
+	// Compound stacks: "Name 5mg + Other 2mg"
+	if ( preg_match( '/[A-Za-z]{3,}.*\+.*[A-Za-z]{3,}/', $label ) ) {
+		return false;
+	}
+	// Remove digits, punctuation, and unit tokens; leftover letters = compound names.
+	$stripped = preg_replace(
+		'/\d+|[\s.\+\-\/,()%]+|\b(?:mg|mcg|µg|ug|g|ml|iu|units?)\b/iu',
+		'',
+		$label
+	);
+	return strlen( (string) $stripped ) <= 2;
+}
+
+/**
+ * Split vial variants into composition labels vs short available sizes.
+ *
+ * @param array<int, array{label?:string,post_id?:int}|string> $variants Parsed vial variants.
+ * @return array{composition:string,sizes:array<int,array{label:string,post_id:int}>}
+ */
+function pd_split_vial_variants( array $variants ): array {
+	$composition = '';
+	$sizes       = array();
+
+	foreach ( $variants as $variant ) {
+		if ( is_string( $variant ) ) {
+			$variant = array( 'label' => $variant, 'post_id' => 0 );
+		}
+		$label = trim( (string) ( $variant['label'] ?? '' ) );
+		if ( '' === $label ) {
+			continue;
+		}
+		$item = array(
+			'label'   => $label,
+			'post_id' => absint( $variant['post_id'] ?? 0 ),
+		);
+		if ( pd_vial_label_is_size( $label ) ) {
+			$sizes[] = $item;
+		} elseif ( '' === $composition ) {
+			$composition = $label;
+		}
+	}
+
+	// Single short size with no separate composition — still show under Vial.
+	if ( '' === $composition && count( $sizes ) === 1 ) {
+		$composition = $sizes[0]['label'];
+	}
+
+	return array(
+		'composition' => $composition,
+		'sizes'       => $sizes,
+	);
+}
+

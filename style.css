@@ -2747,3 +2747,31 @@ input.pd-subscribe-input[type="email"] {
 	opacity: 0.6;
 	cursor: not-allowed;
 }
+
+/* Homepage calculator — beat Underscores input[type=number]{padding:3px} */
+#calculator input[type="number"],
+#calculator select {
+	padding: 0.75rem 3rem 0.75rem 1rem !important;
+	border-radius: 0.75rem !important;
+	border: 1px solid #e2e8f0 !important;
+	color: #0f172a !important;
+	box-sizing: border-box !important;
+}
+#calculator select {
+	padding-right: 1rem !important;
+}
+#calculator input[type="number"]:focus,
+#calculator select:focus {
+	border-color: #1a7a4e !important;
+	outline: none !important;
+}
+
+/* Protocol card size pills — never overflow the card */
+.pd-size-pill {
+	max-width: 100% !important;
+	white-space: normal !important;
+	word-break: break-word !important;
+	overflow-wrap: anywhere !important;
+	line-height: 1.35 !important;
+	height: auto !important;
+}

@@ -456,85 +456,14 @@ $type_labels = array(
 
 		<?php if ( $protocol_query->have_posts() ) : ?>
 		<div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-			<?php while ( $protocol_query->have_posts() ) : $protocol_query->the_post();
-				$ptype       = get_post_type();
-				$type_info   = $type_labels[ $ptype ] ?? array( 'label' => ucfirst( str_replace( 'peptide_', '', $ptype ) ) );
-				$type_label  = $type_info['label'];
-				$badges_raw  = get_post_meta( get_the_ID(), '_protocol_badges', true );
-				$tags        = $badges_raw ? array_map( 'trim', explode( ',', $badges_raw ) ) : array();
-				$is_featured = get_post_meta( get_the_ID(), '_is_featured', true );
-				$vial_raw_fp = get_post_meta( get_the_ID(), '_vial_sizes', true ) ?: get_post_meta( get_the_ID(), '_vial_size', true );
-				$vial_variants = array();
-				if ( ! empty( $vial_raw_fp ) ) {
-					$decoded_fp = json_decode( $vial_raw_fp, true );
-					if ( is_array( $decoded_fp ) ) {
-						foreach ( $decoded_fp as $vi ) {
-							if ( is_array( $vi ) && isset( $vi['label'] ) ) {
-								$vial_variants[] = array( 'label' => (string) $vi['label'], 'post_id' => absint( $vi['post_id'] ?? 0 ) );
-							} elseif ( is_string( $vi ) && $vi !== '' ) {
-								$vial_variants[] = array( 'label' => trim( $vi ), 'post_id' => 0 );
-							}
-						}
-					} elseif ( is_string( $vial_raw_fp ) && $vial_raw_fp !== '' ) {
-						$vial_variants[] = array( 'label' => trim( $vial_raw_fp ), 'post_id' => 0 );
-					}
-				}
+			<?php
+			if ( function_exists( 'pd_archive_collect_posts' ) && function_exists( 'pd_archive_render_grid' ) ) {
+				$dir_posts = pd_archive_collect_posts( $protocol_query );
+				// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside archive renderer
+				echo pd_archive_render_grid( $dir_posts );
+			}
+			wp_reset_postdata();
 			?>
-			<div class="bg-white rounded-2xl border border-emerald-100 p-6 shadow-sm hover:shadow-md hover:border-brand-600/30 transition-all flex flex-col justify-between group">
-				<div>
-					<div class="flex items-center justify-between gap-2 mb-4">
-						<span class="px-2.5 py-1 rounded-md text-[11px] font-semibold tracking-wide uppercase bg-emerald-50 text-brand-700 border border-emerald-200/60"><?php echo esc_html( $type_label ); ?></span>
-						<?php if ( $is_featured ) : ?>
-						<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">★ <?php esc_html_e( 'Featured', 'peptide-dictionary' ); ?></span>
-						<?php endif; ?>
-					</div>
-					<h3 class="text-xl font-bold text-gray-900 mb-3 group-hover:text-brand-600 transition-colors">
-						<a href="<?php the_permalink(); ?>" class="hover:text-brand-600 transition-colors" style="color:inherit;text-decoration:none;"><?php the_title(); ?></a>
-					</h3>
-					<?php if ( ! empty( $tags ) ) : ?>
-					<div class="flex flex-wrap gap-1.5 mb-4">
-						<?php foreach ( $tags as $tag ) : ?>
-						<span class="px-2 py-0.5 rounded text-xs text-gray-600 bg-gray-100"><?php echo esc_html( $tag ); ?></span>
-						<?php endforeach; ?>
-					</div>
-					<?php else : ?>
-					<div class="mb-4"></div>
-					<?php endif; ?>
-					<div class="space-y-2 text-xs text-gray-600 border-t border-emerald-100/60 pt-4 mb-4">
-						<?php $first_vial_label = ! empty( $vial_variants ) ? $vial_variants[0]['label'] : ''; if ( $first_vial_label ) : ?>
-						<div class="flex items-center gap-3 text-[11px]">
-							<span class="uppercase tracking-wider text-gray-400 font-semibold">Vial</span>
-							<span class="font-mono font-bold text-slate-700"><?php echo esc_html( $first_vial_label ); ?></span>
-						</div>
-						<?php endif; ?>
-						<?php if ( ! empty( $vial_variants ) ) : ?>
-						<div>
-							<span class="text-[10px] font-semibold uppercase tracking-wider text-gray-400 block mb-1.5"><?php esc_html_e( 'Available Sizes', 'peptide-dictionary' ); ?></span>
-							<div class="flex flex-wrap gap-1.5">
-								<?php foreach ( $vial_variants as $vv ) :
-									$vv_url = ( ! empty( $vv['post_id'] ) ) ? get_permalink( (int) $vv['post_id'] ) : get_permalink();
-									if ( ! $vv_url ) { $vv_url = get_permalink(); }
-								?>
-								<a href="<?php echo esc_url( $vv_url ); ?>"
-								   class="inline-flex items-center px-2.5 py-1 rounded-lg text-[11px] font-bold bg-brand-600 hover:bg-brand-700 text-white border-0 transition-all font-mono whitespace-nowrap shadow-sm"
-								   style="color:#fff!important;"><?php echo esc_html( $vv['label'] ); ?></a>
-								<?php endforeach; ?>
-							</div>
-						</div>
-						<?php elseif ( get_the_excerpt() ) : ?>
-						<div class="text-gray-500 line-clamp-2"><?php the_excerpt(); ?></div>
-						<?php endif; ?>
-					</div>
-				</div>
-				<?php if ( empty( $vial_variants ) ) : ?>
-				<a href="<?php the_permalink(); ?>" style="color:#fff !important;"
-				   class="pd-protocol-card-btn w-full inline-flex items-center justify-center py-2.5 px-4 rounded-xl text-xs font-bold bg-brand-600 hover:bg-brand-700 border-0 transition-all duration-200 shadow-sm">
-					<?php esc_html_e( 'View Protocol', 'peptide-dictionary' ); ?>
-					<i data-lucide="arrow-right" class="w-4 h-4 ml-1.5 group-hover:translate-x-1 transition-transform"></i>
-				</a>
-				<?php endif; ?>
-			</div>
-			<?php endwhile; wp_reset_postdata(); ?>
 		</div>
 		<?php else : ?>
 		<div class="text-center py-16 text-slate-500">

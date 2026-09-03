@@ -28,7 +28,11 @@
                 <!-- Brand -->
                 <div class="col-span-2 space-y-3">
                     <div class="flex items-center space-x-2 text-white font-black text-xl">
-                        <div class="w-8 h-8 rounded-lg bg-brand-500 text-white flex items-center justify-center font-bold">P</div>
+                        <div class="w-9 h-9 rounded-full bg-gradient-to-br from-brand-500 to-brand-600 flex items-center justify-center shadow-sm">
+                            <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+                            </svg>
+                        </div>
                         <span class="pd-footer-brand"><?php
                             $brand_raw = pd_mod( 'pd_footer_brand' );
                             // Allow the <span> tag only.
